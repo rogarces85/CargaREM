@@ -65,7 +65,43 @@ Hospital Base y las Postas Rurales son dos personas.
 
 ---
 
-## 3. Los seis estados del envío
+## 3. Envío y período: no son lo mismo
+
+Es la confusión que más veces aparece, y conviene tenerla clara antes de seguir.
+
+| | **Período** | **Envío** |
+|---|---|---|
+| Qué es | La ventana mensual del **Servicio** | La declaración de **un establecimiento** para un período |
+| Cuántos hay | Uno por mes (12 al año) | Uno por establecimiento y mes |
+| De qué cuelga | De nada: es del Servicio | Del período y del establecimiento |
+| Qué lleva | `fecha_limite`, `estado` (`abierto` → `en_revision` → `cerrado`) | Archivos por serie, observaciones, transiciones, validaciones |
+
+**La fecha límite del envío se copia del período al crearse.** No se recalcula después: si el
+calendario cambia, los envíos ya comprometidos conservan el plazo que se les prometió.
+
+### El período ya no hay que crearlo antes
+
+Antes el formulario de «Nuevo envío» ofrecía una lista de períodos existentes. Si el
+administrador no había pulsado «Calendario → Aplicar», la lista llegaba vacía y el botón
+aparecía deshabilitado sin explicar por qué.
+
+Ahora se elige **año y mes** y el período se crea solo si no existe, con su fecha calculada
+(fin del quinto día hábil del mes siguiente, con los feriados cargados). Es lo que ya hacía
+`EnvioService` por dentro; la pantalla simplemente no lo aprovechaba.
+
+Lo que **no** cambia, porque es una regla de negocio y no una comodidad:
+
+- Un período **cerrado** sigue exigiendo una **apertura de plazo aprobada**.
+- Un período **en revisión** solo acepta correcciones de envíos observados.
+- Un envío **duplicado** del mismo establecimiento y mes se rechaza.
+- Un período que ya existe **no se recrea ni se pisa**.
+
+No hay cron ni cola: el período nace cuando alguien lo necesita (principio 3: nada depende de
+una tarea programada para completarse).
+
+---
+
+## 4. Los seis estados del envío
 
 ```text
                     ┌──────────────┐
@@ -117,7 +153,7 @@ Copiadas de `EstadoEnvioService::PERMITIDAS`, que es la única autoridad:
 
 ---
 
-## 4. Cómo se conectan los módulos
+## 5. Cómo se conectan los módulos
 
 Esta es la parte que faltaba. Cada fila es una flecha real del código.
 
@@ -162,7 +198,7 @@ No es un adorno ni un reporte. Responde una sola pregunta:
 
 ---
 
-## 5. El mes 10 recorrido en el tiempo
+## 6. El mes 10 recorrido en el tiempo
 
 Este es el guion para la demostración. Período **10/2026**.
 
@@ -218,7 +254,7 @@ No hay ninguna acción que el sistema complete por su cuenta en el flujo de apro
 
 ---
 
-## 6. Dónde vive la verdad de cada cosa
+## 7. Dónde vive la verdad de cada cosa
 
 | Pregunta | Tabla |
 |---|---|
@@ -235,7 +271,7 @@ entra al portal, no se enteró.
 
 ---
 
-## 7. Estado de los bloqueos encontrados
+## 8. Estado de los bloqueos encontrados
 
 Esto no es parte del manual. Es el registro de lo que se corrigió antes de mostrar el sistema.
 El detalle está en `analisis-simplificacion.md`.
@@ -269,7 +305,7 @@ deshabilita una serie y cómo se vuelve a agregar.
 
 ---
 
-## 8. Preparar la demo: datos de ejemplo
+## 9. Preparar la demo: datos de ejemplo
 
 Con la base recién sembrada no hay actividad: el mes 10 se ve gris y vacío. Para mostrarlo con
 color hay un seeder aparte, que **no** corre con un `db:seed` normal:
