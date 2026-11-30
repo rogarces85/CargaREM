@@ -20,6 +20,7 @@ use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\ValidadorController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -73,11 +74,35 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
         Route::resource('series', SerieController::class)->except(['show', 'destroy']);
         Route::resource('periodos', PeriodoController::class)->except(['show', 'destroy']);
 
-        Route::resource('feriados', FeriadoController::class)->except(['show', 'destroy']);
-
+        /*
+         * Calendario de plazos y feriados: un solo módulo con dos pestañas.
+         * Los feriados son la entrada del cálculo del plazo, así que se
+         * administran donde se ven sus consecuencias y no en una pantalla
+         * aparte a la que hay que saltar.
+         */
         Route::get('calendario', [CalendarioController::class, 'index'])->name('calendario.index');
         Route::post('calendario/aplicar', [CalendarioController::class, 'aplicar'])->name('calendario.aplicar');
 
+        Route::resource('calendario/feriados', FeriadoController::class)
+            ->except(['show', 'destroy'])
+            ->names([
+                'index'   => 'calendario.feriados.index',
+                'create'  => 'calendario.feriados.create',
+                'store'   => 'calendario.feriados.store',
+                'edit'    => 'calendario.feriados.edit',
+                'update'  => 'calendario.feriados.update',
+            ]);
+
+        // Ruta vieja: se conserva para marcadores y enlaces externos.
+        Route::get('feriados', fn (Request $request) => redirect()->route(
+            'admin.calendario.feriados.index',
+            $request->only('anio'),
+        ))->name('feriados.index');
+
+        // El cambio de versión va antes que el resource para que "cambiar" no
+        // se interprete como un id.
+        Route::get('plantillas/cambiar', [PlantillaController::class, 'cambiar'])->name('plantillas.cambiar');
+        Route::post('plantillas/cambiar', [PlantillaController::class, 'aplicar'])->name('plantillas.aplicar');
         Route::resource('plantillas', PlantillaController::class)->except(['show', 'destroy']);
 
         Route::get('matriz', [MatrizController::class, 'index'])->name('matriz.index');
@@ -92,7 +117,14 @@ Route::middleware(['auth', 'permission:usuarios.gestionar'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
+        Route::resource('usuarios', UsuarioController::class)->except(['destroy']);
+
+        // R-ID-04: los usuarios no se borran, se desactivan. Estas dos acciones
+        // existen para que la gestión no obligue a pasar por el formulario.
+        Route::post('usuarios/{usuario}/activar', [UsuarioController::class, 'alternar'])
+            ->name('usuarios.alternar');
+        Route::post('usuarios/{usuario}/clave', [UsuarioController::class, 'clave'])
+            ->name('usuarios.clave');
 
         // Reparto de establecimientos (RF-042, D-042). Va con los usuarios
         // porque es la misma decisión: quién puede ver qué.

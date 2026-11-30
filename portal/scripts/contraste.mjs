@@ -114,6 +114,16 @@ const pares = (t) => {
     ]);
   }
 
+  // El tono `primary` se usa para el chip del rol administrador y su acento.
+  filas.push(['primary / card', t['--primary'], card, 4.5]);
+  filas.push([
+    'primary / tinte 10%',
+    contrasteTinte(t['--primary'], t['--primary'], 0.1, card),
+    null,
+    4.5,
+    true,
+  ]);
+
   return filas;
 };
 

@@ -133,10 +133,7 @@
                         <x-ui.nav-link :href="route('admin.periodos.index')" icono="calendar" :activo="request()->routeIs('admin.periodos.*')">Períodos</x-ui.nav-link>
                     </li>
                     <li>
-                        <x-ui.nav-link :href="route('admin.calendario.index')" icono="calendar-check" :activo="request()->routeIs('admin.calendario.*')">Calendario de plazos</x-ui.nav-link>
-                    </li>
-                    <li>
-                        <x-ui.nav-link :href="route('admin.feriados.index')" icono="calendar-days" :activo="request()->routeIs('admin.feriados.*')">Feriados</x-ui.nav-link>
+                        <x-ui.nav-link :href="route('admin.calendario.index')" icono="calendar-check" :activo="request()->routeIs('admin.calendario.*')">Calendario</x-ui.nav-link>
                     </li>
                     <li>
                         <x-ui.nav-link :href="route('admin.plantillas.index')" icono="file-spreadsheet" :activo="request()->routeIs('admin.plantillas.*')">Plantillas</x-ui.nav-link>

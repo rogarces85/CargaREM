@@ -12,7 +12,21 @@
         <x-ui.page-header
             :titulo="$titulo"
             :migas="['Panel' => route('panel'), 'Usuarios' => route('admin.usuarios.index'), 'Editar' => null]"
-        />
+        >
+            @if ($usuario->exists)
+                <x-slot:acciones>
+                    <a href="{{ route('admin.usuarios.show', $usuario) }}" class="btn btn-ghost">
+                        <x-ui.icon name="user" class="size-4" />
+                        Ver ficha
+                    </a>
+                </x-slot:acciones>
+            @endif
+        </x-ui.page-header>
+
+        <x-ui.alert tono="info">
+            Los usuarios <strong>no se eliminan: se desactivan</strong>. El historial del sistema
+            conserva su autor, y una cuenta desactivada simplemente no puede entrar.
+        </x-ui.alert>
 
         <form method="POST" action="{{ $accion }}" class="space-y-6">
             @csrf

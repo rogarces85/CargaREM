@@ -38,8 +38,8 @@
             <x-ui.card class="p-5">
                 <h2 class="text-sm font-semibold">Nuevo envío</h2>
                 <p class="mt-1 text-xs text-muted-foreground">
-                    El período se elige de los que están abiertos o en revisión. Un período cerrado solo acepta
-                    cargas con una apertura de plazo aprobada.
+                    Elija el establecimiento y el período. El período se crea solo si aún no existe, con su
+                    plazo calculado (fin del quinto día hábil del mes siguiente).
                 </p>
 
                 @error('envio')
@@ -49,7 +49,7 @@
                     </p>
                 @enderror
 
-                <form method="POST" action="{{ route('envios.store') }}" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_auto] lg:items-end">
+                <form method="POST" action="{{ route('envios.store') }}" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">
                     @csrf
 
                     <x-ui.field nombre="establecimiento_id" etiqueta="Establecimiento" :error="$errors->first('establecimiento_id')" requerido>
@@ -62,19 +62,22 @@
                         </select>
                     </x-ui.field>
 
-                    <x-ui.field nombre="periodo" etiqueta="Período" :error="$errors->first('periodo')" requerido>
-                        <select name="periodo" id="periodo" class="select" required>
-                            @forelse ($periodos as $periodo)
-                                <option value="{{ $periodo->anio }}-{{ $periodo->mes }}">
-                                    {{ sprintf('%02d/%d', $periodo->mes, $periodo->anio) }} · {{ \App\Support\EstadoUi::etiqueta($periodo->estado) }}
+                    <x-ui.field nombre="anio" etiqueta="Año" :error="$errors->first('anio')" requerido>
+                        <input type="number" name="anio" id="anio" min="2000" max="2100"
+                               value="{{ old('anio', $anioEnvio) }}" class="input tabular" required>
+                    </x-ui.field>
+
+                    <x-ui.field nombre="mes" etiqueta="Mes" :error="$errors->first('mes')" requerido>
+                        <select name="mes" id="mes" class="select" required>
+                            @foreach (['01' => 'enero', '02' => 'febrero', '03' => 'marzo', '04' => 'abril', '05' => 'mayo', '06' => 'junio', '07' => 'julio', '08' => 'agosto', '09' => 'septiembre', '10' => 'octubre', '11' => 'noviembre', '12' => 'diciembre'] as $numero => $nombre)
+                                <option value="{{ (int) $numero }}" @selected(old('mes', $mesEnvio) == (int) $numero)>
+                                    {{ $numero }} · {{ $nombre }}
                                 </option>
-                            @empty
-                                <option value="">No hay períodos abiertos</option>
-                            @endforelse
+                            @endforeach
                         </select>
                     </x-ui.field>
 
-                    <button type="submit" class="btn btn-primary h-10" @disabled($periodos->isEmpty())>
+                    <button type="submit" class="btn btn-primary h-10">
                         <x-ui.icon name="plus" class="size-4" />
                         Crear envío
                     </button>

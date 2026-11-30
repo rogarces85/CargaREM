@@ -11,6 +11,14 @@ use Illuminate\Foundation\Http\FormRequest;
  *
  * La autorización pregunta por el establecimiento concreto: el permiso dice
  * que puede crear envíos, la policy dice en cuáles.
+ *
+ * El período se elige como **año y mes**, no de una lista de períodos
+ * existentes: el período se crea solo con su fecha calculada cuando alguien lo
+ * necesita (RF-046.1). Depender de que el administrador los cree antes dejaba
+ * el botón deshabilitado sin que nadie entendiera por qué.
+ *
+ * El formato viejo `periodo=YYYY-M` se sigue aceptando para no romper enlaces
+ * guardados ni formularios en caché.
  */
 class CrearEnvioRequest extends FormRequest
 {
@@ -25,24 +33,44 @@ class CrearEnvioRequest extends FormRequest
         return $this->user()->can('create', [Envio::class, $establecimiento]);
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Compatibilidad: un `periodo` explícito se traduce a año + mes.
+        if ($this->filled('periodo') && (! $this->filled('anio') || ! $this->filled('mes'))) {
+            $partes = explode('-', (string) $this->input('periodo'));
+
+            if (count($partes) === 2) {
+                $this->merge([
+                    'anio' => (int) $partes[0],
+                    'mes'  => (int) $partes[1],
+                ]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [
             'establecimiento_id' => ['required', 'integer', 'exists:establecimientos,id'],
-            'periodo'            => ['required', 'regex:/^\d{4}-(?:[1-9]|1[0-2])$/'],
+            'anio'               => ['required', 'integer', 'min:2000', 'max:2100'],
+            'mes'                => ['required', 'integer', 'min:1', 'max:12'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'periodo.regex' => 'Elija un período válido.',
+            'anio.required' => 'Elija el año del período.',
+            'anio.min'      => 'Elija un año válido.',
+            'mes.required'  => 'Elija el mes del período.',
+            'mes.min'       => 'Elija un mes entre 1 y 12.',
+            'mes.max'       => 'Elija un mes entre 1 y 12.',
         ];
     }
 
     /** @return array{0: int, 1: int} año y mes */
     public function periodo(): array
     {
-        return array_map('intval', explode('-', (string) $this->input('periodo')));
+        return [(int) $this->input('anio'), (int) $this->input('mes')];
     }
 }

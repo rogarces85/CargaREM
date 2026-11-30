@@ -27,4 +27,20 @@ class Feriado extends Model
 
     public const NACIONAL = 'nacional';
     public const REGIONAL = 'regional';
+
+    /**
+     * Columnas con que se lista un feriado.
+     *
+     * Vive en el modelo y no en el controlador porque la lista se muestra en
+     * dos pantallas del mismo módulo —el CRUD y la pestaña del calendario— y
+     * tenerla escrita dos veces las desincroniza.
+     *
+     * @var array<string, string>
+     */
+    public const COLUMNAS = [
+        'Fecha'   => 'fecha',
+        'Nombre'  => 'nombre',
+        'Ámbito'  => 'ambito',
+        'Región'  => 'region',
+    ];
 }

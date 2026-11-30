@@ -34,6 +34,12 @@ class CalendarioController extends Controller
         $anio = $request->integer('anio') ?: (int) now()->year;
         $anio = max(2010, min(2100, $anio));
 
+        // Dos pestañas: los plazos (lo que se calcula) y los feriados (lo que
+        // entra al cálculo). Un valor desconocido cae en la primera.
+        $tab = in_array($request->query('tab'), ['plazos', 'feriados'], true)
+            ? (string) $request->query('tab')
+            : 'plazos';
+
         $meses = [];
 
         for ($mes = 1; $mes <= 12; $mes++) {
@@ -46,11 +52,23 @@ class CalendarioController extends Controller
 
         return view('admin.calendario.index', [
             'anio'               => $anio,
+            'tab'                => $tab,
             'meses'              => $meses,
             'feriados'           => Feriado::whereYear('fecha', $anio)->orderBy('fecha')->get(),
             'feriadosDelAnio'    => $this->calendario->hayFeriados($anio),
             'feriadosSiguiente'  => $this->calendario->hayFeriados($anio + 1),
             'diferencias'        => $this->plazos->diferencias($anio),
+            // Lo que necesita la pestaña de feriados: el listado paginado del
+            // año y las columnas de su tabla.
+            'filas'              => Feriado::query()
+                ->whereYear('fecha', $anio)
+                ->orderByDesc('fecha')
+                ->paginate(50, ['*'], 'pagina_feriados'),
+            'columnas'           => Feriado::COLUMNAS,
+
+            // El listado de la pestaña de feriados se pagina aparte de la de
+            // plazos: cada una conserva su posición.
+            'paginaFeriados'     => true,
         ]);
     }
 
@@ -68,7 +86,7 @@ class CalendarioController extends Controller
         $resultado = $this->plazos->generar($anio);
 
         return redirect()
-            ->route('admin.calendario.index', ['anio' => $anio])
+            ->route('admin.calendario.index', ['anio' => $anio, 'tab' => 'plazos'])
             ->with('ok', "Calendario aplicado: {$resultado['creados']} período(s) creado(s) y {$resultado['actualizados']} fecha(s) actualizada(s).");
     }
 }
