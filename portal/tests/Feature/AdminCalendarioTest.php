@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Feriado;
 use App\Models\Periodo;
 use App\Models\User;
 use Database\Seeders\FeriadosSeeder;
@@ -45,7 +46,7 @@ class AdminCalendarioTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/calendario/aplicar', ['anio' => 2026])
-            ->assertRedirect(route('admin.calendario.index', ['anio' => 2026]));
+            ->assertRedirect(route('admin.calendario.index', ['anio' => 2026, 'tab' => 'plazos']));
 
         $this->assertSame(12, Periodo::count());
 
@@ -83,17 +84,17 @@ class AdminCalendarioTest extends TestCase
     public function test_el_admin_gestiona_feriados(): void
     {
         $this->actingAs($this->admin())
-            ->post('/admin/feriados', [
+            ->post('/admin/calendario/feriados', [
                 'fecha'  => '2026-11-04',
                 'nombre' => 'Feriado de prueba',
                 'ambito' => 'nacional',
             ])
-            ->assertRedirect(route('admin.feriados.index'));
+            ->assertRedirect(route('admin.calendario.index', ['tab' => 'feriados', 'anio' => 2026]));
 
         $this->assertDatabaseHas('feriados', ['fecha' => '2026-11-04', 'nombre' => 'Feriado de prueba']);
 
         $this->actingAs($this->admin())
-            ->get('/admin/feriados')
+            ->get('/admin/calendario?tab=feriados&anio=2026')
             ->assertOk()
             ->assertSee('Feriado de prueba');
     }
@@ -101,7 +102,7 @@ class AdminCalendarioTest extends TestCase
     public function test_no_se_repite_un_feriado_en_la_misma_fecha(): void
     {
         $this->actingAs($this->admin())
-            ->post('/admin/feriados', [
+            ->post('/admin/calendario/feriados', [
                 'fecha'  => '2026-01-01',
                 'nombre' => 'Repetido',
                 'ambito' => 'nacional',
@@ -109,5 +110,40 @@ class AdminCalendarioTest extends TestCase
             ->assertSessionHasErrors('fecha');
 
         $this->assertDatabaseMissing('feriados', ['nombre' => 'Repetido']);
+    }
+
+    /** El módulo unificado: la pestaña por defecto es la de plazos. */
+    public function test_la_pestana_por_defecto_es_la_de_plazos(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/calendario')
+            ->assertOk()
+            ->assertSee('Períodos de')
+            ->assertSee('quinto día hábil');
+    }
+
+    public function test_se_puede_abrir_la_pestana_de_feriados(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/calendario?tab=feriados&anio=2026')
+            ->assertOk()
+            ->assertSee('Año Nuevo');
+    }
+
+    /** Una pestaña inventada no rompe: cae en la primera. */
+    public function test_una_pestana_desconocida_cae_en_plazos(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/calendario?tab=inventada')
+            ->assertOk()
+            ->assertSee('quinto día hábil');
+    }
+
+    /** La ruta vieja de feriados sigue funcionando para los marcadores. */
+    public function test_la_ruta_vieja_de_feriados_redirige_al_calendario(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/feriados')
+            ->assertRedirect(route('admin.calendario.feriados.index'));
     }
 }

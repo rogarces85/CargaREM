@@ -34,7 +34,7 @@ abstract class CatalogoController extends Controller
     /** @return array<string, mixed> */
     abstract protected function reglas(?Model $registro): array;
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $filas = $this->modelo::query()->orderBy('id')->paginate(25);
 

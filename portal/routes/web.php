@@ -20,6 +20,7 @@ use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\ValidadorController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -73,10 +74,30 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
         Route::resource('series', SerieController::class)->except(['show', 'destroy']);
         Route::resource('periodos', PeriodoController::class)->except(['show', 'destroy']);
 
-        Route::resource('feriados', FeriadoController::class)->except(['show', 'destroy']);
-
+        /*
+         * Calendario de plazos y feriados: un solo módulo con dos pestañas.
+         * Los feriados son la entrada del cálculo del plazo, así que se
+         * administran donde se ven sus consecuencias y no en una pantalla
+         * aparte a la que hay que saltar.
+         */
         Route::get('calendario', [CalendarioController::class, 'index'])->name('calendario.index');
         Route::post('calendario/aplicar', [CalendarioController::class, 'aplicar'])->name('calendario.aplicar');
+
+        Route::resource('calendario/feriados', FeriadoController::class)
+            ->except(['show', 'destroy'])
+            ->names([
+                'index'   => 'calendario.feriados.index',
+                'create'  => 'calendario.feriados.create',
+                'store'   => 'calendario.feriados.store',
+                'edit'    => 'calendario.feriados.edit',
+                'update'  => 'calendario.feriados.update',
+            ]);
+
+        // Ruta vieja: se conserva para marcadores y enlaces externos.
+        Route::get('feriados', fn (Request $request) => redirect()->route(
+            'admin.calendario.feriados.index',
+            $request->only('anio'),
+        ))->name('feriados.index');
 
         Route::resource('plantillas', PlantillaController::class)->except(['show', 'destroy']);
 
