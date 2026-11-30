@@ -106,8 +106,10 @@ class EnvioController extends Controller
             'envios'       => $consulta->paginate(25)->withQueryString(),
             'filtros'      => $filtros,
             'establecimientos' => $this->alcance->establecimientos($usuario),
-            'periodos'     => Periodo::where('estado', '!=', Periodo::CERRADO)
-                ->orderByDesc('anio')->orderByDesc('mes')->get(),
+            // El alta no depende de que exista un período: se elige año y mes
+            // y el período se crea solo con su fecha calculada (RF-046.1).
+            'anioEnvio'    => (int) now()->year,
+            'mesEnvio'     => (int) now()->month,
             'puedeCrear'   => $usuario->hasRole('admin') || $usuario->establecimientos()->exists(),
             'anios'        => $this->aniosDisponibles($usuario),
             'comunas'      => $this->comunasDisponibles($usuario),
