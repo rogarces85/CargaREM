@@ -71,14 +71,27 @@
         ];
 
         $nombreRol = \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first());
+        $rolInterno = auth()->user()->getRoleNames()->first();
+        $tonoRol = \App\Support\RolUi::tono($rolInterno);
     @endphp
 
     <div class="mx-auto max-w-6xl space-y-6">
 
-        <x-ui.page-header
-            titulo="Panel"
-            :subtitulo="$nombreRol . ' · Servicio de Salud Osorno · ' . now()->translatedFormat('F Y')"
-        />
+        {{-- El Panel se tiñe con el color del rol: el encargado que entra a
+             subir, el Equipo REM que entra a revisar y el administrador que
+             entra a configurar no deberían ver la misma pantalla. --}}
+        <div>
+            <div class="mb-4 h-1 rounded-full {{ \App\Support\RolUi::barra($rolInterno) }}"></div>
+
+            <x-ui.page-header
+                titulo="Panel"
+                :subtitulo="now()->translatedFormat('F Y') . ' · Servicio de Salud Osorno'"
+            >
+                <x-slot:acciones>
+                    <x-ui.badge :tono="$tonoRol">{{ $nombreRol }}</x-ui.badge>
+                </x-slot:acciones>
+            </x-ui.page-header>
+        </div>
 
         @foreach ($panel['avisos'] as $aviso)
             <x-ui.alert tono="warn">{{ $aviso }}</x-ui.alert>

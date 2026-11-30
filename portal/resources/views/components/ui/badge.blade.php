@@ -21,6 +21,7 @@
         'warn' => 'border-status-warn/25 bg-status-warn/10 text-status-warn-fg',
         'danger' => 'border-status-danger/25 bg-status-danger/10 text-status-danger-fg',
         'idle' => 'border-status-idle/25 bg-status-idle/10 text-status-idle-fg',
+        'primary' => 'border-primary/25 bg-primary/10 text-primary',
         'none' => 'border-transparent text-muted-foreground',
     ];
 
@@ -30,6 +31,7 @@
         'warn' => 'bg-status-warn',
         'danger' => 'bg-status-danger',
         'idle' => 'bg-status-idle',
+        'primary' => 'bg-primary',
         'none' => 'bg-muted-foreground/40',
     ];
 @endphp
