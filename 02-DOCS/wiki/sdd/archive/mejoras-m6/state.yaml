@@ -1,0 +1,32 @@
+---
+type: archive-state
+slug: mejoras-m6
+state: shipped
+pr: 8
+merge_commit: 92dd2ab
+merged_at: 2026-11-30T19:12:02Z
+merged_by: rogarces85
+base: main
+branch: feature/mejoras-m6
+---
+
+# Estado
+
+- `state`: **shipped**
+- `pr`: #8 — https://github.com/rogarces85/CargaREM/pull/8
+- `merge_commit`: `92dd2ab` (merge commit, seis commits conservados)
+- `merged_at`: 2026-11-30
+- `merged_by`: `rogarces85` (aprobación humana del tier 2)
+- `branch`: `feature/mejoras-m6`, borrada en local y en el remoto por `gh pr merge --delete-branch`.
+
+## Verificación posterior al merge
+
+- Suite en `main` (`92dd2ab`): **528 passed (1.360 assertions), 0 fallos**.
+- `npm run check:contraste`: sin fallos en claro y oscuro.
+- `public/build/` coincide con lo versionado; árbol limpio.
+- Documentación actualizada: manual con la sección «Envío y período», decisión D-052 registrada,
+  este archivo de entrega y la fila en el índice de la wiki.
+
+## Sin migraciones
+
+El revert de este merge deshace el código y no hay esquema ni datos que restaurar.
