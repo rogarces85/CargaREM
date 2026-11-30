@@ -99,6 +99,10 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
             $request->only('anio'),
         ))->name('feriados.index');
 
+        // El cambio de versión va antes que el resource para que "cambiar" no
+        // se interprete como un id.
+        Route::get('plantillas/cambiar', [PlantillaController::class, 'cambiar'])->name('plantillas.cambiar');
+        Route::post('plantillas/cambiar', [PlantillaController::class, 'aplicar'])->name('plantillas.aplicar');
         Route::resource('plantillas', PlantillaController::class)->except(['show', 'destroy']);
 
         Route::get('matriz', [MatrizController::class, 'index'])->name('matriz.index');

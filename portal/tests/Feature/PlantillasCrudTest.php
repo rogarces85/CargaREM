@@ -48,7 +48,7 @@ class PlantillasCrudTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->post('/admin/plantillas', $this->datos())
-            ->assertRedirect(route('admin.plantillas.index'));
+            ->assertRedirect(route('admin.plantillas.index', ['anio' => 2026]));
 
         $this->assertDatabaseHas('plantillas', [
             'anio' => 2026, 'mes' => 9, 'serie_id' => $this->serie->id, 'version' => 'Version 1.2',
@@ -79,7 +79,7 @@ class PlantillasCrudTest extends TestCase
 
         $this->actingAs($this->admin)
             ->put("/admin/plantillas/{$plantilla->id}", $this->datos(['hojas' => 'A02|A3:L35']))
-            ->assertRedirect(route('admin.plantillas.index'));
+            ->assertRedirect(route('admin.plantillas.index', ['anio' => 2026]));
 
         $this->assertSame(1, PlantillaHoja::where('anio', 2026)->count());
         $this->assertDatabaseHas('plantilla_hojas', ['hoja' => 'A02']);
