@@ -117,7 +117,14 @@ Route::middleware(['auth', 'permission:usuarios.gestionar'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
+        Route::resource('usuarios', UsuarioController::class)->except(['destroy']);
+
+        // R-ID-04: los usuarios no se borran, se desactivan. Estas dos acciones
+        // existen para que la gestión no obligue a pasar por el formulario.
+        Route::post('usuarios/{usuario}/activar', [UsuarioController::class, 'alternar'])
+            ->name('usuarios.alternar');
+        Route::post('usuarios/{usuario}/clave', [UsuarioController::class, 'clave'])
+            ->name('usuarios.clave');
 
         // Reparto de establecimientos (RF-042, D-042). Va con los usuarios
         // porque es la misma decisión: quién puede ver qué.
