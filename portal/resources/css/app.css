@@ -8,6 +8,14 @@
 @source '../**/*.js';
 
 /*
+ * `scripts/` son herramientas de medición (contraste.mjs, etc.), no UI. Tailwind
+ * detecta fuentes por su cuenta en todo el proyecto, y esas herramientas citan
+ * clases dentro de comentarios: sin esta exclusión, una clase como
+ * `.text-sidebar-foreground/50` entra al bundle aunque ningún template la use.
+ */
+@source not '../../scripts/**';
+
+/*
  * Tema oscuro por clase, no por media query de Tailwind.
  *
  * El script en el <head> resuelve "sistema / claro / oscuro" ANTES del primer
