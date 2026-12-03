@@ -186,7 +186,7 @@
                 Envío <strong class="text-foreground" id="referenciaObservar"></strong>
             </p>
 
-            <x-ui.field nombre="serie_id" etiqueta="¿Sobre qué serie?"
+            <x-ui.field nombre="serie_id" id="serieObservar" etiqueta="¿Sobre qué serie?"
                         ayuda="Si elige una serie, la observación se resuelve sola cuando el encargado suba la corrección.">
                 <select name="serie_id" id="serieObservar" class="select">
                     <option value="">Todo el envío</option>
