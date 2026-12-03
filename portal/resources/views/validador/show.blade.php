@@ -235,7 +235,7 @@
                 @else
                     <div class="space-y-4">
                         <x-ui.card class="min-w-0 p-0">
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Resultados del Validador">
                                 <table class="tabla tabla-registros">
                                     <caption class="sr-only">Resultados del Validador. Cada fila abre su detalle.</caption>
                                     <thead>
