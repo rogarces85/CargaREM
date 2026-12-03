@@ -89,8 +89,8 @@
         <x-ui.card class="p-5">
             <form method="GET" action="{{ route('envios.index') }}"
                   class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-                <x-ui.field nombre="anio" etiqueta="Año">
-                    <select name="anio" id="anio" class="select">
+                <x-ui.field nombre="anio" id="filtro-anio" etiqueta="Año">
+                    <select name="anio" id="filtro-anio" class="select">
                         <option value="">Todos</option>
                         @foreach ($anios as $anio)
                             <option value="{{ $anio }}" @selected(($filtros['anio'] ?? '') == $anio)>{{ $anio }}</option>
@@ -98,8 +98,8 @@
                     </select>
                 </x-ui.field>
 
-                <x-ui.field nombre="mes" etiqueta="Mes">
-                    <select name="mes" id="mes" class="select">
+                <x-ui.field nombre="mes" id="filtro-mes" etiqueta="Mes">
+                    <select name="mes" id="filtro-mes" class="select">
                         <option value="">Todos</option>
                         @foreach ($meses as $numero => $nombre)
                             <option value="{{ $numero }}" @selected(($filtros['mes'] ?? '') == $numero)>{{ $nombre }}</option>
@@ -116,8 +116,8 @@
                     </select>
                 </x-ui.field>
 
-                <x-ui.field nombre="establecimiento_id" etiqueta="Establecimiento">
-                    <select name="establecimiento_id" id="establecimiento_id" class="select">
+                <x-ui.field nombre="establecimiento_id" id="filtro-establecimiento_id" etiqueta="Establecimiento">
+                    <select name="establecimiento_id" id="filtro-establecimiento_id" class="select">
                         <option value="">Todos</option>
                         @foreach ($establecimientos as $establecimiento)
                             <option value="{{ $establecimiento->id }}" @selected(($filtros['establecimiento_id'] ?? '') == $establecimiento->id)>
@@ -185,7 +185,7 @@
                     : 'Cree uno con el formulario de arriba. Aparecerá aquí con su estado y podrá subir las series una por una.'"
             />
         @else
-            <x-ui.table>
+            <x-ui.table etiqueta="Listado de envíos">
                 <caption class="sr-only">Envíos por período, comuna y establecimiento</caption>
                 <thead>
                     <tr>

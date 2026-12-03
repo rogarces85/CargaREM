@@ -8,6 +8,14 @@
 @source '../**/*.js';
 
 /*
+ * `scripts/` son herramientas de medición (contraste.mjs, etc.), no UI. Tailwind
+ * detecta fuentes por su cuenta en todo el proyecto, y esas herramientas citan
+ * clases dentro de comentarios: sin esta exclusión, una clase como
+ * `.text-sidebar-foreground/50` entra al bundle aunque ningún template la use.
+ */
+@source not '../../scripts/**';
+
+/*
  * Tema oscuro por clase, no por media query de Tailwind.
  *
  * El script en el <head> resuelve "sistema / claro / oscuro" ANTES del primer
@@ -57,8 +65,8 @@
   --destructive: oklch(55% 0.2 25);
   --destructive-foreground: oklch(99% 0.005 90);
 
-  --border: oklch(90% 0.006 90);
-  --input: oklch(90% 0.006 90);
+  --border: oklch(66% 0.006 90);
+  --input: oklch(62% 0.006 90);
   --ring: oklch(52% 0.09 195);
 
   /* Estados del dominio — ver resources/views/components/ui/estado.blade.php */
@@ -77,7 +85,7 @@
   --chart-1: oklch(55% 0.09 195);
   --chart-2: oklch(55% 0.1 235);
   --chart-3: oklch(60% 0.11 155);
-  --chart-4: oklch(75% 0.12 80);
+  --chart-4: oklch(65% 0.12 80);
   --chart-5: oklch(50% 0.03 260);
 
   /* Barra lateral */
@@ -142,8 +150,8 @@ html.sidebar-collapsed {
     --destructive: oklch(62% 0.19 25);
     --destructive-foreground: oklch(17% 0.006 90);
 
-    --border: oklch(27% 0.008 90);
-    --input: oklch(27% 0.008 90);
+    --border: oklch(51% 0.008 90);
+    --input: oklch(52% 0.008 90);
     --ring: oklch(72% 0.09 195);
 
     --status-ok: oklch(70% 0.13 155);
@@ -200,8 +208,8 @@ html.sidebar-collapsed {
   --destructive: oklch(62% 0.19 25);
   --destructive-foreground: oklch(17% 0.006 90);
 
-  --border: oklch(27% 0.008 90);
-  --input: oklch(27% 0.008 90);
+  --border: oklch(51% 0.008 90);
+  --input: oklch(52% 0.008 90);
   --ring: oklch(72% 0.09 195);
 
   --status-ok: oklch(70% 0.13 155);
@@ -503,8 +511,9 @@ html.sidebar-collapsed {
 
   .input::placeholder,
   .textarea::placeholder {
+    /* Sin `opacity`: el placeholder es el único texto de un campo vacío, así que
+       se mide como texto normal y debe cumplir 4.5:1 (WCAG 1.4.3). Estaba a 3.5. */
     color: var(--muted-foreground);
-    opacity: 0.75;
   }
 
   .input:focus,
@@ -700,13 +709,21 @@ html.sidebar-collapsed {
 }
 
 @media (max-width: 63.999rem) {
+  /* `visibility` se anuncia también: `transform` saca la barra de la vista pero
+     no del árbol de accesibilidad ni de la pintura del lector. El retardo de
+     200ms en la salida deja terminar la animación antes de ocultarla; al abrir
+     el cambio es inmediato para que el contenido sea visible durante el
+     desplazamiento. El `inert` que pone sidebar.js cubre el foco y el tabulador. */
   [data-sidebar] {
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 200ms ease;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
   }
 
   html.sidebar-open [data-sidebar] {
+    visibility: visible;
     transform: none;
+    transition: transform 200ms ease, visibility 0s linear 0s;
   }
 
   html.sidebar-open [data-sidebar-overlay] {
@@ -761,12 +778,15 @@ html.sidebar-collapsed [data-brand-link] {
 
 .notyf__toast--success {
   background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
 }
 
 .notyf__toast--error {
   background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
 }
 
 .notyf__message {
   font-size: 0.875rem !important;
+  color: inherit !important;
 }

@@ -20,6 +20,24 @@ function isMobile() {
   return !window.matchMedia('(min-width: 64rem)').matches;
 }
 
+/**
+ * En móvil, una barra cerrada sigue en el árbol de accesibilidad aunque el
+ * `transform` la saque de la vista: el tabulador la recorre y un lector de
+ * pantalla la lee. `inert` la saca de ambos. En escritorio no se aplica nunca,
+ * porque ahí la barra es el riel visible.
+ */
+function setInert(sidebar, cerrada) {
+  if (!sidebar) {
+    return;
+  }
+
+  if (cerrada && isMobile()) {
+    sidebar.setAttribute('inert', '');
+  } else {
+    sidebar.removeAttribute('inert');
+  }
+}
+
 function setExpanded(sidebar, abierto) {
   document.querySelectorAll('[data-sidebar-toggle]').forEach((boton) => {
     boton.setAttribute('aria-expanded', String(abierto));
@@ -28,11 +46,17 @@ function setExpanded(sidebar, abierto) {
   if (sidebar) {
     sidebar.dataset.state = abierto ? 'open' : 'closed';
   }
+
+  setInert(sidebar, !abierto);
 }
 
-function closeMobile(sidebar) {
+function closeMobile(sidebar, devolverFoco = true) {
   root.classList.remove('sidebar-open');
   setExpanded(sidebar, false);
+
+  if (devolverFoco) {
+    document.querySelector('[data-sidebar-toggle]')?.focus({ preventScroll: true });
+  }
 }
 
 function openMobile(sidebar) {
@@ -97,16 +121,16 @@ export function initSidebar() {
   // Escape cierra el panel móvil; en escritorio no hace nada.
   document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape' && root.classList.contains('sidebar-open')) {
+      // closeMobile ya devuelve el foco al disparador.
       closeMobile(sidebar);
-
-      document.querySelector('[data-sidebar-toggle]')?.focus({ preventScroll: true });
     }
   });
 
-  // Al pasar a escritorio, el estado móvil deja de tener sentido.
+  // Al pasar a escritorio, el estado móvil deja de tener sentido. No se roba
+  // el foco: el usuario no cerró nada.
   window.matchMedia('(min-width: 64rem)').addEventListener('change', (evento) => {
     if (evento.matches) {
-      closeMobile(sidebar);
+      closeMobile(sidebar, false);
     }
   });
 

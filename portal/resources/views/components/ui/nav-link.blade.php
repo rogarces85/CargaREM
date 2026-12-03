@@ -22,7 +22,7 @@
 >
     <x-ui.icon
         :name="$icono"
-        class="size-[18px] shrink-0 {{ $activo ? 'text-sidebar-accent-foreground' : 'text-sidebar-foreground/50 group-hover:text-sidebar-foreground' }}"
+        class="size-[18px] shrink-0 {{ $activo ? 'text-sidebar-accent-foreground' : 'text-sidebar-foreground/60 group-hover:text-sidebar-foreground' }}"
     />
     <span>{{ $slot }}</span>
 </a>
