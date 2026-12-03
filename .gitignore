@@ -129,3 +129,6 @@ portal/public/assets/*.zip
 # Reportes del Validador usados como referencia para comparar la salida del
 # portal con la del escritorio. Llevan datos de un establecimiento real.
 /Validacion_*.xlsx
+
+# Documentación de trabajo de sesiones de agentes (no es producto)
+dev-projects/
