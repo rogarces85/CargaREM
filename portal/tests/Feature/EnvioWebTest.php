@@ -2,17 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\ValidacionOcupadaException;
 use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
+use App\Validacion\ValidadorArchivo;
 use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
@@ -218,6 +221,49 @@ class EnvioWebTest extends TestCase
         $respuesta->assertSessionHasErrors('archivo');
         $this->assertSame(1, $envio->archivos()->count());
         $this->assertSame(Envio::CON_ERRORES, $envio->fresh()->estado);
+    }
+
+    /**
+     * El semáforo lleno no puede convertirse en un 500 (APP-ENV-008).
+     *
+     * `subirVersion()` no valida: solo guarda. Quien pide el hueco es
+     * `revalidar()` → `ValidadorArchivo` → `BloqueoValidacion::conSlot()`. Si
+     * esa llamada queda fuera del `try`, la excepción sube sin capturar y el
+     * usuario ve un error del servidor con el archivo ya guardado: el peor
+     * desenlace posible, porque la subida se perdió de vista pero ocupó disco.
+     */
+    public function test_la_tercera_subida_simultanea_no_produce_error_500(): void
+    {
+        $envio = app(EnvioService::class)->crear($this->establecimiento, 2026, 9, $this->encargado);
+
+        // Se fuerza el caso del semáforo lleno donde de verdad se lanza: en la
+        // validación. Ocupar los dos huecos reales obligaría a esperar los 10
+        // segundos de `espera_lock_segundos`; este mock reproduce la misma
+        // excepción sin dormir la suite.
+        $this->mock(ValidadorArchivo::class, function (MockInterface $mock) {
+            $mock->shouldReceive('validar')
+                ->once()
+                ->andThrow(ValidacionOcupadaException::sinSlot(2, 10));
+        });
+
+        $respuesta = $this->actingAs($this->encargado)
+            ->post("/envios/{$envio->id}/archivos", [
+                'serie_id' => $this->serie->id,
+                'archivo'  => $this->excel(),
+            ]);
+
+        // Lo que fallaba: un 500. Ahora es un redirect con el error en sesión.
+        $respuesta->assertRedirect();
+        $respuesta->assertStatus(302);
+        $respuesta->assertSessionHasErrors('archivo');
+
+        $mensaje = (string) session('errors')->first('archivo');
+
+        $this->assertStringContainsString('validaciones en curso', $mensaje);
+        $this->assertStringContainsString('quedó guardado', $mensaje);
+
+        // La promesa del mensaje tiene que ser cierta: el archivo está en base.
+        $this->assertSame(1, $envio->archivos()->count(), 'La subida no se pierde aunque no haya hueco para validar');
     }
 
     public function test_descarga_el_archivo_subido(): void

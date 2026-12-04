@@ -97,8 +97,26 @@ class BloqueoValidacion
         return max(0, $this->esperaSegundos ?? (int) config('rem.validacion.espera_lock_segundos', 10));
     }
 
+    /**
+     * Cuánto vive el candado sin que nadie lo libere.
+     *
+     * Tiene que ser MAYOR que el timeout de validación, no igual. El timeout
+     * de `ValidadorArchivo` se comprueba al final (ENV-030), así que una
+     * validación puede pasarse de largo: si el TTL iguala el timeout, un
+     * proceso que agota sus 90 s deja el hueco libre mientras todavía
+     * trabaja, entra un tercero y el límite de concurrentes se rompe justo
+     * bajo carga, que es cuando importa.
+     *
+     * El factor es 3 y no 2 porque el margen debe cubrir también el desfase
+     * de reloj entre el proceso y el almacén de caché. El techo lo pone el
+     * otro lado: si un proceso muere sin liberar, su hueco queda ocupado
+     * hasta que el TTL expire. Con 90 s × 3 = 270 s el hueco se recupera en
+     * menos de cinco minutos, que con dos huecos deja uno siempre disponible;
+     * con un TTL de media hora el semáforo se quedaría a medio gas toda la
+     * mañana.
+     */
     private function ttl(): int
     {
-        return max(30, (int) config('rem.validacion.timeout_segundos', 90));
+        return max(30, (int) config('rem.validacion.timeout_segundos', 90) * 3);
     }
 }

@@ -4,13 +4,31 @@ namespace Tests\Feature;
 
 use App\Exceptions\ValidacionOcupadaException;
 use App\Validacion\BloqueoValidacion;
+use ReflectionMethod;
 use Tests\TestCase;
 
 /**
  * Semáforo de validaciones concurrentes (T-F2-29).
+ *
+ * Cubre las dos mitades del candado: el semáforo en sí (que se ocupen los
+ * huecos, que la tercera validación espere y falle, que el `finally` libere
+ * aunque la tarea explote) y el TTL, que es lo que decide si el límite de dos
+ * validaciones concurrentes se respeta cuando el servidor va cargado.
  */
 class BloqueoValidacionTest extends TestCase
 {
+    /**
+     * Lee `ttl()`, que es privado a propósito: el TTL es una decisión interna
+     * del semáforo, no parte de su API.
+     */
+    private function ttl(BloqueoValidacion $bloqueo): int
+    {
+        $metodo = new ReflectionMethod($bloqueo, 'ttl');
+        $metodo->setAccessible(true);
+
+        return (int) $metodo->invoke($bloqueo);
+    }
+
     public function test_ejecuta_la_tarea_y_libera_el_hueco(): void
     {
         $bloqueo = new BloqueoValidacion(slots: 2, esperaSegundos: 1);
@@ -89,5 +107,34 @@ class BloqueoValidacionTest extends TestCase
         $bloqueo = app(BloqueoValidacion::class);
 
         $this->assertSame(0, $bloqueo->ocupados());
+    }
+
+    /**
+     * Un TTL igual al timeout deja el hueco libre mientras el proceso todavía
+     * trabaja: el timeout se comprueba AL FINAL de la validación (ENV-030), así
+     * que un proceso que se pasa de sus 90 s sigue ocupando memoria con el
+     * candado ya vencido, y entra un tercero. El TTL tiene que sobrevivir a la
+     * validación más lenta posible, con margen.
+     */
+    public function test_el_ttl_del_candado_supera_el_timeout_de_validacion(): void
+    {
+        $timeout = (int) config('rem.validacion.timeout_segundos');
+
+        $ttl = $this->ttl(new BloqueoValidacion());
+
+        $this->assertGreaterThan($timeout, $ttl, 'El candado no puede vencer antes que la validación');
+        $this->assertGreaterThanOrEqual($timeout * 2, $ttl, 'El margen tiene que cubrir una validación que se pasa de su timeout');
+    }
+
+    /**
+     * El otro extremo: si el TTL es enorme, un proceso que muere sin liberar
+     * deja el hueco ocupado durante toda la jornada. Con dos huecos, medio
+     * semáforo perdido es media aplicación caída.
+     */
+    public function test_el_ttl_no_deja_un_hueco_ocupado_demasiado_tiempo(): void
+    {
+        $ttl = $this->ttl(new BloqueoValidacion());
+
+        $this->assertLessThanOrEqual(600, $ttl, 'Un TTL de más de 10 minutos convierte un proceso muerto en un hueco perdido');
     }
 }

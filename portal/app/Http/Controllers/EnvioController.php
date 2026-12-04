@@ -251,8 +251,28 @@ class EnvioController extends Controller
     {
         $serie = Serie::findOrFail($request->integer('serie_id'));
 
+        /*
+         * El flujo entero va en el mismo `try`, no solo `subirVersion()`.
+         *
+         * `subirVersion()` no valida: guarda el archivo y commitea. Quien pide
+         * el hueco del semáforo es `revalidar()` → `ValidadorArchivo` →
+         * `BloqueoValidacion::conSlot()`, y es ahí donde se lanza
+         * `ValidacionOcupadaException`. Con `revalidar()` fuera del `try`, el
+         * `catch` de abajo era código muerto y el usuario recibía un 500 con
+         * el archivo ya guardado.
+         *
+         * `revalidar()` no lanza `ArchivoRechazadoException`: esa solo sale de
+         * `ArchivoService::validar()` y de la comprobación de duplicado, ambas
+         * dentro de `subirVersion()`. Las reglas V0-V11 informan de lo que está
+         * mal con un hallazgo, no con una excepción. Por eso el mensaje «el
+         * archivo quedó guardado» es cierto en el único caso que lo produce, el
+         * semáforo lleno.
+         */
         try {
             $registro = $this->envios->subirVersion($envio, $serie, $request->file('archivo'), $request->user());
+
+            $this->envios->revalidar($envio);
+            $this->estados->recalcular($envio->fresh());
         } catch (ArchivoRechazadoException|EnvioInvalidoException $e) {
             return back()->withErrors(['archivo' => $e->getMessage()]);
         } catch (ValidacionOcupadaException $e) {
@@ -260,9 +280,6 @@ class EnvioController extends Controller
             // perder la subida, que es lo que costó tiempo al usuario.
             return back()->withErrors(['archivo' => $e->getMessage().' El archivo quedó guardado: revalide desde el detalle.']);
         }
-
-        $this->envios->revalidar($envio);
-        $this->estados->recalcular($envio->fresh());
 
         $registro->refresh();
 
