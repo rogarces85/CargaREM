@@ -79,14 +79,4 @@ class CalendarioService
     {
         return Feriado::whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])->exists();
     }
-
-    /**
-     * Feriados que caen en un rango, para mostrarlos junto al calendario.
-     *
-     * @return \Illuminate\Database\Eloquent\Collection<int, Feriado>
-     */
-    public function feriadosEntre(string $desde, string $hasta): \Illuminate\Database\Eloquent\Collection
-    {
-        return Feriado::whereBetween('fecha', [$desde, $hasta])->orderBy('fecha')->get();
-    }
 }
