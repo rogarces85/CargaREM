@@ -15,6 +15,9 @@
 .env
 .env.backup
 .env.production
+# Variantes de entorno con secretos (el .env.example sí se versiona)
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
