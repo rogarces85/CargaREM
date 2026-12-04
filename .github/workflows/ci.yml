@@ -77,6 +77,18 @@ jobs:
       - name: Prepara .env
         run: cp .env.example .env
 
+      # Node entra aquí por UN test: AccesibilidadVistasTest ejecuta
+      # scripts/contraste.mjs y exige exit 0. Sin Node el test se salta
+      # (markTestSkipped) y el medidor de contraste dejaría de ser una puerta
+      # justo en el único sitio donde se ejecuta la suite entera.
+      #
+      # No lleva `cache: npm` ni `npm ci`: el script solo importa módulos de
+      # node: y lee resources/css/app.css, así que no necesita node_modules.
+      # Tarda unos 5 s en vez de instalar el árbol de dependencias.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Instala dependencias
         run: composer install --no-interaction --prefer-dist
 

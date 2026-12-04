@@ -13,19 +13,27 @@ use Tests\TestCase;
  *
  * Encontró un caso real: `@php(...)` en línea compila en algunas versiones a
  * un `<?php` sin cerrar, y el resto del archivo queda dentro de PHP.
+ *
+ * Se recorre el árbol con `RecursiveIteratorIterator`. La versión anterior
+ * usaba `glob(resource_path('views/**\/*.blade.php'))`, y `glob()` **no
+ * recursa**: el `**` se comporta como `*` y solo baja un nivel. Veía 24 de las
+ * 57 vistas — las 33 restantes (componentes `ui/*`, `admin/*\/*`,
+ * `validador/detalle`, `vendor/pagination`) nunca se comprobaban.
+ *
+ * `assertCount` es la salvaguarda: si alguien vuelve a `glob()`, el número
+ * baja y el test falla aquí en vez de en producción.
  */
 class VistasCompilanTest extends TestCase
 {
     public function test_todas_las_vistas_compilan_a_php_valido(): void
     {
-        $vistas = glob(resource_path('views/**/*.blade.php'));
-        $vistas = array_merge($vistas, glob(resource_path('views/*.blade.php')));
+        $vistas = $this->vistasBlade();
 
-        $this->assertNotEmpty($vistas, 'No se encontraron vistas');
+        $this->assertCount(57, $vistas, 'El árbol de vistas cambió: revise que el recorrido siga bajando de nivel');
 
         $errores = [];
 
-        foreach (array_unique($vistas) as $ruta) {
+        foreach ($vistas as $ruta) {
             $compilado = Blade::compileString(file_get_contents($ruta));
 
             try {
@@ -38,5 +46,29 @@ class VistasCompilanTest extends TestCase
         }
 
         $this->assertSame([], $errores, "Vistas con error de sintaxis:\n".implode("\n", $errores));
+    }
+
+    /**
+     * Todas las vistas Blade, recorriendo de verdad los subdirectorios.
+     *
+     * @return list<string>
+     */
+    private function vistasBlade(): array
+    {
+        $vistas = [];
+
+        $archivos = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($archivos as $archivo) {
+            if ($archivo->isFile() && str_ends_with($archivo->getFilename(), '.blade.php')) {
+                $vistas[] = $archivo->getPathname();
+            }
+        }
+
+        sort($vistas);
+
+        return $vistas;
     }
 }
