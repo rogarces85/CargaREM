@@ -2,12 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\Envio;
+use App\Models\EnvioArchivo;
+use App\Models\Establecimiento;
+use App\Models\Periodo;
+use App\Models\Serie;
 use App\Models\User;
+use App\Models\ValidadorEjecucion;
 use App\Rules\ZipSeguro;
+use App\Services\EnvioService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 use ZipArchive;
@@ -116,6 +122,117 @@ class SeguridadTest extends TestCase
         $this->assertFalse($validador->fails(), 'Un xlsx pequeño y normal debe pasar');
 
         @unlink($ruta);
+    }
+
+    /**
+     * Una zip bomb con forma de .xlsx: 5 MB de ceros comprimen a unos 5 KB.
+     *
+     * Lleva las entradas [Content_Types].xml y xl/workbook.xml para que
+     * `fileinfo` reconozca el MIME como xlsx y el archivo llegue a ZipSeguro.
+     * Sin ellas moriría en la regla `mimes` y el test pasaría por el motivo
+     * equivocado.
+     */
+    private function bombaXlsx(string $nombre = 'bomba.xlsx'): UploadedFile
+    {
+        $ruta = tempnam(sys_get_temp_dir(), 'bomba').'.zip';
+
+        $zip = new ZipArchive();
+        $zip->open($ruta, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+
+        $zip->addFromString(
+            '[Content_Types].xml',
+            '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                .'<Default Extension="xml" ContentType="application/xml"/></Types>'
+        );
+        $zip->addFromString(
+            'xl/workbook.xml',
+            '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets/></workbook>'
+        );
+
+        // 5 MB de ceros: comprimen a ~5 KB, ratio ~980x (MAX_RATIO = 100).
+        $zip->addFromString('xl/bomba.xml', str_repeat("\0", 5 * 1024 * 1024));
+        $zip->close();
+
+        return new UploadedFile(
+            $ruta,
+            $nombre,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            null,
+            true
+        );
+    }
+
+    /**
+     * ZipSeguro tiene que estar ENGANCHADO en la subida, no solo existir.
+     *
+     * Si se quita `new ZipSeguro()` de SubirArchivoRequest, este test falla:
+     * la bomba pasa la validación y queda un EnvioArchivo guardado.
+     */
+    public function test_la_subida_rechaza_una_bomba_de_descompresion(): void
+    {
+        Storage::fake('local');
+
+        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
+
+        $encargado = User::factory()->create(['activo' => true]);
+        $encargado->assignRole('encargado');
+        $encargado->establecimientos()->attach($establecimiento->id);
+
+        $serie = Serie::create(['codigo' => 'A', 'nombre' => 'SERIE A']);
+        $establecimiento->series()->attach($serie->id, ['obligatoria' => true]);
+
+        $envio = app(EnvioService::class)->crear($establecimiento, 2026, 9, $encargado);
+
+        $respuesta = $this->actingAs($encargado)
+            ->post("/envios/{$envio->id}/archivos", [
+                'serie_id' => $serie->id,
+                'archivo'  => $this->bombaXlsx('123100A09.xlsx'),
+            ]);
+
+        $respuesta->assertSessionHasErrors('archivo');
+
+        $this->assertMatchesRegularExpression(
+            '/expande \d+ veces/i',
+            session('errors')->first('archivo'),
+            'El error tiene que venir de ZipSeguro, no de otra regla'
+        );
+
+        $this->assertSame(
+            0,
+            EnvioArchivo::where('envio_id', $envio->id)->count(),
+            'Una zip bomb no puede llegar a guardarse'
+        );
+    }
+
+    /**
+     * La segunda ruta de subida (el Validador) también abre el Excel con
+     * PhpSpreadsheet: si ZipSeguro no está enganchado ahí, la bomba lo tumba.
+     *
+     * Si se quita `new ZipSeguro()` de ValidadorController::store(), este test
+     * falla: se crea una ValidadorEjecucion con la bomba dentro.
+     */
+    public function test_el_validador_rechaza_una_bomba_de_descompresion(): void
+    {
+        Storage::fake('local');
+
+        $encargado = User::factory()->create(['activo' => true]);
+        $encargado->assignRole('encargado');
+
+        $respuesta = $this->actingAs($encargado)
+            ->post(route('validador.store'), [
+                'archivo' => $this->bombaXlsx('123100A09.xlsx'),
+            ]);
+
+        $respuesta->assertSessionHasErrors('archivo');
+
+        $this->assertMatchesRegularExpression(
+            '/expande \d+ veces/i',
+            session('errors')->first('archivo'),
+            'El error tiene que venir de ZipSeguro, no de otra regla'
+        );
+
+        $this->assertSame(0, ValidadorEjecucion::count(), 'La bomba no debe registrarse como ejecución');
     }
 
     public function test_las_vistas_no_escupen_html_sin_escapar(): void

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ValidadorEjecucion;
+use App\Rules\ZipSeguro;
 use App\Services\ValidadorEstadisticaService;
 use App\Services\ValidadorReporteService;
 use App\Validador\ArchivoNoValidable;
@@ -50,7 +51,16 @@ class ValidadorController extends Controller
         abort_unless($request->user()->can('validador.usar'), 403);
 
         $request->validate([
-            'archivo' => ['required', 'file', 'max:'.config('rem.archivos.max_kb'), 'mimes:xls,xlsx,xlsm'],
+            // ZipSeguro: el Validador también abre el Excel con PhpSpreadsheet,
+            // así que una bomba de descompresión lo tumba igual que a la subida.
+            // El .xls (OLE2) queda exento dentro de la propia regla.
+            'archivo' => [
+                'required',
+                'file',
+                'max:'.config('rem.archivos.max_kb'),
+                'mimes:xls,xlsx,xlsm',
+                new ZipSeguro(),
+            ],
         ], [
             'archivo.required' => 'Elija el archivo Excel que quiere revisar.',
             'archivo.max'      => 'El archivo supera el máximo permitido (' . config('rem.archivos.max_kb') . ' KB).',

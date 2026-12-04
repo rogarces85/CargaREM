@@ -40,6 +40,7 @@ class ZipSeguro implements ValidationRule
         }
 
         $zip = new ZipArchive();
+        $abierto = false;
 
         try {
             // Abrir sin extraer: solo se lee el índice.
@@ -48,6 +49,8 @@ class ZipSeguro implements ValidationRule
 
                 return;
             }
+
+            $abierto = true;
 
             if ($zip->numFiles > self::MAX_ENTRADAS) {
                 $fail('El archivo tiene demasiadas partes internas ('.$zip->numFiles.'). ¿Es realmente un Excel?');
@@ -91,7 +94,12 @@ class ZipSeguro implements ValidationRule
             report($e);
             $fail('No se pudo revisar la estructura del archivo.');
         } finally {
-            $zip->close();
+            // Cerrar solo si se abrió: `close()` sobre un ZipArchive que nunca
+            // se abrió lanza ValueError y convierte un archivo ilegible en un
+            // error 500. La regla nunca debe explotar: rechaza y sigue.
+            if ($abierto) {
+                $zip->close();
+            }
         }
     }
 }
