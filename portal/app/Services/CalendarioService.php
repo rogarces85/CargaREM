@@ -77,7 +77,7 @@ class CalendarioService
     /** ¿Hay feriados cargados para ese año? */
     public function hayFeriados(int $anio): bool
     {
-        return Feriado::whereYear('fecha', $anio)->exists();
+        return Feriado::whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])->exists();
     }
 
     /**

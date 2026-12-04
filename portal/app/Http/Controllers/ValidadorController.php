@@ -150,7 +150,9 @@ class ValidadorController extends Controller
             'anio'       => $anio,
             'porUsuario' => $this->validador->usoPorUsuario($anio),
             'porMes'     => $this->validador->porMes($anio),
-            'total'      => ValidadorEjecucion::whereYear('created_at', $anio)->count(),
+            'total'      => ValidadorEjecucion::where('created_at', '>=', "{$anio}-01-01 00:00:00")
+                ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
+                ->count(),
             'catalogo'   => $this->validador->catalogo(),
         ]);
     }

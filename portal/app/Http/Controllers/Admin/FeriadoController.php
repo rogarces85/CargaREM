@@ -43,7 +43,7 @@ class FeriadoController extends CatalogoController
         // El año de la pestaña acota la lista: revisar los feriados de 2027
         // entre los de 2019 no tiene sentido.
         if ($request->filled('anio')) {
-            $consulta->whereYear('fecha', $request->integer('anio'));
+            $consulta->whereBetween('fecha', ["{$request->integer('anio')}-01-01", "{$request->integer('anio')}-12-31"]);
         }
 
         return view('admin.index', [

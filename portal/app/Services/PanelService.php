@@ -226,7 +226,9 @@ class PanelService
             $avisos[] = "Hay {$sinAsignar} usuario(s) del equipo sin establecimientos: no ven ningún dato hasta que se les asigne.";
         }
 
-        $usos = ValidadorEjecucion::whereYear('created_at', now()->year)->count();
+        $usos = ValidadorEjecucion::where('created_at', '>=', now()->startOfYear())
+            ->where('created_at', '<', now()->startOfYear()->addYear())
+            ->count();
 
         if ($usos > 0) {
             $avisos[] = "El Validador se usó {$usos} vez/veces este año. El detalle está en Validador → Registro de uso.";

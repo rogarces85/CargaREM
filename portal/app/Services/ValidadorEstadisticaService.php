@@ -103,9 +103,10 @@ class ValidadorEstadisticaService
 
         return ValidadorEjecucion::query()
             ->selectRaw('usuario_id, COUNT(*) as ejecuciones, SUM(hallazgos) as hallazgos, SUM(bloqueantes) as bloqueantes, MAX(created_at) as ultima')
-            ->whereYear('created_at', $anio)
+            ->where('created_at', '>=', "{$anio}-01-01 00:00:00")
+            ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
             ->groupBy('usuario_id')
-            ->with('usuario')
+            ->with(['usuario.roles'])
             ->orderByDesc('ejecuciones')
             ->get();
     }
@@ -117,7 +118,8 @@ class ValidadorEstadisticaService
 
         $filas = ValidadorEjecucion::query()
             ->selectRaw('MONTH(created_at) as mes, COUNT(*) as total')
-            ->whereYear('created_at', $anio)
+            ->where('created_at', '>=', "{$anio}-01-01 00:00:00")
+            ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
             ->groupBy('mes')
             ->pluck('total', 'mes')
             ->all();

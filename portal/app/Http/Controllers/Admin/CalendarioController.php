@@ -54,14 +54,14 @@ class CalendarioController extends Controller
             'anio'               => $anio,
             'tab'                => $tab,
             'meses'              => $meses,
-            'feriados'           => Feriado::whereYear('fecha', $anio)->orderBy('fecha')->get(),
+            'feriados'           => Feriado::whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])->orderBy('fecha')->get(),
             'feriadosDelAnio'    => $this->calendario->hayFeriados($anio),
             'feriadosSiguiente'  => $this->calendario->hayFeriados($anio + 1),
             'diferencias'        => $this->plazos->diferencias($anio),
             // Lo que necesita la pestaña de feriados: el listado paginado del
             // año y las columnas de su tabla.
             'filas'              => Feriado::query()
-                ->whereYear('fecha', $anio)
+                ->whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])
                 ->orderByDesc('fecha')
                 ->paginate(50, ['*'], 'pagina_feriados'),
             'columnas'           => Feriado::COLUMNAS,
