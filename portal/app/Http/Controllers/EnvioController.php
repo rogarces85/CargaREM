@@ -323,8 +323,24 @@ class EnvioController extends Controller
 
         $this->authorize($habilidad, $envio);
 
+        /*
+         * Aprobar no es una transición más: tiene guardas propias
+         * (observaciones abiertas, bloqueantes, series faltantes) que viven en
+         * `EstadoEnvioService::aprobar()`. Ir por `transicionar()` las saltaría,
+         * porque esa solo consulta la tabla PERMITIDAS y la policy `aprobar`
+         * no mira observaciones ni bloqueantes: el detalle ofrecía el botón y
+         * un envío a medias se aprobaba sin control.
+         *
+         * El despacho es explícito aquí y no dentro de `transicionar()`: así
+         * ninguna transición futura a `aprobado` arrastra las guardas de forma
+         * implícita, y el camino queda a la vista del que lee el controlador.
+         */
         try {
-            $this->estados->transicionar($envio, $destino, $request->user(), $datos['motivo'] ?? null);
+            if ($destino === Envio::APROBADO) {
+                $this->estados->aprobar($envio, $request->user(), $datos['motivo'] ?? null);
+            } else {
+                $this->estados->transicionar($envio, $destino, $request->user(), $datos['motivo'] ?? null);
+            }
         } catch (EnvioInvalidoException $e) {
             return back()->withErrors(['transicion' => $e->getMessage()]);
         }

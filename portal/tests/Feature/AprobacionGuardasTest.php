@@ -205,4 +205,72 @@ class AprobacionGuardasTest extends TestCase
             ->post("/revision/{$this->envio->id}/aprobar")
             ->assertSessionHasErrors('aprobar');
     }
+
+    /*
+     * Los dos caminos de aprobación.
+     *
+     * `RevisionController::aprobar()` siempre pasó por `aprobar()` y sus
+     * guardas. `EnvioController::transicion()` llamaba a `transicionar()`, que
+     * solo mira la tabla PERMITIDAS: el envío se aprobaba desde el detalle con
+     * observaciones abiertas y bloqueantes. Los tres tests de abajo fijan que
+     * las dos rutas apliquen el mismo control.
+     */
+
+    public function test_la_ruta_de_transicion_no_aprueba_con_observaciones_abiertas(): void
+    {
+        $this->archivo($this->serieA);
+        $this->archivo($this->serieBS);
+
+        // Una observación sobre el envío completo es la guarda APP-ENV-009.
+        app(ObservacionService::class)->registrar($this->envio, $this->revisor, 'Falta la columna 12');
+
+        $this->actingAs($this->revisor)
+            ->post(route('envios.transicion', $this->envio), ['accion' => 'aprobar'])
+            ->assertSessionHasErrors('transicion');
+
+        $error = session('errors')->get('transicion')[0];
+
+        $this->assertStringContainsString('observación', $error);
+        $this->assertSame(Envio::EN_REVISION, $this->envio->fresh()->estado);
+    }
+
+    public function test_las_dos_rutas_de_aprobacion_aplican_las_mismas_guardas(): void
+    {
+        $this->archivo($this->serieA);
+        $this->archivo($this->serieBS);
+        app(ObservacionService::class)->registrar($this->envio, $this->revisor, 'Falta la columna 12');
+
+        // Ruta del detalle del envío.
+        $this->actingAs($this->revisor)
+            ->post(route('envios.transicion', $this->envio), ['accion' => 'aprobar'])
+            ->assertSessionHasErrors('transicion');
+
+        // Ruta de la bandeja de revisión.
+        $this->actingAs($this->revisor)
+            ->post(route('revision.aprobar', $this->envio))
+            ->assertSessionHasErrors('aprobar');
+
+        // Ninguna de las dos movió el envío.
+        $this->assertSame(Envio::EN_REVISION, $this->envio->fresh()->estado);
+
+        $this->assertDatabaseMissing('envio_transiciones', [
+            'envio_id'     => $this->envio->id,
+            'estado_nuevo' => Envio::APROBADO,
+        ]);
+    }
+
+    public function test_la_ruta_de_transicion_no_aprueba_con_archivos_bloqueados(): void
+    {
+        $this->archivo($this->serieA, EnvioArchivo::CON_ERRORES);
+        $this->archivo($this->serieBS);
+
+        $this->actingAs($this->revisor)
+            ->post(route('envios.transicion', $this->envio), ['accion' => 'aprobar'])
+            ->assertSessionHasErrors('transicion');
+
+        $error = session('errors')->get('transicion')[0];
+
+        $this->assertStringContainsString('bloqueante', $error);
+        $this->assertSame(Envio::EN_REVISION, $this->envio->fresh()->estado);
+    }
 }
