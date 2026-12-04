@@ -27,23 +27,6 @@ class Serie extends Model
         ];
     }
 
-    /**
-     * ¿Esta serie se informa en el mes estadístico indicado?
-     *
-     * `meses_exigidos = null` significa «todos los meses», que es el caso de
-     * las series mensuales. La P viene con `[6, 12]`: se informa dos veces al
-     * año (R-P-01). La regla de qué se exige vive en `MatrizSeries`; esto es
-     * solo la lectura del dato.
-     */
-    public function seInformaEn(int $mes): bool
-    {
-        if ($this->meses_exigidos === null || $this->meses_exigidos === []) {
-            return $this->meses_exigidos === null;
-        }
-
-        return in_array($mes, array_map('intval', $this->meses_exigidos), true);
-    }
-
     /** «Semestral (jun y dic)» o «Mensual», para la interfaz. */
     public function periodicidadLegible(): string
     {

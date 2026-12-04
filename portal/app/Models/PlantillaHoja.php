@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,11 +25,6 @@ class PlantillaHoja extends Model
     protected function casts(): array
     {
         return ['anio' => 'integer', 'obligatoria' => 'boolean'];
-    }
-
-    public function scopeDeSerie(Builder $query, int $anio, string $serieInterna): Builder
-    {
-        return $query->where('anio', $anio)->where('serie_interna', $serieInterna)->orderBy('id');
     }
 
     public function serie(): BelongsTo

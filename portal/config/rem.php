@@ -56,15 +56,4 @@ return [
         'ruta' => env('REM_CATALOGO_DIR', database_path('data')),
     ],
 
-    /*
-    | Series del REM.
-    |
-    | `codigos` son las externas (las que el establecimiento ve en el
-    | archivo). `locales` está vacío porque SAX queda fuera del MVP (D-006).
-    */
-    'series' => [
-        'codigos' => ['A', 'BS', 'BM', 'D', 'P', 'F'],
-        'locales' => [],
-    ],
-
 ];

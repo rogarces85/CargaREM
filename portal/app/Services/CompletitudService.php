@@ -36,14 +36,6 @@ class CompletitudService
     ) {
     }
 
-    public const ETIQUETAS = [
-        self::SIN_ENVIO    => 'Sin envío',
-        self::SIN_ARCHIVO  => 'Sin archivo',
-        self::CON_ERRORES  => 'Con errores',
-        self::EN_PROCESO   => 'En proceso',
-        self::APROBADO     => 'Aprobado',
-    ];
-
     /**
      * @return array{
      *     filas: list<array{establecimiento: Establecimiento, celdas: array<int, array{estado: string, envio_id: ?int}>, aprobadas: int, exigidas: int}>,

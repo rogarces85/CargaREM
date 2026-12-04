@@ -71,16 +71,6 @@ class Apertura extends Model
         return $this->establecimiento_id === null;
     }
 
-    /** ¿Está aprobada y dentro de su ventana? */
-    public function estaVigente(): bool
-    {
-        if ($this->estado !== self::APROBADA) {
-            return false;
-        }
-
-        return $this->vigente_hasta === null || $this->vigente_hasta->endOfDay()->isFuture();
-    }
-
     /** Etiqueta del período, «09/2026». */
     public function periodoLegible(): string
     {

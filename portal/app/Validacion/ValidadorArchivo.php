@@ -46,14 +46,6 @@ class ValidadorArchivo
         ReglaV11Completitud::class,
     ];
 
-    /** Permite a los tests inyectar un conjunto propio de reglas. */
-    public function conReglas(array $reglas): static
-    {
-        $this->reglas = $reglas;
-
-        return $this;
-    }
-
     /** @return list<ReglaValidacion> */
     private function instancias(): array
     {

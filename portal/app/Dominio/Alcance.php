@@ -108,10 +108,4 @@ final class Alcance
     {
         return ! $this->esGlobal($usuario) && ! $usuario->establecimientos()->exists();
     }
-
-    /** Solo los roles que se reparten por establecimiento: revisores y encargados. */
-    public function requiereAsignacion(User $usuario): bool
-    {
-        return $usuario->hasAnyRole(['revisor', 'encargado']);
-    }
 }

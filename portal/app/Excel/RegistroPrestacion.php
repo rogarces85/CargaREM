@@ -34,10 +34,4 @@ final class RegistroPrestacion
 
         return false;
     }
-
-    /** @return list<array{celda: string, valor: mixed, formula: bool, calculado: mixed}> */
-    public function valoresConDatos(): array
-    {
-        return array_values(array_filter($this->valores, fn (array $v) => trim((string) $v['valor']) !== ''));
-    }
 }
