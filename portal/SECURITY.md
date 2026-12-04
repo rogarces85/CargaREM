@@ -22,3 +22,108 @@ se versionó en el commit `6955f03` y llegó a `origin/main` con la clave en cla
 **Alcance del impacto verificado:** `app/` no usa `encrypt()` ni `Crypt::`;
 `SESSION_ENCRYPT=false`; no hay URLs firmadas. Lo único afectado son las
 cookies de sesión, que se invalidan al rotar.
+
+## Avisos de dependencias (2026-12-04)
+
+`composer audit` reportaba **27 avisos en 6 paquetes** antes de este triaje.
+Después de las actualizaciones aplicadas: **0 avisos**.
+
+Solo `laravel/framework` era dependencia directa. El resto llegaba de forma
+transitiva: `symfony/*` lo arrastra el framework y `web-auth/webauthn-lib`
+entra por `laravel/fortify → laravel/passkeys`.
+
+### Triaje de partida
+
+| Paquete | Avisos | Severidad | Directa/Transitiva | ¿Alcanzable aquí? | Versión inicial → aplicada |
+|---|---|---|---|---|---|
+| `laravel/framework` | 14 | 2 high, 11 medium, 1 low | Directa | **Sí**, en los casos de validación y XSS | 12.72.0 → 12.75.0 |
+| `symfony/http-kernel` | 1 | sin asignar | Transitiva (framework) | No | 7.4.23 → 7.4.25 |
+| `symfony/routing` | 2 | sin asignar | Transitiva (framework) | No | 7.4.23 → 7.4.24 |
+| `symfony/mailer` | 2 | sin asignar | Transitiva (framework) | No | 7.4.22 → 7.4.24 |
+| `symfony/serializer` | 2 | sin asignar | Transitiva (passkeys) | No | 7.4.23 → 7.4.25 |
+| `web-auth/webauthn-lib` | 6 | sin asignar | Transitiva (fortify → passkeys) | No | 5.3.12 → 5.3.18 |
+
+### Por qué el framework era alcanzable
+
+El portal valida entrada de usuario en todas las rutas de escritura, y varios
+avisos tocan justo esa capa:
+
+- **CVE-2026-142610** (high, `numeric` con exponente extremo) y
+  **CVE-2026-142644** (`decimal` con backtracking cuadrático): agotamiento de
+  recursos por entrada numérica. El portal no declara `numeric` ni `decimal` en
+  `app/`, así que el vector directo no existe, pero el parche es de versión
+  menor y se aplica igual.
+- **CVE-2026-142637** (`Rule::exists()`/`Rule::unique()->where()`): el portal
+  usa `Rule::unique()` en `EstablecimientoController`, `FeriadoController`,
+  `PeriodoController`, `PlantillaController`, `ServicioController`,
+  `UsuarioController` y `SerieController`, siempre sin `->where()`. No
+  alcanzable por esa vía, pero se parchea.
+- **CVE-2026-142643** (`exists` evadible con entero/booleano en MySQL): el
+  portal corre sobre MySQL y usa `exists:` en `SubirArchivoRequest`,
+  `CrearEnvioRequest`, `RevisionController`, `AperturaController` y
+  `AsignacionController`. **Este sí es alcanzable con entrada controlable.**
+- **CVE-2026-142642** y **CVE-2026-142638** (XSS en atributos de componentes
+  Blade): el portal usa componentes `<x-ui.*>` con atributos enlazados. El
+  escape depende de cómo se pasen los atributos, y `badge`/`alert` los emiten
+  vía `$attributes->class()`. Se considera alcanzable por precaución.
+- **CVE-2026-142612** (high, DoS con cuerpo JSON): el portal no expone rutas
+  de API ni lee `$request->all()`, así que no se alcanza; se parchea por
+  severidad.
+- **CVE-2026-142635** (IP spoofing en `TrustProxies`): `TrustProxies` corre
+  como middleware global por defecto, pero la auto-detección solo se activa
+  con `laravel_cloud()` o host `*.on-forge.com` / `*.on-vapor.com`, y aquí no
+  hay `config/trustedproxy.php` ni `TRUSTED_PROXIES`. **No alcanzable.**
+- **CVE-2026-142636** (Sanctum): `laravel/sanctum` no está instalado.
+  **No alcanzable.**
+- **CVE-2026-142623** (`Illuminate\JsonSchema\Deserializer`): el portal no usa
+  JSON Schema. **No alcanzable.**
+- **CVE-2026-142641** (bypass de validación de archivos vía `Request::all()`):
+  el portal no llama a `$request->all()`; usa FormRequest con reglas propias y
+  `ZipSeguro`. **No alcanzable.**
+- **CVE-2026-142611** (clave de array vacía): sin rutas que validen arrays
+  anidados controlables. **No alcanzable.**
+- **CVE-2026-142626** (low, Markdown con vistas cacheadas): el portal no usa
+  `Str::markdown()` ni `league/commonmark` de forma directa. **No alcanzable.**
+
+### Por qué los `symfony/*` no eran alcanzables
+
+- **`symfony/mailer`** (2 avisos, TLS y STARTTLS): `MAIL_MAILER=log`. No hay
+  transporte de red, así que un man-in-the-middle no tiene dónde actuar.
+- **`symfony/serializer`** (2 avisos, `CsvEncoder` y `#[Ignore]`): el portal no
+  usa el Serializer; solo lo requiere `web-auth/webauthn-lib`.
+- **`symfony/routing`** (2 avisos, `UrlGenerator` con host placeholder): no hay
+  rutas con `domain()` ni placeholders de host.
+- **`symfony/http-kernel`** (1 aviso, `X-Forwarded-*` en `asset()`): sin proxy
+  delante, las cabeceras reenviadas no se confían.
+
+### `web-auth/webauthn-lib`
+
+Los 6 avisos afectan a rutas de WebAuthn que **no están registradas**: Fortify
+llama a `Passkeys::ignoreRoutes()` y `config/fortify.php` declara
+`'features' => []`, de modo que las rutas de passkeys no existen
+(`route:list` no devuelve ninguna). En `app/`, `config/`, `routes/` y las vistas
+no hay ninguna referencia a passkeys ni WebAuthn. **No alcanzable**, pero el
+salto 5.3.12 → 5.3.18 es de parche dentro de la misma serie y `laravel/passkeys`
+declara `5.3.x`, así que se aplicó.
+
+### Actualizaciones aplicadas
+
+Ninguna requirió tocar `composer.json`: todas caben en los rangos ya
+declarados (`^12.0`, `5.3.x`).
+
+- `laravel/framework` 12.72.0 → **12.75.0** (menor, dentro de `^12.0`).
+- `symfony/http-kernel` 7.4.23 → **7.4.25** (parche).
+- `symfony/routing` 7.4.23 → **7.4.24** (parche).
+- `symfony/mailer` 7.4.22 → **7.4.24** (parche).
+- `symfony/serializer` 7.4.23 → **7.4.25** (parche).
+- `web-auth/webauthn-lib` 5.3.12 → **5.3.18** (parche).
+
+Verificado tras cada paso: suite 547/547, PHPStan sin errores,
+`composer validate --check-lock` correcto, `node scripts/contraste.mjs` sin
+fallos.
+
+**Pendiente:** nada en el ámbito de `composer audit`. Sigue abierto lo de la
+rotación de `APP_KEY`: rotar la clave en producción y purgar el historial.
+`laravel/passkeys` tiene v0.3.0 disponible, pero es un salto de versión menor de
+un paquete en `0.x` (donde el menor puede romper) y no tiene avisos asociados:
+queda fuera de este encargo.
