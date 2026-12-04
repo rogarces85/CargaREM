@@ -1,0 +1,20 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    # El baseline documenta la deuda existente: solo puede encogerse.
+    # Cada PR que toque un archivo con entradas aquí debe reducir su conteo.
+    #
+    # PHPStan 2.x eliminó la clave `parameters.baseline`: el baseline se
+    # incluye como fichero (ver `includes` arriba). Para regenerarlo, quita
+    # temporalmente la línea `- phpstan-baseline.neon` de `includes` y ejecuta:
+    #   php vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline
+    # (con el baseline incluido no genera nada: no ve errores que anotar).
+    # Sin ignoreErrors a propósito: la regla «Call to an undefined method
+    # Illuminate\Database\Eloquent\.*» tapaba solo 6 de los 112 errores y a
+    # cambio de un patrón demasiado ancho. El baseline los documenta uno a
+    # uno, que es lo que interesa para que la deuda se vea y se pueda reducir.
