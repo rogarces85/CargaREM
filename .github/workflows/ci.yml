@@ -1,0 +1,122 @@
+name: CI
+
+# Hito 0.4 del plan de mejora. Tres jobs independientes:
+#   phpstan -> análisis estático (Larastan nivel 5 + baseline)
+#   tests   -> la suite completa contra MySQL 8
+#   build   -> solo verifica que Vite compila
+#
+# NO incluye Pint: hoy falla en 178 de 252 archivos. Se añade en R6, junto
+# con el formateo del código, para que el CI no nazca rojo.
+#
+# NO commitea public/build: ese artefacto se versiona a mano porque el
+# servidor de producción no tiene Node y el despliegue es por FTP.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: portal
+
+jobs:
+  phpstan:
+    name: Análisis estático
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, fileinfo, gd, zip, intl, bcmath
+          coverage: none
+
+      # El .env se crea ANTES de composer install: el script
+      # post-autoload-dump ejecuta `php artisan package:discover`.
+      - name: Prepara .env
+        run: cp .env.example .env
+
+      - name: Instala dependencias
+        run: composer install --no-interaction --prefer-dist
+
+      # PHPStan no necesita base de datos ni APP_KEY: se comprobó en local
+      # con el .env ausente y el análisis pasa igual.
+      - name: PHPStan (Larastan nivel 5 contra el baseline)
+        run: php vendor/bin/phpstan analyse --memory-limit=1G
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cargas_rem_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, fileinfo, gd, zip, intl, bcmath
+          coverage: none
+
+      - name: Prepara .env
+        run: cp .env.example .env
+
+      - name: Instala dependencias
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Genera la clave de la aplicación
+        run: php artisan key:generate
+
+      # phpunit.xml fija APP_ENV=testing y DB_DATABASE=cargas_rem_test;
+      # el host, el usuario y la contraseña llegan por entorno.
+      - name: PHPUnit
+        run: php vendor/bin/phpunit
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: cargas_rem_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+
+  build:
+    name: Compila assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+
+      - name: Instala dependencias de Node
+        run: npm ci
+
+      # Solo verifica que compila. No commitea public/build: en producción
+      # el despliegue es FTP y el servidor no tiene Node.
+      - name: Compila con Vite
+        run: npm run build
