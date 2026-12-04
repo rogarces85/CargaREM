@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Exceptions\EnvioInvalidoException;
 use App\Models\Apertura;
+use App\Models\Auditoria;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
@@ -245,5 +246,62 @@ class AperturaFueraPlazoTest extends TestCase
             ->assertOk()
             ->assertSee('123100')
             ->assertDontSee('123105');
+    }
+
+    /**
+     * La anulación es update + auditoría dentro de una transacción: si la
+     * segunda escribe falla, la primera no puede quedar. Se fuerza el fallo en
+     * la auditoría y se exige que la apertura siga como estaba.
+     */
+    public function test_si_falla_la_auditoria_la_anulacion_se_revierte(): void
+    {
+        $apertura = $this->aperturas()->otorgar(
+            $this->admin, $this->hospital, 2026, 9,
+            'Se abre por la contingencia, para anularla después.',
+            now()->addWeek()->toDateString()
+        );
+
+        $this->assertSame(Apertura::APROBADA, $apertura->fresh()->estado);
+
+        $auditoriasAntes = Auditoria::count();
+
+        Auditoria::creating(function () {
+            throw new \RuntimeException('fallo simulado de auditoría');
+        });
+
+        try {
+            $this->aperturas()->anular($apertura->fresh(), $this->admin, 'motivo suficientemente largo');
+            $this->fail('La excepción debió propagarse');
+        } catch (\RuntimeException) {
+            // esperado: el fallo de la auditoría viaja hacia arriba
+        }
+
+        $this->assertSame(Apertura::APROBADA, $apertura->fresh()->estado);
+        $this->assertSame($auditoriasAntes, Auditoria::count());
+    }
+
+    /**
+     * Una anulación sin motivo no es una anulación: no debe dejar ni el cambio
+     * de estado ni una fila de auditoría que diga que algo pasó.
+     */
+    public function test_anular_con_motivo_corto_no_escribe_nada(): void
+    {
+        $apertura = $this->aperturas()->otorgar(
+            $this->admin, $this->hospital, 2026, 9,
+            'Se abre por la contingencia, para anularla después.',
+            now()->addWeek()->toDateString()
+        );
+
+        $auditoriasAntes = Auditoria::count();
+
+        try {
+            $this->aperturas()->anular($apertura->fresh(), $this->admin, 'corto');
+            $this->fail('Debió lanzar excepción');
+        } catch (EnvioInvalidoException) {
+            // esperado
+        }
+
+        $this->assertSame(Apertura::APROBADA, $apertura->fresh()->estado);
+        $this->assertSame($auditoriasAntes, Auditoria::count());
     }
 }

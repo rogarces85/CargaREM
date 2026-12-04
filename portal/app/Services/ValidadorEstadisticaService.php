@@ -136,18 +136,26 @@ class ValidadorEstadisticaService
     /** Metadatos del catálogo, para mostrarle al usuario qué reglas corren. */
     public function catalogo(): ?CatalogoCalidad
     {
+        $ruta = CatalogoCalidad::rutaPorDefecto();
+
         try {
             return CatalogoCalidad::desdeArchivo();
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            Log::warning('No se pudo leer el catálogo del Validador: '.$e->getMessage(), ['archivo' => $ruta]);
+
             return null;
         }
     }
 
     public function nomina(): ?NominaEstablecimientos
     {
+        $ruta = config_path('validador/establecimientos.json');
+
         try {
             return NominaEstablecimientos::desdeArchivo();
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            Log::warning('No se pudo leer la nómina de establecimientos: '.$e->getMessage(), ['archivo' => $ruta]);
+
             return null;
         }
     }

@@ -8,6 +8,7 @@ use App\Validacion\ContextoValidacion;
 use App\Validacion\Hallazgo;
 use App\Validacion\ReglaValidacion;
 use App\Validacion\Severidad;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -33,7 +34,12 @@ final class ReglaV5Hojas implements ReglaValidacion
         try {
             $presentes = $this->lector->nombres($contexto->rutaAbsoluta);
         } catch (Throwable $e) {
-            return []; // V2 ya reportó el libro ilegible
+            // V2 ya reportó el libro ilegible: aquí solo queda el rastro.
+            Log::warning('No se pudieron leer las hojas del libro: '.$e->getMessage(), [
+                'archivo' => $contexto->rutaAbsoluta,
+            ]);
+
+            return [];
         }
 
         $serieInterna = $contexto->plantilla?->serie_interna;

@@ -202,17 +202,21 @@ class AperturaService
             throw EnvioInvalidoException::aperturaSinMotivo(10);
         }
 
-        $apertura->update([
-            'estado'            => Apertura::ANULADA,
-            'resuelto_por'      => $admin->id,
-            'resuelto_en'       => now(),
-            'motivo_resolucion' => $motivo,
-        ]);
+        $apertura = DB::transaction(function () use ($apertura, $admin, $motivo) {
+            $apertura->update([
+                'estado'            => Apertura::ANULADA,
+                'resuelto_por'      => $admin->id,
+                'resuelto_en'       => now(),
+                'motivo_resolucion' => $motivo,
+            ]);
 
-        AuditoriaService::registrarSobre('apertura.anulada', $apertura, [
-            'periodo' => $apertura->periodoLegible(),
-            'motivo'  => $motivo,
-        ]);
+            AuditoriaService::registrarSobre('apertura.anulada', $apertura, [
+                'periodo' => $apertura->periodoLegible(),
+                'motivo'  => $motivo,
+            ]);
+
+            return $apertura;
+        });
 
         return $apertura;
     }
