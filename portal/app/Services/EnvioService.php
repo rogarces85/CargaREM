@@ -161,6 +161,11 @@ class EnvioService
             // nueva queda resuelta (T-F3-02).
             $this->observaciones->resolverPorSerie($envio, $serie->id);
 
+            // Las de envío completo (sin archivo) no entran en el `whereIn`
+            // de arriba: sin esta llamada quedaban abiertas para siempre y la
+            // aprobación devolvía APP-ENV-009 sin salida.
+            $this->observaciones->resolverDeEnvio($envio);
+
             // Un reenvío devuelve el envío a `recibido`: hay que revalidar.
             // Va por el servicio de estados para que el movimiento quede en
             // el historial; escribirlo a mano dejaba la historia incompleta.

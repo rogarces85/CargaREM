@@ -11,6 +11,7 @@ use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
+use App\Services\EstadoEnvioService;
 use App\Services\ObservacionService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,15 +145,74 @@ class ObservacionTest extends TestCase
         $this->assertFalse($observacion->fresh()->resuelta);
     }
 
-    public function test_una_observacion_general_no_se_resuelve_sola(): void
+    /**
+     * El comportamiento anterior congelaba el bug B-02: la observación de
+     * envío completo no se resolvía nunca y el envío no se podía aprobar.
+     * Ahora se resuelve al subir, con el mismo criterio que las de serie: la
+     * observación hablaba del estado anterior.
+     */
+    public function test_una_observacion_de_envio_completo_se_resuelve_al_subir(): void
     {
-        $general = $this->observaciones()->registrar($this->envio, $this->revisor, 'Falta el reporte de agosto');
+        $this->envio->update(['estado' => Envio::EN_REVISION]);
 
-        app(EnvioService::class)->subirVersion(
-            $this->envio, $this->serieA, $this->excel('A'), $this->encargado
+        $general = $this->observaciones()->registrar(
+            $this->envio, $this->revisor, 'Falta la columna 12 en varias series.', null
         );
 
-        $this->assertFalse($general->fresh()->resuelta, 'Solo se resuelven las de la serie reenviada');
+        $this->assertNull($general->envio_archivo_id);
+        $this->assertFalse($general->resuelta);
+
+        // Mientras está abierta, la aprobación está bloqueada con APP-ENV-009.
+        try {
+            app(EstadoEnvioService::class)->aprobar($this->envio->fresh(), $this->revisor);
+            $this->fail('Debería rechazar por observaciones abiertas');
+        } catch (EnvioInvalidoException $e) {
+            $this->assertSame('APP-ENV-009', $e->codigo);
+        }
+
+        app(EnvioService::class)->subirVersion(
+            $this->envio, $this->serieA, $this->excel('A', 'corregido'), $this->encargado
+        );
+
+        $this->assertTrue($general->fresh()->resuelta, 'La observación de envío completo se resuelve al subir');
+        $this->assertNotNull($general->fresh()->resuelta_en);
+        $this->assertSame(0, $this->envio->observaciones()->where('resuelta', false)->count());
+        $this->assertSame(0, $this->observaciones()->abiertas($this->envio->fresh()));
+
+        $this->assertDatabaseHas('auditoria', [
+            'evento'     => 'envio.observaciones.resueltas',
+            'entidad_id' => (string) $this->envio->id,
+        ]);
+
+        // Ya no hay nada que impida aprobar por observaciones. Se vuelve a
+        // poner en revisión porque la subida lo devolvió a `recibido`.
+        $this->envio->update(['estado' => Envio::EN_REVISION]);
+        app(EstadoEnvioService::class)->aprobar($this->envio->fresh(), $this->revisor);
+
+        $this->assertSame(Envio::APROBADO, $this->envio->fresh()->estado);
+    }
+
+    public function test_resolver_de_envio_no_toca_las_observaciones_de_una_serie(): void
+    {
+        $deArchivo = $this->observaciones()->registrar(
+            $this->envio, $this->revisor, 'La columna 12 viene vacía', $this->archivoA
+        );
+        $general = $this->observaciones()->registrar(
+            $this->envio, $this->revisor, 'Falta el reporte de agosto', null
+        );
+
+        $resueltas = $this->observaciones()->resolverDeEnvio($this->envio);
+
+        $this->assertSame(1, $resueltas, 'Solo la de envío completo');
+        $this->assertTrue($general->fresh()->resuelta);
+        $this->assertFalse($deArchivo->fresh()->resuelta);
+    }
+
+    public function test_resolver_de_envio_no_repite_la_observacion_ya_resuelta(): void
+    {
+        $this->observaciones()->registrar($this->envio, $this->revisor, 'Falta el reporte');
+        $this->assertSame(1, $this->observaciones()->resolverDeEnvio($this->envio));
+        $this->assertSame(0, $this->observaciones()->resolverDeEnvio($this->envio->fresh()));
     }
 
     public function test_cuenta_las_observaciones_abiertas(): void
