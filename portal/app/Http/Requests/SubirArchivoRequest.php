@@ -28,7 +28,15 @@ class SubirArchivoRequest extends FormRequest
 
         return [
             'serie_id' => ['required', 'integer', 'exists:series,id'],
-            'archivo'  => ['required', 'file', 'max:'.$maxKb, 'mimes:'.implode(',', (array) config('rem.archivos.extensiones'))],
+            // ZipSeguro va al final a propósito: el resto de reglas son baratas
+            // y descartan lo evidente antes de abrir el ZIP y leer su índice.
+            'archivo' => [
+                'required',
+                'file',
+                'max:'.$maxKb,
+                'mimes:'.implode(',', (array) config('rem.archivos.extensiones')),
+                new ZipSeguro(),
+            ],
         ];
     }
 

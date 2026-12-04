@@ -195,7 +195,15 @@ class ModuloValidadorTest extends TestCase
 
     public function test_un_nombre_fuera_de_formato_se_rechaza_con_motivo(): void
     {
-        $archivo = UploadedFile::fake()->createWithContent('estadistica.xlsx', 'PK-zzz');
+        // El contenido tiene que ser un Excel legible: desde que la subida pasa
+        // por ZipSeguro, un archivo que no es ZIP se rechaza en la validación
+        // HTTP y nunca llega al motor, así que registraría el rechazo por el
+        // motivo equivocado. Lo que este test fija es el nombre.
+        $valido = $this->excelRem();
+        $archivo = UploadedFile::fake()->createWithContent(
+            'estadistica.xlsx',
+            (string) file_get_contents($valido->getRealPath())
+        );
 
         $this->actingAs($this->encargado)
             ->post(route('validador.store'), ['archivo' => $archivo])
