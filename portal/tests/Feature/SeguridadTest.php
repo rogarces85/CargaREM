@@ -17,6 +17,8 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -66,25 +68,97 @@ class SeguridadTest extends TestCase
         $this->assertNull($respuesta->headers->get('Strict-Transport-Security'));
     }
 
-    public function test_las_rutas_de_escritura_pasan_por_csrf(): void
+    /**
+     * Ninguna ruta de escritura queda fuera de la protección CSRF.
+     *
+     * **Sin reflexión.** La versión anterior leía `middlewareGroups` del kernel
+     * con `ReflectionClass` y comprobaba que `ValidateCsrfToken` estuviera en
+     * el grupo `web`. Eso verificaba la configuración de Laravel, no el portal:
+     * si esa línea desapareciera, fallarían muchísimas cosas más y este test
+     * sería el último aviso útil. Además miraba cuatro rutas escritas a mano.
+     *
+     * Ahora se recorre **todo el router** y, para cada ruta que escribe
+     * (POST/PUT/PATCH/DELETE), se pide al router el stack de middleware ya
+     * resuelto —`gatherRouteMiddleware()`, API pública— y se exige que incluya
+     * `ValidateCsrfToken`. Eso es el middleware que va a correr de verdad:
+     * cubre el grupo `web`, un `withoutMiddleware`, y cualquier ruta nueva que
+     * alguien registre fuera del grupo.
+     *
+     * En `testing` Laravel omite la comprobación (`runningUnitTests()` en
+     * `VerifyCsrfToken`), así que no se puede provocar un 419 real. Lo que sí
+     * se verifica es que el middleware está en la cadena de cada ruta.
+     *
+     * **Excepción documentada:** `PUT /storage/{path}`
+     * (`storage.local.upload`). La registra `FilesystemServiceProvider` porque
+     * `config/filesystems.php` declara `'serve' => true` en el disco local, y
+     * queda fuera del grupo `web` a propósito: no lleva CSRF ni sesión porque
+     * se autentica con **URL firmada**. Exigirle CSRF rompería la subida
+     * directa a almacenamiento.
+     */
+    public function test_todas_las_rutas_de_escritura_pasan_por_csrf(): void
     {
-        // En el entorno de pruebas Laravel omite la comprobación de CSRF, así
-        // que el estado 419 no se puede provocar. Se comprueba que el grupo
-        // `web` —y por lo tanto el middleware— esté en las rutas que escriben.
-        $kernel = app(Kernel::class);
-        $reflexion = new \ReflectionClass($kernel);
-        $propiedad = $reflexion->getProperty('middlewareGroups');
-        $propiedad->setAccessible(true);
+        $router = $this->routerConMiddleware();
 
-        $grupo = $propiedad->getValue($kernel)['web'] ?? [];
+        $exceptuadas = [
+            // Firmada, no con sesión: ver el docblock. Su verificación vive en
+            // `ReceiveFile`, que comprueba la firma de la URL.
+            'storage/{path}',
+        ];
 
-        $this->assertContains(ValidateCsrfToken::class, $grupo);
+        $sinProteccion = [];
+        $revisadas = 0;
+
+        foreach ($router->getRoutes() as $ruta) {
+            $metodos = array_intersect($ruta->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']);
+
+            if ($metodos === [] || in_array($ruta->uri(), $exceptuadas, true)) {
+                continue;
+            }
+
+            $revisadas++;
+
+            $middleware = $this->middlewareResuelto($ruta, $router);
+
+            if (! in_array(ValidateCsrfToken::class, $middleware, true)) {
+                $sinProteccion[] = $ruta->uri().' ['.implode('|', $metodos).']';
+            }
+        }
+
+        // Salvaguarda: si el recorrido deja de encontrar rutas, el verde sería
+        // vacío. El portal tiene 38 rutas de escritura al escribir esto (39
+        // menos la de storage, que va exceptuada).
+        $this->assertGreaterThan(
+            30,
+            $revisadas,
+            "Solo se revisaron {$revisadas} rutas de escritura: el recorrido no está viendo el router entero"
+        );
+
+        $this->assertSame(
+            [],
+            $sinProteccion,
+            'Estas rutas de escritura no pasan por CSRF: '.implode(', ', $sinProteccion)
+        );
+    }
+
+    /**
+     * Las cuatro rutas críticas del flujo, por nombre.
+     *
+     * Complementa al recorrido genérico: si alguien renombra o pierde una de
+     * estas rutas, el recorrido anterior no lo notaría (seguiría revisando las
+     * demás) y el portal perdería una acción del flujo.
+     */
+    public function test_las_rutas_criticas_del_flujo_siguen_existiendo_y_protegidas(): void
+    {
+        $router = $this->routerConMiddleware();
 
         foreach (['envios.store', 'envios.subir', 'revision.aprobar', 'revision.observar'] as $nombre) {
-            $ruta = collect(app('router')->getRoutes())->first(fn ($r) => $r->getName() === $nombre);
+            $ruta = collect($router->getRoutes())->first(fn ($r) => $r->getName() === $nombre);
 
             $this->assertNotNull($ruta, "Falta la ruta {$nombre}");
-            $this->assertContains('web', $ruta->gatherMiddleware(), "La ruta {$nombre} no pasa por el grupo web");
+
+            $middleware = $this->middlewareResuelto($ruta, $router);
+
+            $this->assertContains(ValidateCsrfToken::class, $middleware, "La ruta {$nombre} no pasa por CSRF");
         }
     }
 
@@ -320,6 +394,33 @@ class SeguridadTest extends TestCase
         $this->assertMatchesRegularExpression(
             '/Demasiados|Too many/i',
             session('errors')->first('email') ?? ''
+        );
+    }
+
+    /**
+     * El router con los grupos de middleware ya sincronizados.
+     *
+     * El kernel HTTP los copia al router en su constructor. Sin resolverlo, el
+     * router conoce las rutas pero no los grupos, y `gatherRouteMiddleware()`
+     * devolvería el nombre `web` sin expandir. Resolver el kernel por el
+     * contenedor es el camino normal de una petición: no hay reflexión.
+     */
+    private function routerConMiddleware(): Router
+    {
+        app(Kernel::class);
+
+        /** @var Router $router */
+        $router = app('router');
+
+        return $router;
+    }
+
+    /** @return list<string> */
+    private function middlewareResuelto(Route $ruta, Router $router): array
+    {
+        return array_map(
+            fn ($m) => is_object($m) ? $m::class : explode(':', (string) $m, 2)[0],
+            $router->gatherRouteMiddleware($ruta)
         );
     }
 
