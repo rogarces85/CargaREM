@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\Admin\GuardarCatalogoRequest;
 use App\Models\Feriado;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -59,9 +60,9 @@ class FeriadoController extends CatalogoController
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(GuardarCatalogoRequest $request): RedirectResponse
     {
-        $datos = $request->validate($this->reglas(null));
+        $datos = $request->validated();
 
         $feriado = Feriado::create($datos);
 
@@ -80,11 +81,11 @@ class FeriadoController extends CatalogoController
         );
     }
 
-    public function update(Request $request, string|int $id): RedirectResponse
+    public function update(GuardarCatalogoRequest $request, string|int $id): RedirectResponse
     {
         $registro = Feriado::findOrFail($id);
 
-        $datos = $request->validate($this->reglas($registro));
+        $datos = $request->validated();
 
         $registro->update($datos);
 

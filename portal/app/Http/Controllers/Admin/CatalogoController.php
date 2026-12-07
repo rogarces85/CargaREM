@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GuardarCatalogoRequest;
 use App\Models\Serie;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,48 @@ abstract class CatalogoController extends Controller
     /** @return array<string, mixed> */
     abstract protected function reglas(?Model $registro): array;
 
+    /**
+     * Reglas para la petición en curso, con el registro de la ruta si lo hay.
+     *
+     * Es lo que `GuardarCatalogoRequest` consulta: el alta no trae registro y
+     * la edición sí, que es la única diferencia entre las dos.
+     *
+     * @return array<string, mixed>
+     */
+    public function reglasDeLaPeticion(Request $request): array
+    {
+        return $this->reglas($this->registroDeLaRuta($request));
+    }
+
+    /** El registro que se edita, o `null` en el alta. */
+    protected function registroDeLaRuta(Request $request): ?Model
+    {
+        $parametros = $request->route()?->parameters() ?? [];
+
+        // Si el binding implícito corrió, el parámetro ya es el modelo.
+        foreach ($parametros as $parametro) {
+            if ($parametro instanceof $this->modelo) {
+                return $parametro;
+            }
+        }
+
+        // Aquí no corre: `update()` recibe `$id`, no el modelo, así que el
+        // parámetro de la ruta es el id en crudo. Se busca el registro para
+        // poder ignorarlo en la unicidad; si no existe, el controlador
+        // responde 404 con su `findOrFail`.
+        foreach ($parametros as $parametro) {
+            if (is_string($parametro) || is_int($parametro)) {
+                $registro = $this->modelo::find($parametro);
+
+                if ($registro !== null) {
+                    return $registro;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function index(Request $request): View
     {
         $filas = $this->modelo::query()->orderBy('id')->paginate(25);
@@ -54,9 +97,9 @@ abstract class CatalogoController extends Controller
         return $this->formulario(new $this->modelo, route($this->ruta.'.store'), 'POST', 'Nuevo');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(GuardarCatalogoRequest $request): RedirectResponse
     {
-        $datos = $request->validate($this->reglas(null));
+        $datos = $request->validated();
 
         $this->modelo::create($datos);
 
@@ -72,11 +115,11 @@ abstract class CatalogoController extends Controller
         return $this->formulario($registro, route($this->ruta.'.update', $registro), 'PUT', 'Editar');
     }
 
-    public function update(Request $request, string|int $id): RedirectResponse
+    public function update(GuardarCatalogoRequest $request, string|int $id): RedirectResponse
     {
         $registro = $this->modelo::findOrFail($id);
 
-        $datos = $request->validate($this->reglas($registro));
+        $datos = $request->validated();
 
         $registro->update($datos);
 
