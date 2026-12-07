@@ -129,6 +129,22 @@ class EnvioInvalidoException extends RuntimeException
         return new self('APP-ENV-017', "No hay envíos cargados para el período {$mes}/{$anio} en su alcance.");
     }
 
+    /**
+     * El período pedido es anterior al año mínimo gestionable (RF-046).
+     *
+     * El Servicio solo se hace cargo de los envíos desde cierto año: lo
+     * anterior queda fuera de alcance y no se gestiona. La guarda vive aquí y
+     * no solo en el formulario porque un comando o un test pueden llamar al
+     * servicio sin pasar por la validación HTTP.
+     */
+    public static function periodoFueraDeAlcance(int $anio, int $anioMinimo): self
+    {
+        return new self(
+            'APP-ENV-018',
+            "El año {$anio} es anterior a {$anioMinimo}: los períodos previos no se gestionan en este portal."
+        );
+    }
+
     public static function aperturaSinMotivo(int $minimo = 15): self
     {
         return new self(

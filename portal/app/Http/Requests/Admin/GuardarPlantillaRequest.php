@@ -33,9 +33,10 @@ class GuardarPlantillaRequest extends FormRequest
     public function rules(): array
     {
         $plantilla = $this->plantillaResuelta();
+        $anioMinimo = (int) config('rem.anio_minimo');
 
         return [
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'anio' => ['required', 'integer', 'min:'.$anioMinimo, 'max:2100'],
             'mes' => ['required', 'integer', 'min:1', 'max:12'],
             'serie_id' => ['required', 'integer', 'exists:series,id'],
             'serie_excel' => ['required', 'string', 'max:60'],

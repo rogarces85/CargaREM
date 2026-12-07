@@ -25,8 +25,10 @@ class AplicarCambioVersionRequest extends FormRequest
 
     public function rules(): array
     {
+        $anioMinimo = (int) config('rem.anio_minimo');
+
         return [
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'anio' => ['required', 'integer', 'min:'.$anioMinimo, 'max:2100'],
             'serie_id' => ['required', 'integer', 'exists:series,id'],
             'desde_mes' => ['required', 'integer', 'min:1', 'max:12'],
             'serie_excel' => ['required', 'string', 'max:60'],

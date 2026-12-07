@@ -261,6 +261,25 @@ class EnviosFiltrosTest extends TestCase
             ->assertViewHas('anios', fn ($anios) => in_array(2025, $anios, true));
     }
 
+    /**
+     * RF-046: los años anteriores al mínimo no se ofrecen en el filtro, aunque
+     * haya filas antiguas en la base. El portal no se hace cargo de ellos.
+     */
+    public function test_los_anios_anteriores_al_minimo_no_se_ofrecen(): void
+    {
+        $minimo = (int) config('rem.anio_minimo');
+
+        Periodo::create(['anio' => $minimo - 5, 'mes' => 3, 'estado' => Periodo::ABIERTO]);
+        $this->envio($this->hospital, $minimo - 5, 3);
+        $this->envio($this->hospital, $minimo, 1);
+
+        $this->actingAs($this->encargado)
+            ->get('/envios')
+            ->assertOk()
+            ->assertViewHas('anios', fn ($anios) => in_array($minimo, $anios, true)
+                && ! in_array($minimo - 5, $anios, true));
+    }
+
     public function test_el_administrador_ve_todos_los_envios(): void
     {
         $this->envio($this->hospital, 2026, 9);

@@ -39,6 +39,15 @@ class EnvioService
      */
     public function crear(Establecimiento $establecimiento, int $anio, int $mes, User $usuario): Envio
     {
+        // RF-046: el Servicio no se hace cargo de períodos anteriores al año
+        // mínimo. El formulario ya lo valida, pero el servicio se llama también
+        // desde comandos y tests: la puerta de entrada no basta.
+        $anioMinimo = (int) config('rem.anio_minimo');
+
+        if ($anio < $anioMinimo) {
+            throw EnvioInvalidoException::periodoFueraDeAlcance($anio, $anioMinimo);
+        }
+
         // RF-046.1: el período que falta se crea al pedirlo, con su fecha
         // calculada. Antes el encargado tenía que esperar a que el
         // administrador lo creara desde el calendario.

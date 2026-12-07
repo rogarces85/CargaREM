@@ -47,6 +47,16 @@ return [
     ],
 
     /*
+    | Año mínimo gestionable (RF-046).
+    |
+    | El Servicio solo se hace cargo de los envíos desde 2025: los períodos
+    | anteriores no se gestionan en plantillas ni se aceptan al crear un
+    | envío. Está en configuración y no clavado en el código para que el
+    | límite se pueda mover sin tocar siete archivos.
+    */
+    'anio_minimo' => (int) env('REM_ANIO_MINIMO', 2025),
+
+    /*
     | Catálogo de validación (T-F1-20).
     |
     | Directorio con los CSV que genera 01-TOOLS/rem-export. Lo lee

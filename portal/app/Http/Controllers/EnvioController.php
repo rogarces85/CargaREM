@@ -157,12 +157,18 @@ class EnvioController extends Controller
     /**
      * Años con envíos en el alcance, más el actual.
      *
+     * El piso es `rem.anio_minimo` (RF-046): los períodos anteriores no se
+     * gestionan, así que tampoco se ofrecen en el filtro.
+     *
      * @return list<int>
      */
     private function aniosDisponibles(User $usuario): array
     {
+        $anioMinimo = (int) config('rem.anio_minimo');
+
         $anios = Envio::query()
             ->forUser($usuario)
+            ->where('anio', '>=', $anioMinimo)
             ->distinct()
             ->orderByDesc('anio')
             ->pluck('anio')
@@ -171,7 +177,7 @@ class EnvioController extends Controller
 
         $actual = (int) now()->year;
 
-        if (! in_array($actual, $anios, true)) {
+        if ($actual >= $anioMinimo && ! in_array($actual, $anios, true)) {
             array_unshift($anios, $actual);
         }
 
