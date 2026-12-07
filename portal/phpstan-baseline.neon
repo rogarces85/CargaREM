@@ -259,12 +259,6 @@ parameters:
 			path: app/Services/EstadoEnvioService.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/EstadoEnvioService.php
-
-		-
 			message: '#^Parameter \#1 \$establecimiento of method App\\Dominio\\MatrizSeries\:\:idsExigidos\(\) expects App\\Models\\Establecimiento, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -299,18 +293,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Services/ObservacionService.php
-
-		-
-			message: '#^Cannot call method diffInHours\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/PanelService.php
-
-		-
-			message: '#^Cannot call method greaterThan\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/PanelService.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between \(int\|string\) and null will always evaluate to true\.$#'
