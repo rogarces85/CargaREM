@@ -6,6 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Dominio\Alcance;
 use App\Exceptions\EnvioInvalidoException;
+use App\Http\Requests\AnularAperturaRequest;
+use App\Http\Requests\OtorgarAperturaRequest;
+use App\Http\Requests\ResolverAperturaRequest;
+use App\Http\Requests\SolicitarAperturaRequest;
 use App\Models\Apertura;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
@@ -65,19 +69,11 @@ class AperturaController extends Controller
     }
 
     /** El encargado pide una apertura; el administrador puede usar la misma vía. */
-    public function store(Request $request): RedirectResponse
+    public function store(SolicitarAperturaRequest $request): RedirectResponse
     {
         abort_unless($request->user()->can('aperturas.solicitar'), 403);
 
-        $datos = $request->validate([
-            'establecimiento_id' => ['nullable', 'integer', 'exists:establecimientos,id'],
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes' => ['required', 'integer', 'min:1', 'max:12'],
-            'motivo' => ['required', 'string', 'min:15', 'max:500'],
-        ], [
-            'motivo.required' => 'Escriba por qué necesita cargar fuera de plazo.',
-            'motivo.min' => 'El motivo necesita al menos 15 caracteres: el administrador decide con esa información.',
-        ]);
+        $datos = $request->validated();
 
         $establecimiento = ! empty($datos['establecimiento_id'])
             ? Establecimiento::findOrFail($datos['establecimiento_id'])
@@ -113,20 +109,11 @@ class AperturaController extends Controller
     }
 
     /** El administrador abre una ventana por su cuenta, con motivo. */
-    public function otorgar(Request $request): RedirectResponse
+    public function otorgar(OtorgarAperturaRequest $request): RedirectResponse
     {
         $this->authorize('resolver', Apertura::class);
 
-        $datos = $request->validate([
-            'establecimiento_id' => ['nullable', 'integer', 'exists:establecimientos,id'],
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes' => ['required', 'integer', 'min:1', 'max:12'],
-            'motivo' => ['required', 'string', 'min:15', 'max:500'],
-            'vigente_hasta' => ['nullable', 'date', 'after_or_equal:today'],
-        ], [
-            'motivo.min' => 'El motivo de la apertura necesita al menos 15 caracteres.',
-            'vigente_hasta.after_or_equal' => 'La fecha de término no puede ser anterior a hoy.',
-        ]);
+        $datos = $request->validated();
 
         try {
             $this->aperturas->otorgar(
@@ -146,15 +133,11 @@ class AperturaController extends Controller
             ->with('ok', 'Apertura otorgada. El establecimiento recibió el aviso.');
     }
 
-    public function resolver(Request $request, Apertura $apertura): RedirectResponse
+    public function resolver(ResolverAperturaRequest $request, Apertura $apertura): RedirectResponse
     {
         $this->authorize('resolver', $apertura);
 
-        $datos = $request->validate([
-            'decision' => ['required', 'in:aprobar,rechazar'],
-            'motivo' => ['required', 'string', 'min:10', 'max:500'],
-            'vigente_hasta' => ['nullable', 'date', 'after_or_equal:today'],
-        ]);
+        $datos = $request->validated();
 
         try {
             $this->aperturas->resolver(
@@ -173,13 +156,11 @@ class AperturaController extends Controller
             ->with('ok', $datos['decision'] === 'aprobar' ? 'Solicitud aprobada.' : 'Solicitud rechazada.');
     }
 
-    public function anular(Request $request, Apertura $apertura): RedirectResponse
+    public function anular(AnularAperturaRequest $request, Apertura $apertura): RedirectResponse
     {
         $this->authorize('anular', $apertura);
 
-        $datos = $request->validate([
-            'motivo' => ['required', 'string', 'min:10', 'max:500'],
-        ]);
+        $datos = $request->validated();
 
         try {
             $this->aperturas->anular($apertura, $request->user(), $datos['motivo']);
