@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ActualizarMatrizRequest;
 use App\Models\Establecimiento;
 use App\Models\Serie;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -47,14 +47,9 @@ class MatrizController extends Controller
         ]);
     }
 
-    public function update(Request $request, Establecimiento $establecimiento): RedirectResponse
+    public function update(ActualizarMatrizRequest $request, Establecimiento $establecimiento): RedirectResponse
     {
-        $datos = $request->validate([
-            'series' => ['array'],
-            'series.*.obligatoria' => ['nullable', 'boolean'],
-            'series.*.vigente_desde' => ['nullable', 'date'],
-            'series.*.vigente_hasta' => ['nullable', 'date', 'after_or_equal:series.*.vigente_desde'],
-        ]);
+        $datos = $request->validated();
 
         DB::transaction(function () use ($establecimiento, $datos) {
             $establecimiento->series()->detach();
