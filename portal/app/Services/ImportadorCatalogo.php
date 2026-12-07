@@ -44,6 +44,25 @@ class ImportadorCatalogo
 
     private const TAMANO_LOTE = 500;
 
+    /**
+     * ¿La ruta pedida es el catálogo de ejemplo que viaja en el repositorio?
+     *
+     * `config/rem.php` cae en `database_path('data')` cuando `REM_CATALOGO_DIR`
+     * no está definido, y ese directorio trae un catálogo de mentira con
+     * `version = "1"`. No es un catálogo recortado: es una trampa. La clave
+     * única de `plantillas` incluye la versión, así que sembrarlo no reemplaza
+     * las plantillas reales («Versión 1.2:») sino que **inserta filas nuevas**
+     * con la versión «1», y esas filas quedan con id mayor. Cualquier selección
+     * por id las prefiere y V3 bloquea todos los archivos del período con
+     * ENV-014. Por eso `CatalogoSeeder` se niega a sembrar desde aquí.
+     */
+    public function usaCatalogoDeEjemplo(?string $directorio = null): bool
+    {
+        $directorio ??= (string) config('rem.catalogo.ruta');
+
+        return $this->mismaRuta($directorio, database_path('data'));
+    }
+
     /** ¿El directorio tiene todo lo necesario para cargar el catálogo? */
     public function disponible(string $directorio): bool
     {
@@ -392,6 +411,24 @@ class ImportadorCatalogo
     private function codigoExterno(string $serieExcel): string
     {
         return trim(str_ireplace('SERIE', '', $serieExcel));
+    }
+
+    /**
+     * ¿Dos rutas apuntan al mismo directorio?
+     *
+     * Compara sin separador final, sin barras invertidas y sin distinguir
+     * mayúsculas: en Windows las tres diferencias son la misma ruta. Sin
+     * `realpath()` porque la ruta del catálogo real puede no existir todavía y
+     * ahí interesa la comparación literal, no el disco.
+     */
+    private function mismaRuta(string $a, string $b): bool
+    {
+        return $this->rutaComparable($a) === $this->rutaComparable($b);
+    }
+
+    private function rutaComparable(string $ruta): string
+    {
+        return mb_strtolower(rtrim(str_replace('\\', '/', $ruta), '/'));
     }
 
     private function verificarManifiesto(string $directorio): void

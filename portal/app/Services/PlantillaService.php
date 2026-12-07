@@ -26,8 +26,9 @@ use Illuminate\Support\Facades\DB;
  *   decir «desde septiembre, versión 1.3» sin saber si en noviembre ya hay otra.
  *
  * El esquema no cambia: se siguen creando y actualizando filas de `plantillas`.
- * El validador sigue tomando la última fila creada de cada período y serie, que
- * es el comportamiento vigente.
+ * El validador toma la plantilla de **mayor versión** de cada período y serie
+ * (`ValidadorArchivo::plantillaVigente()`), no la última fila creada: el id no
+ * dice nada sobre la versión y hay períodos duplicados en la base real.
  */
 class PlantillaService
 {
