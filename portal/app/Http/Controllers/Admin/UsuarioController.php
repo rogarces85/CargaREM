@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ActualizarUsuarioRequest;
+use App\Http\Requests\Admin\CambiarPasswordRequest;
+use App\Http\Requests\Admin\GuardarUsuarioRequest;
 use App\Models\Auditoria;
 use App\Models\Establecimiento;
 use App\Models\User;
@@ -14,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
@@ -90,17 +92,9 @@ class UsuarioController extends Controller
         return $this->formulario(new User, route('admin.usuarios.store'), 'POST', 'Nuevo usuario');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(GuardarUsuarioRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'min:12'],
-            'rol' => ['required', Rule::in(Role::pluck('name')->all())],
-            'activo' => ['boolean'],
-            'establecimientos' => ['array'],
-            'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
-        ]);
+        $datos = $request->validated();
 
         $usuario = DB::transaction(function () use ($datos) {
             $usuario = User::create([
@@ -132,17 +126,9 @@ class UsuarioController extends Controller
         return $this->formulario($usuario, route('admin.usuarios.update', $usuario), 'PUT', 'Editar usuario');
     }
 
-    public function update(Request $request, User $usuario): RedirectResponse
+    public function update(ActualizarUsuarioRequest $request, User $usuario): RedirectResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($usuario->id)],
-            'password' => ['nullable', 'string', 'min:12'],
-            'rol' => ['required', Rule::in(Role::pluck('name')->all())],
-            'activo' => ['boolean'],
-            'establecimientos' => ['array'],
-            'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
-        ]);
+        $datos = $request->validated();
 
         // R-ID-05: el administrador no puede desactivarse ni cambiarse el rol
         // a sí mismo. Evita perder el último acceso administrativo.
@@ -229,7 +215,7 @@ class UsuarioController extends Controller
      * No pasa por el formulario de edición: cuando alguien olvida su clave, el
      * administrador no debería tener que revisar el resto del perfil.
      */
-    public function clave(Request $request, User $usuario): RedirectResponse
+    public function clave(CambiarPasswordRequest $request, User $usuario): RedirectResponse
     {
         // La propia clave se cambia en «Mi cuenta», con la actual.
         if ($usuario->id === $request->user()->id) {
@@ -238,13 +224,7 @@ class UsuarioController extends Controller
             ]);
         }
 
-        $datos = $request->validate([
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
-        ], [
-            'password.required' => 'Escriba la contraseña nueva.',
-            'password.min' => 'La contraseña necesita al menos 12 caracteres.',
-            'password.confirmed' => 'Las dos contraseñas no coinciden.',
-        ]);
+        $datos = $request->validated();
 
         $usuario->update(['password' => Hash::make($datos['password'])]);
 
