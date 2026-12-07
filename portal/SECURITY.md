@@ -23,10 +23,16 @@ se versionó en el commit `6955f03` y llegó a `origin/main` con la clave en cla
 `SESSION_ENCRYPT=false`; no hay URLs firmadas. Lo único afectado son las
 cookies de sesión, que se invalidan al rotar.
 
-## Avisos de dependencias (2026-12-04)
+## Avisos de dependencias (2026-12-04, re-triaje 2026-12-07)
 
 `composer audit` reportaba **27 avisos en 6 paquetes** antes de este triaje.
 Después de las actualizaciones aplicadas: **0 avisos**.
+
+El 2026-12-05, un día después, se publicaron **13 avisos nuevos en 2 paquetes**
+(`spomky-labs/pki-framework` y `spomky-labs/cbor-php`), de modo que la cifra
+«0 avisos» dejó de ser cierta sin que nadie tocara el proyecto. El 2026-12-07 se
+re-triagearon y se cerraron: **0 avisos hoy**. El detalle está en
+[Segundo triaje (2026-12-07)](#segundo-triaje-2026-12-07).
 
 Solo `laravel/framework` era dependencia directa. El resto llegaba de forma
 transitiva: `symfony/*` lo arrastra el framework y `web-auth/webauthn-lib`
@@ -121,6 +127,43 @@ declarados (`^12.0`, `5.3.x`).
 Verificado tras cada paso: suite 547/547, PHPStan sin errores,
 `composer validate --check-lock` correcto, `node scripts/contraste.mjs` sin
 fallos.
+
+### Segundo triaje (2026-12-07)
+
+Los 13 avisos se publicaron el **2026-12-05**, después del triaje del 04/12. Por
+eso este documento afirmaba «0 avisos» cuando ya no lo era.
+
+| Paquete | Avisos | Severidad | Directa/Transitiva | ¿Alcanzable aquí? | Versión aplicada → corregida |
+|---|---|---|---|---|---|
+| `spomky-labs/pki-framework` | 12 | sin asignar (CVSS `null` en el aviso) | Transitiva (webauthn-lib ← fortify → passkeys) | No | 1.6.3 → **1.6.4** |
+| `spomky-labs/cbor-php` | 1 | sin asignar (CVSS `null` en el aviso) | Transitiva (webauthn-lib ← fortify → passkeys) | No | 3.4.2 → **3.5.0** |
+
+Ninguno tiene CVE asignado; son avisos de GitHub (GHSA) publicados por el
+mantenedor. Todos piden `pki-framework ≥ 1.6.4` y `cbor-php ≥ 3.4.3`.
+
+**No alcanzables, verificado en esta sesión:**
+
+- `config/fortify.php:58` declara `'features' => []`, con comentario explícito:
+  «Fortify solo cubre login y logout». Sin segundo factor no hay passkeys.
+- `php artisan route:list` devuelve 92 rutas y **ninguna** contiene `passkey`
+  ni `webauthn`.
+- `grep` de `Passkeys|WebAuthn|passkey|webauthn` sobre `app/`, `config/`,
+  `routes/` y `resources/` no devuelve **ninguna** referencia de uso; los únicos
+  aciertos son los mapas de autoload en `bootstrap/cache/`, que solo registran
+  el `ServiceProvider` del paquete.
+
+Los avisos explotan el parseo de certificados X.509, CBOR y ASN.1 que solo se
+alcanza por el flujo de WebAuthn. Como ese flujo no existe, no hay superficie.
+
+**Sobre la fricción esperada:** el diagnóstico avisaba de un posible conflicto
+de `web-auth/cose-lib` con `cbor-php <3.4.0`. **No apareció**: la resolución fue
+limpia (`0 installs, 2 updates, 0 removals`) y no hizo falta forzar nada. El
+salto de `cbor-php` es 3.4.2 → 3.5.0, **menor dentro de la misma serie 3.x**, no
+una versión mayor. `composer.json` no se tocó; solo `composer.lock`.
+
+Verificado tras el cambio: suite **547/547** contra `cargas_rem_test`, PHPStan
+sin errores (`exit 0`), `node scripts/contraste.mjs` sin fallos, `composer
+validate --check-lock` correcto y `composer audit` en **0 avisos**.
 
 **Pendiente:** nada en el ámbito de `composer audit`. Sigue abierto lo de la
 rotación de `APP_KEY`: rotar la clave en producción y purgar el historial.
