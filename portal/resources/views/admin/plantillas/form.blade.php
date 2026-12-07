@@ -24,7 +24,7 @@
             <x-ui.card class="p-5">
                 <div class="grid gap-4 sm:grid-cols-4">
                     <x-ui.field nombre="anio" etiqueta="Año" :error="$errors->first('anio')" requerido>
-                        <input type="number" name="anio" id="anio" min="2000" max="2100" required
+                        <input type="number" name="anio" id="anio" min="{{ (int) config('rem.anio_minimo') }}" max="2100" required
                                value="{{ old('anio', $plantilla->anio) }}" class="input tabular">
                     </x-ui.field>
 

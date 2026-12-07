@@ -52,9 +52,11 @@ class CrearEnvioRequest extends FormRequest
 
     public function rules(): array
     {
+        $anioMinimo = (int) config('rem.anio_minimo');
+
         return [
             'establecimiento_id' => ['required', 'integer', 'exists:establecimientos,id'],
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'anio' => ['required', 'integer', 'min:'.$anioMinimo, 'max:2100'],
             'mes' => ['required', 'integer', 'min:1', 'max:12'],
         ];
     }
@@ -63,7 +65,7 @@ class CrearEnvioRequest extends FormRequest
     {
         return [
             'anio.required' => 'Elija el año del período.',
-            'anio.min' => 'Elija un año válido.',
+            'anio.min' => 'Solo se aceptan envíos desde el año '.(int) config('rem.anio_minimo').'. Los períodos anteriores no se gestionan en este portal.',
             'mes.required' => 'Elija el mes del período.',
             'mes.min' => 'Elija un mes entre 1 y 12.',
             'mes.max' => 'Elija un mes entre 1 y 12.',

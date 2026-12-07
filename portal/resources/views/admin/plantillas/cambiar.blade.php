@@ -71,7 +71,7 @@
                 <div class="space-y-4">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-ui.field nombre="anio" etiqueta="Año" :error="$errors->first('anio')" requerido>
-                            <input type="number" name="anio" id="anio" min="2000" max="2100"
+                            <input type="number" name="anio" id="anio" min="{{ (int) config('rem.anio_minimo') }}" max="2100"
                                    value="{{ old('anio', $anio) }}" class="input tabular" required>
                         </x-ui.field>
 

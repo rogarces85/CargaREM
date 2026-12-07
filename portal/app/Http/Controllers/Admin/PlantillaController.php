@@ -35,8 +35,7 @@ class PlantillaController extends Controller
 
     public function index(Request $request): View
     {
-        $anio = $request->integer('anio') ?: (int) now()->year;
-        $anio = max(2000, min(2100, $anio));
+        $anio = $this->anioSolicitado($request);
 
         // Filtro opcional por serie: es a lo que lleva «Ver filas».
         $serieId = $request->integer('serie_id') ?: null;
@@ -61,7 +60,7 @@ class PlantillaController extends Controller
     /** Formulario del cambio de versión, con su previsualización. */
     public function cambiar(Request $request): View
     {
-        $anio = max(2000, min(2100, $request->integer('anio') ?: (int) now()->year));
+        $anio = $this->anioSolicitado($request);
         $serieId = $request->integer('serie_id') ?: Serie::orderBy('orden')->value('id');
         $desdeMes = max(1, min(12, $request->integer('desde_mes') ?: (int) now()->month));
 
@@ -109,7 +108,7 @@ class PlantillaController extends Controller
 
     public function create(Request $request): View
     {
-        $anio = max(2000, min(2100, $request->integer('anio') ?: (int) now()->year));
+        $anio = $this->anioSolicitado($request);
 
         return view('admin.plantillas.form', [
             'titulo' => 'Nueva plantilla',
@@ -157,6 +156,21 @@ class PlantillaController extends Controller
         return redirect()
             ->route('admin.plantillas.index', ['anio' => $plantilla->anio])
             ->with('ok', 'Plantilla actualizada.');
+    }
+
+    /**
+     * El año que pide la pantalla, acotado al rango gestionable (RF-046).
+     *
+     * Los períodos anteriores a `rem.anio_minimo` no se gestionan, así que
+     * pedirlos lleva al año por defecto en vez de a una pantalla vacía. El
+     * tope de 2100 se conserva: no hay datos posibles más allá.
+     */
+    private function anioSolicitado(Request $request): int
+    {
+        $minimo = (int) config('rem.anio_minimo');
+        $porDefecto = max($minimo, (int) now()->year);
+
+        return max($minimo, min(2100, $request->integer('anio', $porDefecto)));
     }
 
     /** @param array<string, mixed> $datos */

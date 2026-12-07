@@ -37,7 +37,7 @@
         <x-ui.card class="p-5">
             <form method="GET" action="{{ route('admin.plantillas.index') }}" class="flex flex-wrap items-end gap-3">
                 <x-ui.field nombre="anio" etiqueta="Año" class="w-32">
-                    <input type="number" name="anio" id="anio" min="2000" max="2100" value="{{ $anio }}" class="input tabular">
+                    <input type="number" name="anio" id="anio" min="{{ (int) config('rem.anio_minimo') }}" max="2100" value="{{ $anio }}" class="input tabular">
                 </x-ui.field>
                 <button type="submit" class="btn btn-primary h-10">
                     <x-ui.icon name="search" class="size-4" />

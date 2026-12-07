@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Exceptions\EnvioInvalidoException;
 use App\Exceptions\ValidacionOcupadaException;
 use App\Models\Envio;
 use App\Models\Establecimiento;
@@ -348,5 +349,63 @@ class EnvioWebTest extends TestCase
         $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/transicion", ['accion' => 'aprobar'])
             ->assertForbidden();
+    }
+
+    /**
+     * RF-046: el Servicio no se hace cargo de los períodos anteriores al año
+     * mínimo. El rechazo dice el año desde el que se aceptan envíos: quien
+     * carga necesita saber por qué no puede, no solo que no puede.
+     */
+    public function test_no_se_puede_crear_un_envio_de_un_anio_anterior_al_minimo(): void
+    {
+        $minimo = (int) config('rem.anio_minimo');
+
+        $respuesta = $this->actingAs($this->encargado)
+            ->post('/envios', [
+                'establecimiento_id' => $this->establecimiento->id,
+                'anio' => $minimo - 1,
+                'mes' => 9,
+            ])
+            ->assertSessionHasErrors('anio');
+
+        $mensaje = (string) session('errors')->first('anio');
+        $this->assertStringContainsString((string) $minimo, $mensaje);
+
+        $this->assertSame(0, Envio::count(), 'No se crea ningún envío por debajo del mínimo.');
+    }
+
+    /** El año mínimo sí se acepta: el piso no cierra la puerta al primer año válido. */
+    public function test_se_puede_crear_un_envio_del_anio_minimo(): void
+    {
+        $minimo = (int) config('rem.anio_minimo');
+
+        $this->actingAs($this->encargado)
+            ->post('/envios', [
+                'establecimiento_id' => $this->establecimiento->id,
+                'anio' => $minimo,
+                'mes' => 9,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('envios', [
+            'establecimiento_id' => $this->establecimiento->id,
+            'anio' => $minimo,
+            'mes' => 9,
+        ]);
+    }
+
+    /** La guarda del servicio, sin pasar por el formulario (comando, seeder, test). */
+    public function test_el_servicio_rechaza_un_periodo_anterior_al_minimo(): void
+    {
+        $minimo = (int) config('rem.anio_minimo');
+
+        try {
+            app(EnvioService::class)->crear($this->establecimiento, $minimo - 1, 9, $this->encargado);
+            $this->fail('Debería rechazar el período anterior al año mínimo');
+        } catch (EnvioInvalidoException $e) {
+            $this->assertSame('APP-ENV-018', $e->codigo);
+        }
+
+        $this->assertSame(0, Envio::count());
     }
 }
