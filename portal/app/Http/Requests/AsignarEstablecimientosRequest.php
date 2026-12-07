@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -13,15 +14,24 @@ use Illuminate\Foundation\Http\FormRequest;
  * al usuario sin ver nada— y la auditoría son del controlador, que es quien
  * conoce las consecuencias.
  *
- * `authorize()` devuelve `true`: la autorización la resuelven el permiso de la
- * ruta y el `abort_unless` del controlador, que comprueba además que el usuario
- * destino tenga rol de revisor o encargado. Moverla aquí sería otro cambio con
- * otro riesgo.
+ * `authorize()` comprueba que el destino tenga rol asignable y lanza 404, no
+ * 403: el recurso «usuario que no es revisor ni encargado» se trata como
+ * inexistente para esta ruta, igual que hace `edit()`. Va aquí y no en el
+ * controlador porque el Form Request se resuelve antes: dejar el abort en el
+ * método haría que la validación corriera primero y devolviera 422 (o un 302
+ * con errores) donde antes había un 404.
  */
 class AsignarEstablecimientosRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $usuario = $this->route('usuario');
+
+        abort_unless(
+            $usuario instanceof User && $usuario->hasAnyRole(['revisor', 'encargado']),
+            404
+        );
+
         return true;
     }
 

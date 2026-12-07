@@ -79,8 +79,9 @@ class AsignacionController extends Controller
 
     public function update(AsignarEstablecimientosRequest $request, User $usuario): RedirectResponse
     {
-        abort_unless($usuario->hasAnyRole(['revisor', 'encargado']), 404);
-
+        // La comprobación de rol asignable vive en authorize() del Form Request:
+        // allí corre antes de validar y mantiene el 404. Aquí sobraría una segunda
+        // consulta por el mismo dato.
         $datos = $request->validated();
 
         $nuevos = array_map('intval', $datos['establecimientos'] ?? []);

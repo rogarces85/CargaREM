@@ -193,6 +193,37 @@ class AsignacionRevisoresTest extends TestCase
         );
     }
 
+    public function test_no_se_pueden_asignar_establecimientos_a_un_administrador(): void
+    {
+        $destino = User::factory()->create(['activo' => true]);
+        $destino->assignRole('admin');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.asignaciones.update', $destino), [
+                'establecimientos' => [$this->hospital->id],
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('usuario_establecimiento', 0);
+    }
+
+    /**
+     * El caso que se perdió en R5: el Form Request valida antes de que el
+     * controlador pueda abortar, así que un id inexistente devolvía 422. El
+     * destino no asignable debe seguir siendo 404 aunque los datos fallen.
+     */
+    public function test_un_administrador_sigue_dando_404_aunque_los_datos_sean_invalidos(): void
+    {
+        $destino = User::factory()->create(['activo' => true]);
+        $destino->assignRole('admin');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.asignaciones.update', $destino), [
+                'establecimientos' => [999999],
+            ])
+            ->assertNotFound();
+    }
+
     public function test_la_pantalla_de_asignaciones_solo_lista_establecimientos_activos(): void
     {
         Establecimiento::create(['codigo' => '999999', 'nombre' => 'Cerrado', 'comuna' => 'Osorno', 'activo' => false]);
