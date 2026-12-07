@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AplicarCambioVersionRequest;
+use App\Http\Requests\Admin\GuardarPlantillaRequest;
 use App\Models\Plantilla;
 use App\Models\Serie;
 use App\Services\PlantillaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -80,19 +81,9 @@ class PlantillaController extends Controller
         ]);
     }
 
-    public function aplicar(Request $request): RedirectResponse
+    public function aplicar(AplicarCambioVersionRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'serie_id' => ['required', 'integer', 'exists:series,id'],
-            'desde_mes' => ['required', 'integer', 'min:1', 'max:12'],
-            'serie_excel' => ['required', 'string', 'max:60'],
-            'serie_interna' => ['required', 'string', 'max:60'],
-            'version' => ['required', 'string', 'max:20'],
-            'hojas' => ['nullable', 'string'],
-        ], [
-            'desde_mes.required' => 'Indique desde qué mes rige la versión.',
-        ]);
+        $datos = $request->validated();
 
         $serie = Serie::findOrFail($datos['serie_id']);
 
@@ -131,9 +122,9 @@ class PlantillaController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(GuardarPlantillaRequest $request): RedirectResponse
     {
-        $datos = $this->validar($request, null);
+        $datos = $request->validated();
 
         $plantilla = Plantilla::create($this->atributos($datos));
         $this->plantillas->sincronizarHojas($plantilla->anio, $plantilla->serie_interna, $datos['hojas'] ?? '');
@@ -156,9 +147,9 @@ class PlantillaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Plantilla $plantilla): RedirectResponse
+    public function update(GuardarPlantillaRequest $request, Plantilla $plantilla): RedirectResponse
     {
-        $datos = $this->validar($request, $plantilla);
+        $datos = $request->validated();
 
         $plantilla->update($this->atributos($datos));
         $this->plantillas->sincronizarHojas($plantilla->anio, $plantilla->serie_interna, $datos['hojas'] ?? '');
@@ -166,29 +157,6 @@ class PlantillaController extends Controller
         return redirect()
             ->route('admin.plantillas.index', ['anio' => $plantilla->anio])
             ->with('ok', 'Plantilla actualizada.');
-    }
-
-    /** @return array<string, mixed> */
-    private function validar(Request $request, ?Plantilla $plantilla): array
-    {
-        return $request->validate([
-            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes' => ['required', 'integer', 'min:1', 'max:12'],
-            'serie_id' => ['required', 'integer', 'exists:series,id'],
-            'serie_excel' => ['required', 'string', 'max:60'],
-            'serie_interna' => ['required', 'string', 'max:60'],
-            'version' => [
-                'required', 'string', 'max:20',
-                Rule::unique('plantillas', 'version')
-                    ->where('anio', $request->integer('anio'))
-                    ->where('mes', $request->integer('mes'))
-                    ->where('serie_id', $request->integer('serie_id'))
-                    ->ignore($plantilla?->getKey()),
-            ],
-            'hojas' => ['nullable', 'string'],
-        ], [
-            'version.unique' => 'Ya existe esa versión para el mismo año, mes y serie.',
-        ]);
     }
 
     /** @param array<string, mixed> $datos */

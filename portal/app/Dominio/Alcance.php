@@ -23,6 +23,19 @@ use Illuminate\Support\Collection;
  * ver este usuario?» llama a `aplicar()` sobre su consulta, o a `ids()` cuando
  * necesita los identificadores para un `whereIn`.
  *
+ * Las vistas preguntan por la policy en cada fila —`@can('observar')` y
+ * `@can('aprobar')` en `revision/index.blade.php`—, y cada pregunta es un
+ * `select exists`: `EnvioPolicy::observar/aprobar` delegan en `view()`. Son 50
+ * consultas para 25 filas, de las 61 que la medición anotada en
+ * `RendimientoTest` cuenta con 100 envíos.
+ *
+ * Aquí no hay caché: `ids()` hace su `pluck` e `incluye()` su `exists` en cada
+ * llamada, sin estado guardado. El N+1 no nace en esta clase sino en
+ * `Envio::scopeForUser()` a través de `EnvioPolicy::view()`, que es quien
+ * ejecuta la consulta una vez por fila. Queda acotado por el umbral de 80 de
+ * `RendimientoTest` y arreglarlo pide cachear autorización por (usuario, envío):
+ * decisión de producción, no un cambio de este docblock.
+ *
  * Reglas que implementa (`specs/MVP_V3.md` §8):
  *
  * - **R-ALC-01**: el revisor solo alcanza lo asignado. Sin asignación no alcanza

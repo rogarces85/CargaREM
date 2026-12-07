@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AplicarCalendarioRequest;
 use App\Models\Feriado;
 use App\Models\Periodo;
 use App\Services\CalendarioService;
@@ -77,11 +78,9 @@ class CalendarioController extends Controller
      * Crea los períodos que faltan del año y actualiza la fecha de los que no
      * tienen override manual. No toca el estado de los existentes.
      */
-    public function aplicar(Request $request): RedirectResponse
+    public function aplicar(AplicarCalendarioRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'anio' => ['required', 'integer', 'min:2010', 'max:2100'],
-        ]);
+        $datos = $request->validated();
 
         $anio = (int) $datos['anio'];
         $resultado = $this->plazos->generar($anio);

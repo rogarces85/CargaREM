@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Dominio\Alcance;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AsignarEstablecimientosRequest;
 use App\Models\Establecimiento;
 use App\Models\User;
 use App\Services\AuditoriaService;
@@ -76,16 +77,12 @@ class AsignacionController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $usuario): RedirectResponse
+    public function update(AsignarEstablecimientosRequest $request, User $usuario): RedirectResponse
     {
-        abort_unless($usuario->hasAnyRole(['revisor', 'encargado']), 404);
-
-        $datos = $request->validate([
-            'establecimientos' => ['array'],
-            'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
-        ], [
-            'establecimientos.*.exists' => 'Uno de los establecimientos ya no existe en el catálogo.',
-        ]);
+        // La comprobación de rol asignable vive en authorize() del Form Request:
+        // allí corre antes de validar y mantiene el 404. Aquí sobraría una segunda
+        // consulta por el mismo dato.
+        $datos = $request->validated();
 
         $nuevos = array_map('intval', $datos['establecimientos'] ?? []);
 

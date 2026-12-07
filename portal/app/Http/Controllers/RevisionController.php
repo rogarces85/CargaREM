@@ -6,6 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Dominio\Alcance;
 use App\Exceptions\EnvioInvalidoException;
+use App\Http\Requests\ObservarEnvioRequest;
+use App\Http\Requests\ReabrirEnvioRequest;
+use App\Http\Requests\SolicitarReenvioRequest;
 use App\Models\Envio;
 use App\Models\Serie;
 use App\Services\EstadoEnvioService;
@@ -93,16 +96,11 @@ class RevisionController extends Controller
     /**
      * Observa el envío: deja la observación y lo devuelve al establecimiento.
      */
-    public function observar(Request $request, Envio $envio): RedirectResponse
+    public function observar(ObservarEnvioRequest $request, Envio $envio): RedirectResponse
     {
         $this->authorize('observar', $envio);
 
-        $datos = $request->validate([
-            'texto' => ['required', 'string', 'max:2000'],
-            'serie_id' => ['nullable', 'integer', 'exists:series,id'],
-        ], [
-            'texto.required' => 'Escriba qué debe corregir el establecimiento.',
-        ]);
+        $datos = $request->validated();
 
         // Si el revisor apunta a una serie, la observación se ata al archivo
         // vigente de esa serie: así se resuelve sola cuando el encargado
@@ -174,16 +172,11 @@ class RevisionController extends Controller
      * Reabre un envío aprobado para que el establecimiento vuelva a subir
      * (RF-044.2).
      */
-    public function reabrir(Request $request, Envio $envio): RedirectResponse
+    public function reabrir(ReabrirEnvioRequest $request, Envio $envio): RedirectResponse
     {
         $this->authorize('reabrir', $envio);
 
-        $datos = $request->validate([
-            'motivo' => ['required', 'string', 'min:10', 'max:500'],
-        ], [
-            'motivo.required' => 'Explique por qué reabre el envío.',
-            'motivo.min' => 'El motivo necesita al menos 10 caracteres.',
-        ]);
+        $datos = $request->validated();
 
         try {
             $this->estados->reabrir($envio, $request->user(), $datos['motivo']);
@@ -202,20 +195,9 @@ class RevisionController extends Controller
      * Tres alcances en una sola acción: una serie, todas las series de un
      * envío o todos los establecimientos asignados en un período.
      */
-    public function solicitarReenvio(Request $request): RedirectResponse
+    public function solicitarReenvio(SolicitarReenvioRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'alcance' => ['required', 'in:serie,envio,asignados'],
-            'motivo' => ['required', 'string', 'min:10', 'max:500'],
-            'envio_id' => ['required_if:alcance,serie,envio', 'nullable', 'integer', 'exists:envios,id'],
-            'serie_id' => ['required_if:alcance,serie', 'nullable', 'integer', 'exists:series,id'],
-            'anio' => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:2000', 'max:2100'],
-            'mes' => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:1', 'max:12'],
-        ], [
-            'motivo.required' => 'Escriba qué debe corregir el establecimiento.',
-            'motivo.min' => 'El motivo necesita al menos 10 caracteres.',
-            'alcance.required' => 'Indique el alcance de la solicitud.',
-        ]);
+        $datos = $request->validated();
 
         $envio = $datos['envio_id'] ?? null ? Envio::findOrFail($datos['envio_id']) : null;
 
