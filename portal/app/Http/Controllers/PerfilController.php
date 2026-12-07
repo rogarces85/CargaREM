@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ActualizarPerfilRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,17 +24,9 @@ class PerfilController extends Controller
         return view('perfil', ['usuario' => $request->user()]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(ActualizarPerfilRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'actual' => ['nullable', 'required_with:password', 'current_password'],
-            'password' => ['nullable', 'string', 'min:12', 'confirmed'],
-        ], [
-            'actual.current_password' => 'La contraseña actual no coincide.',
-            'password.min' => 'La contraseña nueva debe tener al menos 12 caracteres.',
-            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
-        ]);
+        $datos = $request->validated();
 
         $usuario = $request->user();
         $usuario->name = $datos['name'];
