@@ -27,15 +27,14 @@ final class NominaEstablecimientos
         public readonly string $version,
         public readonly string $servicio,
         private readonly array $porCodigo,
-    ) {
-    }
+    ) {}
 
     public static function desdeArchivo(?string $ruta = null): self
     {
         $ruta ??= config_path('validador/establecimientos.json');
 
         if (! is_readable($ruta)) {
-            throw new RuntimeException('No se encontró la nómina de establecimientos del Validador en ' . $ruta . '.');
+            throw new RuntimeException('No se encontró la nómina de establecimientos del Validador en '.$ruta.'.');
         }
 
         $datos = json_decode((string) file_get_contents($ruta), true);
@@ -57,9 +56,9 @@ final class NominaEstablecimientos
                 'codigo' => $codigo,
                 'nombre' => (string) ($fila['nombre'] ?? ''),
                 'comuna' => (string) ($fila['comuna'] ?? ''),
-                'tipo'   => (string) ($fila['tipo'] ?? ''),
+                'tipo' => (string) ($fila['tipo'] ?? ''),
                 'activo' => (bool) ($fila['activo'] ?? true),
-                'alias'  => array_map('strval', (array) ($fila['alias'] ?? [])),
+                'alias' => array_map('strval', (array) ($fila['alias'] ?? [])),
             ];
         }
 

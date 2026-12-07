@@ -24,13 +24,13 @@ class PerfilController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'name'         => ['required', 'string', 'max:150'],
-            'actual'       => ['nullable', 'required_with:password', 'current_password'],
-            'password'     => ['nullable', 'string', 'min:12', 'confirmed'],
+            'name' => ['required', 'string', 'max:150'],
+            'actual' => ['nullable', 'required_with:password', 'current_password'],
+            'password' => ['nullable', 'string', 'min:12', 'confirmed'],
         ], [
             'actual.current_password' => 'La contraseña actual no coincide.',
-            'password.min'            => 'La contraseña nueva debe tener al menos 12 caracteres.',
-            'password.confirmed'      => 'La confirmación de la contraseña no coincide.',
+            'password.min' => 'La contraseña nueva debe tener al menos 12 caracteres.',
+            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
         ]);
 
         $usuario = $request->user();

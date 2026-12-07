@@ -105,7 +105,7 @@ class IdiomaTest extends TestCase
         // de un alta de envío. Va por el validador directo porque en la ruta
         // HTTP la autorización de CrearEnvioRequest corta antes (403) cuando
         // no hay establecimiento: ahí el validador nunca llega a correr.
-        $validador = Validator::make([], (new CrearEnvioRequest())->rules());
+        $validador = Validator::make([], (new CrearEnvioRequest)->rules());
 
         $mensaje = (string) $validador->errors()->first('establecimiento_id');
 

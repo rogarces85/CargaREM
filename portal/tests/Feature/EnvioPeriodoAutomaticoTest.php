@@ -24,6 +24,7 @@ class EnvioPeriodoAutomaticoTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
 
     protected function setUp(): void
@@ -61,8 +62,8 @@ class EnvioPeriodoAutomaticoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'anio'               => 2026,
-                'mes'                => 9,
+                'anio' => 2026,
+                'mes' => 9,
             ])
             ->assertRedirect();
 
@@ -83,7 +84,7 @@ class EnvioPeriodoAutomaticoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'periodo'            => '2026-9',
+                'periodo' => '2026-9',
             ])
             ->assertRedirect();
 
@@ -95,8 +96,8 @@ class EnvioPeriodoAutomaticoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'anio'               => 2026,
-                'mes'                => 13,
+                'anio' => 2026,
+                'mes' => 13,
             ])
             ->assertSessionHasErrors('mes');
 
@@ -108,8 +109,8 @@ class EnvioPeriodoAutomaticoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'anio'               => 1999,
-                'mes'                => 9,
+                'anio' => 1999,
+                'mes' => 9,
             ])
             ->assertSessionHasErrors('anio');
 
@@ -126,8 +127,8 @@ class EnvioPeriodoAutomaticoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'anio'               => 2026,
-                'mes'                => 9,
+                'anio' => 2026,
+                'mes' => 9,
             ])
             ->assertSessionHasErrors('envio');
 
@@ -140,15 +141,15 @@ class EnvioPeriodoAutomaticoTest extends TestCase
 
         $this->actingAs($this->encargado)->post('/envios', [
             'establecimiento_id' => $this->establecimiento->id,
-            'anio'               => 2026,
-            'mes'                => 9,
+            'anio' => 2026,
+            'mes' => 9,
         ]);
 
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'anio'               => 2026,
-                'mes'                => 9,
+                'anio' => 2026,
+                'mes' => 9,
             ])
             ->assertSessionHasErrors('envio');
 
@@ -165,8 +166,8 @@ class EnvioPeriodoAutomaticoTest extends TestCase
 
         $this->actingAs($this->encargado)->post('/envios', [
             'establecimiento_id' => $this->establecimiento->id,
-            'anio'               => 2026,
-            'mes'                => 9,
+            'anio' => 2026,
+            'mes' => 9,
         ]);
 
         $this->assertSame(1, Periodo::count());

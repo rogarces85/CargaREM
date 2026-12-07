@@ -19,18 +19,18 @@ class HealthController extends Controller
     public function __invoke(): JsonResponse
     {
         $checks = [
-            'db'      => $this->checkDatabase(),
+            'db' => $this->checkDatabase(),
             'storage' => $this->checkStorage(),
         ];
 
         $ok = ! in_array('fail', $checks, true);
 
         return response()->json([
-            'status'  => $ok ? 'ok' : 'degraded',
-            'checks'  => $checks,
+            'status' => $ok ? 'ok' : 'degraded',
+            'checks' => $checks,
             'entorno' => app()->environment(),
             'version' => app()->version(),
-            'hora'    => now()->toIso8601String(),
+            'hora' => now()->toIso8601String(),
         ], $ok ? 200 : 503);
     }
 

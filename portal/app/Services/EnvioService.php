@@ -11,6 +11,7 @@ use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
+use App\Validacion\ResultadoValidacion;
 use App\Validacion\ValidadorArchivo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +30,7 @@ class EnvioService
         private readonly EstadoEnvioService $estados,
         private readonly ObservacionService $observaciones,
         private readonly AperturaService $aperturas,
-    ) {
-    }
+    ) {}
 
     /**
      * Crea el envío del mes para un establecimiento (OP-01).
@@ -58,31 +58,31 @@ class EnvioService
         return DB::transaction(function () use ($establecimiento, $anio, $mes, $usuario, $periodo, $apertura) {
             $envio = Envio::create([
                 'establecimiento_id' => $establecimiento->id,
-                'anio'               => $anio,
-                'mes'                => $mes,
-                'estado'             => Envio::RECIBIDO,
-                'enviado_por'        => $usuario->id,
-                'fecha_envio'        => now(),
+                'anio' => $anio,
+                'mes' => $mes,
+                'estado' => Envio::RECIBIDO,
+                'enviado_por' => $usuario->id,
+                'fecha_envio' => now(),
                 // El período ya trae su fecha calculada (D-029). Se copia porque
                 // un cambio posterior del período no debe reescribir el plazo de
                 // un envío ya creado.
-                'fecha_limite'       => $periodo->fecha_limite?->toDateString(),
+                'fecha_limite' => $periodo->fecha_limite?->toDateString(),
                 // Trazabilidad de la excepción: si se cargó con una apertura,
                 // el envío lo dice y la pantalla puede explicarlo.
-                'apertura_id'        => $apertura?->id,
+                'apertura_id' => $apertura?->id,
             ]);
 
             // La primera transición también se registra: sin ella, la historia
             // del envío no tiene origen.
             $envio->transiciones()->create([
                 'estado_anterior' => null,
-                'estado_nuevo'    => Envio::RECIBIDO,
-                'actor_id'        => $usuario->id,
+                'estado_nuevo' => Envio::RECIBIDO,
+                'actor_id' => $usuario->id,
             ]);
 
             AuditoriaService::registrarSobre('envio.creado', $envio, [
                 'establecimiento' => $establecimiento->codigo,
-                'periodo'         => "{$mes}/{$anio}",
+                'periodo' => "{$mes}/{$anio}",
             ]);
 
             return $envio->load('establecimiento');
@@ -135,7 +135,7 @@ class EnvioService
                 ->where('es_vigente', true)
                 ->update([
                     'es_vigente' => false,
-                    'estado'     => EnvioArchivo::REEMPLAZADO,
+                    'estado' => EnvioArchivo::REEMPLAZADO,
                 ]);
 
             // Se guarda el archivo antes de la fila: si falla el INSERT, el
@@ -144,17 +144,17 @@ class EnvioService
             $almacenado = $this->archivos->guardar($archivo, $envio, $serie, $version);
 
             $registro = $envio->archivos()->create([
-                'serie_id'        => $serie->id,
-                'version'         => $version,
-                'es_vigente'      => true,
+                'serie_id' => $serie->id,
+                'version' => $version,
+                'es_vigente' => true,
                 'nombre_original' => $archivo->getClientOriginalName(),
-                'ruta'            => $almacenado['ruta'],
-                'disco'           => config('rem.archivos.disco'),
-                'sha256'          => $almacenado['sha256'],
-                'tamano_bytes'    => $almacenado['tamano_bytes'],
-                'mime'            => $almacenado['mime'],
-                'estado'          => EnvioArchivo::SUBIDO,
-                'subido_por'      => $usuario->id,
+                'ruta' => $almacenado['ruta'],
+                'disco' => config('rem.archivos.disco'),
+                'sha256' => $almacenado['sha256'],
+                'tamano_bytes' => $almacenado['tamano_bytes'],
+                'mime' => $almacenado['mime'],
+                'estado' => EnvioArchivo::SUBIDO,
+                'subido_por' => $usuario->id,
             ]);
 
             // La observación hablaba del archivo anterior; con la versión
@@ -172,10 +172,10 @@ class EnvioService
             $this->estados->marcarRecibido($envio, $usuario);
 
             AuditoriaService::registrarSobre('archivo.subido', $registro, [
-                'envio'   => $envio->id,
-                'serie'   => $serie->codigo,
+                'envio' => $envio->id,
+                'serie' => $serie->codigo,
                 'version' => $version,
-                'sha256'  => $almacenado['sha256'],
+                'sha256' => $almacenado['sha256'],
             ]);
 
             return $registro;
@@ -206,7 +206,7 @@ class EnvioService
     /**
      * Revalida todos los archivos vigentes del envío (OP-03).
      *
-     * @return array<int, \App\Validacion\ResultadoValidacion> clave: id del archivo
+     * @return array<int, ResultadoValidacion> clave: id del archivo
      */
     public function revalidar(Envio $envio): array
     {
@@ -243,8 +243,8 @@ class EnvioService
         }
 
         return Periodo::create([
-            'anio'   => $anio,
-            'mes'    => $mes,
+            'anio' => $anio,
+            'mes' => $mes,
             'estado' => Periodo::ABIERTO,
         ]);
     }
@@ -260,7 +260,8 @@ class EnvioService
      * - `en_revision`: solo se aceptan correcciones de envíos observados; un
      *   envío nuevo o una subida a otro estado exige apertura.
      */
-    private function verificarCarga(Periodo $periodo, Establecimiento $establecimiento, User $usuario, ?Envio $envio = null): ?Apertura    {
+    private function verificarCarga(Periodo $periodo, Establecimiento $establecimiento, User $usuario, ?Envio $envio = null): ?Apertura
+    {
         if ($usuario->hasRole('admin')) {
             return null;
         }

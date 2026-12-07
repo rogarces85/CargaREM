@@ -26,6 +26,7 @@ class Feriado extends Model
     }
 
     public const NACIONAL = 'nacional';
+
     public const REGIONAL = 'regional';
 
     /**
@@ -38,9 +39,9 @@ class Feriado extends Model
      * @var array<string, string>
      */
     public const COLUMNAS = [
-        'Fecha'   => 'fecha',
-        'Nombre'  => 'nombre',
-        'Ámbito'  => 'ambito',
-        'Región'  => 'region',
+        'Fecha' => 'fecha',
+        'Nombre' => 'nombre',
+        'Ámbito' => 'ambito',
+        'Región' => 'region',
     ];
 }

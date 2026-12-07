@@ -35,9 +35,7 @@ use Spatie\Permission\Models\Role;
  */
 class UsuarioController extends Controller
 {
-    public function __construct(private readonly Avisar $avisar)
-    {
-    }
+    public function __construct(private readonly Avisar $avisar) {}
 
     public function index(Request $request): View
     {
@@ -66,8 +64,8 @@ class UsuarioController extends Controller
 
         return view('admin.usuarios.index', [
             'usuarios' => $consulta->orderBy('name')->paginate(25)->withQueryString(),
-            'filtros'  => $filtros,
-            'roles'    => RolUi::opciones(Role::orderBy('name')->pluck('name')->all()),
+            'filtros' => $filtros,
+            'roles' => RolUi::opciones(Role::orderBy('name')->pluck('name')->all()),
         ]);
     }
 
@@ -76,7 +74,7 @@ class UsuarioController extends Controller
     {
         return view('admin.usuarios.show', [
             'usuario' => $usuario->load(['roles', 'establecimientos', 'servicio']),
-            'rol'     => $usuario->getRoleNames()->first(),
+            'rol' => $usuario->getRoleNames()->first(),
             'acciones' => Auditoria::query()
                 ->where('usuario_id', $usuario->id)
                 ->orderByDesc('created_at')
@@ -87,27 +85,27 @@ class UsuarioController extends Controller
 
     public function create(): View
     {
-        return $this->formulario(new User(), route('admin.usuarios.store'), 'POST', 'Nuevo usuario');
+        return $this->formulario(new User, route('admin.usuarios.store'), 'POST', 'Nuevo usuario');
     }
 
     public function store(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'name'        => ['required', 'string', 'max:150'],
-            'email'       => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
-            'password'    => ['required', 'string', 'min:12'],
-            'rol'         => ['required', Rule::in(Role::pluck('name')->all())],
-            'activo'      => ['boolean'],
-            'establecimientos'   => ['array'],
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
+            'password' => ['required', 'string', 'min:12'],
+            'rol' => ['required', Rule::in(Role::pluck('name')->all())],
+            'activo' => ['boolean'],
+            'establecimientos' => ['array'],
             'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
         ]);
 
         $usuario = DB::transaction(function () use ($datos) {
             $usuario = User::create([
-                'name'     => $datos['name'],
-                'email'    => $datos['email'],
+                'name' => $datos['name'],
+                'email' => $datos['email'],
                 'password' => Hash::make($datos['password']),
-                'activo'   => (bool) ($datos['activo'] ?? true),
+                'activo' => (bool) ($datos['activo'] ?? true),
             ]);
 
             $usuario->syncRoles([$datos['rol']]);
@@ -135,12 +133,12 @@ class UsuarioController extends Controller
     public function update(Request $request, User $usuario): RedirectResponse
     {
         $datos = $request->validate([
-            'name'        => ['required', 'string', 'max:150'],
-            'email'       => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($usuario->id)],
-            'password'    => ['nullable', 'string', 'min:12'],
-            'rol'         => ['required', Rule::in(Role::pluck('name')->all())],
-            'activo'      => ['boolean'],
-            'establecimientos'   => ['array'],
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($usuario->id)],
+            'password' => ['nullable', 'string', 'min:12'],
+            'rol' => ['required', Rule::in(Role::pluck('name')->all())],
+            'activo' => ['boolean'],
+            'establecimientos' => ['array'],
             'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
         ]);
 
@@ -162,8 +160,8 @@ class UsuarioController extends Controller
 
         DB::transaction(function () use ($usuario, $datos, $request) {
             $usuario->fill([
-                'name'   => $datos['name'],
-                'email'  => $datos['email'],
+                'name' => $datos['name'],
+                'email' => $datos['email'],
                 'activo' => (bool) ($datos['activo'] ?? true),
             ]);
 
@@ -241,8 +239,8 @@ class UsuarioController extends Controller
         $datos = $request->validate([
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ], [
-            'password.required'  => 'Escriba la contraseña nueva.',
-            'password.min'       => 'La contraseña necesita al menos 12 caracteres.',
+            'password.required' => 'Escriba la contraseña nueva.',
+            'password.min' => 'La contraseña necesita al menos 12 caracteres.',
             'password.confirmed' => 'Las dos contraseñas no coinciden.',
         ]);
 
@@ -276,11 +274,11 @@ class UsuarioController extends Controller
     private function formulario(User $usuario, string $accion, string $metodo, string $prefijo): View
     {
         return view('admin.usuarios.form', [
-            'titulo'    => $prefijo,
-            'usuario'   => $usuario,
-            'accion'    => $accion,
-            'metodo'    => $metodo,
-            'roles'     => RolUi::opciones(Role::orderBy('name')->pluck('name')->all()),
+            'titulo' => $prefijo,
+            'usuario' => $usuario,
+            'accion' => $accion,
+            'metodo' => $metodo,
+            'roles' => RolUi::opciones(Role::orderBy('name')->pluck('name')->all()),
             'rolActual' => $usuario->exists ? $usuario->getRoleNames()->first() : 'encargado',
             'asignados' => $usuario->exists
                 ? $usuario->establecimientos()->pluck('establecimientos.id')->all()

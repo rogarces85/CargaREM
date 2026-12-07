@@ -31,11 +31,11 @@ final class NombreArchivo
      * @var array<string, list<string>>
      */
     public const MESES_POR_SERIE = [
-        'A'   => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
-        'P'   => ['06', '12'],
-        'D'   => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
-        'BM'  => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
-        'BS'  => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+        'A' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+        'P' => ['06', '12'],
+        'D' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+        'BM' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+        'BS' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
         'SAX' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
     ];
 
@@ -71,8 +71,7 @@ final class NombreArchivo
         public readonly string $mes,
         public readonly string $extension,
         public readonly array $errores = [],
-    ) {
-    }
+    ) {}
 
     /** @param  list<string>  $errores */
     public static function invalido(string $nombre, array $errores, string $serie = '', string $mes = ''): self
@@ -136,7 +135,7 @@ final class NombreArchivo
         if ($partes === null) {
             return self::invalido($nombre, [
                 'El nombre del archivo no sigue el formato DEIS. Se espera [código de 6 dígitos][serie][mes].xlsx, '
-                . 'por ejemplo 123100A02.xlsx o 123100SAX02.xlsx.',
+                .'por ejemplo 123100A02.xlsx o 123100SAX02.xlsx.',
             ]);
         }
 
@@ -145,17 +144,17 @@ final class NombreArchivo
         $mes = $partes['mes'];
 
         if (! in_array($serie, self::SERIES_RECONOCIDAS, true)) {
-            $errores[] = 'Serie no reconocida: «' . $serie . '». Series válidas: '
-                . implode(', ', self::SERIES_RECONOCIDAS) . '.';
+            $errores[] = 'Serie no reconocida: «'.$serie.'». Series válidas: '
+                .implode(', ', self::SERIES_RECONOCIDAS).'.';
         }
 
         $mesNumero = (int) $mes;
 
         if ($mesNumero < 1 || $mesNumero > 12) {
-            $errores[] = 'Mes inválido: «' . $mes . '». Debe estar entre 01 y 12.';
+            $errores[] = 'Mes inválido: «'.$mes.'». Debe estar entre 01 y 12.';
         } elseif (in_array($serie, self::SERIES_RECONOCIDAS, true) && ! self::mesEsValidoParaSerie($serie, $mes)) {
-            $errores[] = 'El mes «' . $mes . '» no corresponde a la serie ' . $serie
-                . '. Debe ser ' . self::etiquetaMeses($serie) . '.';
+            $errores[] = 'El mes «'.$mes.'» no corresponde a la serie '.$serie
+                .'. Debe ser '.self::etiquetaMeses($serie).'.';
         }
 
         return new self(

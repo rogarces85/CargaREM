@@ -22,9 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ValidadorController extends Controller
 {
-    public function __construct(private readonly ValidadorEstadisticaService $validador)
-    {
-    }
+    public function __construct(private readonly ValidadorEstadisticaService $validador) {}
 
     public function index(Request $request): View
     {
@@ -37,9 +35,9 @@ class ValidadorController extends Controller
         $nomina = $this->validador->nomina();
 
         return view('validador.index', [
-            'ejecuciones'   => $ejecuciones,
-            'catalogo'      => $catalogo,
-            'nomina'        => $nomina,
+            'ejecuciones' => $ejecuciones,
+            'catalogo' => $catalogo,
+            'nomina' => $nomina,
             'errorCatalogo' => $catalogo === null
                 ? 'El archivo de reglas del Validador no se puede leer.'
                 : null,
@@ -59,19 +57,19 @@ class ValidadorController extends Controller
                 'file',
                 'max:'.config('rem.archivos.max_kb'),
                 'mimes:xls,xlsx,xlsm',
-                new ZipSeguro(),
+                new ZipSeguro,
             ],
         ], [
             'archivo.required' => 'Elija el archivo Excel que quiere revisar.',
-            'archivo.max'      => 'El archivo supera el máximo permitido (' . config('rem.archivos.max_kb') . ' KB).',
-            'archivo.mimes'    => 'Solo se aceptan archivos .xls, .xlsx o .xlsm.',
+            'archivo.max' => 'El archivo supera el máximo permitido ('.config('rem.archivos.max_kb').' KB).',
+            'archivo.mimes' => 'Solo se aceptan archivos .xls, .xlsx o .xlsm.',
         ]);
 
         try {
             $resultado = $this->validador->ejecutar($request->user(), $request->file('archivo'));
         } catch (ArchivoNoValidable $e) {
             return back()->withErrors([
-                'archivo' => $e->getMessage() . ($e->detalles === [] ? '' : ' ' . implode(' ', $e->detalles)),
+                'archivo' => $e->getMessage().($e->detalles === [] ? '' : ' '.implode(' ', $e->detalles)),
             ]);
         }
 
@@ -79,7 +77,7 @@ class ValidadorController extends Controller
             ->route('validador.show', $resultado['ejecucion'])
             ->with('ok', $resultado['resultado']->resumen->hallazgos === 0
                 ? 'Revisión terminada sin hallazgos.'
-                : 'Revisión terminada: ' . $resultado['resultado']->resumen->hallazgos . ' hallazgo(s).');
+                : 'Revisión terminada: '.$resultado['resultado']->resumen->hallazgos.' hallazgo(s).');
     }
 
     public function show(Request $request, ValidadorEjecucion $ejecucion): View
@@ -114,13 +112,13 @@ class ValidadorController extends Controller
         }
 
         return view('validador.show', [
-            'ejecucion'    => $ejecucion,
-            'resultado'    => $ejecucion->resultado ?? [],
-            'hallazgos'    => $ejecucion->listaHallazgos(),
-            'visibles'     => $visibles,
-            'total'        => count($todos),
-            'filtro'       => $filtro,
-            'hojas'        => FiltroResultados::conteoPorHoja($todos),
+            'ejecucion' => $ejecucion,
+            'resultado' => $ejecucion->resultado ?? [],
+            'hallazgos' => $ejecucion->listaHallazgos(),
+            'visibles' => $visibles,
+            'total' => count($todos),
+            'filtro' => $filtro,
+            'hojas' => FiltroResultados::conteoPorHoja($todos),
             'seleccionado' => $seleccionado,
         ]);
     }
@@ -157,13 +155,13 @@ class ValidadorController extends Controller
         $anio = $request->integer('anio') ?: (int) now()->year;
 
         return view('validador.estadisticas', [
-            'anio'       => $anio,
+            'anio' => $anio,
             'porUsuario' => $this->validador->usoPorUsuario($anio),
-            'porMes'     => $this->validador->porMes($anio),
-            'total'      => ValidadorEjecucion::where('created_at', '>=', "{$anio}-01-01 00:00:00")
-                ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
+            'porMes' => $this->validador->porMes($anio),
+            'total' => ValidadorEjecucion::where('created_at', '>=', "{$anio}-01-01 00:00:00")
+                ->where('created_at', '<', ($anio + 1).'-01-01 00:00:00')
                 ->count(),
-            'catalogo'   => $this->validador->catalogo(),
+            'catalogo' => $this->validador->catalogo(),
         ]);
     }
 }

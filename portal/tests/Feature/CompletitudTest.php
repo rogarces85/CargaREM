@@ -24,10 +24,15 @@ class CompletitudTest extends TestCase
     use RefreshDatabase;
 
     private User $revisor;
+
     private User $encargado;
+
     private Serie $serieA;
+
     private Serie $serieBS;
+
     private Establecimiento $hosp1;
+
     private Establecimiento $hosp2;
 
     protected function setUp(): void
@@ -72,11 +77,11 @@ class CompletitudTest extends TestCase
     {
         $envio = Envio::create([
             'establecimiento_id' => $establecimiento->id,
-            'anio'               => 2026,
-            'mes'                => 9,
-            'estado'             => $estado,
-            'enviado_por'        => $this->encargado->id,
-            'fecha_envio'        => now(),
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => $estado,
+            'enviado_por' => $this->encargado->id,
+            'fecha_envio' => now(),
         ]);
 
         foreach ($series as $serieId => $estadoArchivo) {
@@ -101,7 +106,7 @@ class CompletitudTest extends TestCase
     {
         // hosp1: A aprobada, BS con errores. hosp2: sin envío.
         $this->envio($this->hosp1, Envio::APROBADO, [
-            $this->serieA->id  => EnvioArchivo::VALIDO,
+            $this->serieA->id => EnvioArchivo::VALIDO,
             $this->serieBS->id => EnvioArchivo::CON_ERRORES,
         ]);
 
@@ -132,7 +137,7 @@ class CompletitudTest extends TestCase
     public function test_un_envio_aprobado_pinta_verde_sus_series(): void
     {
         $this->envio($this->hosp1, Envio::APROBADO, [
-            $this->serieA->id  => EnvioArchivo::VALIDO,
+            $this->serieA->id => EnvioArchivo::VALIDO,
             $this->serieBS->id => EnvioArchivo::VALIDO,
         ]);
 

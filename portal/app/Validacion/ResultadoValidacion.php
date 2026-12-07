@@ -11,8 +11,7 @@ final class ResultadoValidacion
     public function __construct(
         public readonly array $hallazgos,
         public readonly string $estado,
-    ) {
-    }
+    ) {}
 
     public function bloqueantes(): int
     {

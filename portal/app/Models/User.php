@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
     /**
@@ -38,16 +41,16 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'ultimo_acceso'     => 'datetime',
-            'password'          => 'hashed',
-            'activo'            => 'boolean',
+            'ultimo_acceso' => 'datetime',
+            'password' => 'hashed',
+            'activo' => 'boolean',
         ];
     }
 
     /**
      * Servicio de Salud del usuario. Define el alcance del revisor (RN-ENV-1).
      */
-    public function servicio(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function servicio(): BelongsTo
     {
         return $this->belongsTo(Servicio::class);
     }
@@ -55,7 +58,7 @@ class User extends Authenticatable
     /**
      * Establecimientos que este usuario puede ver y operar (RN-ENV-1).
      */
-    public function establecimientos(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function establecimientos(): BelongsToMany
     {
         return $this->belongsToMany(Establecimiento::class, 'usuario_establecimiento', 'usuario_id', 'establecimiento_id')
             ->withTimestamps();

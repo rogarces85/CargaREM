@@ -26,6 +26,7 @@ class EnvioServiceTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
 
     protected function setUp(): void
@@ -76,9 +77,9 @@ class EnvioServiceTest extends TestCase
         $this->assertSame(Envio::RECIBIDO, $envio->estado);
         $this->assertSame($this->encargado->id, $envio->enviado_por);
         $this->assertDatabaseHas('envio_transiciones', [
-            'envio_id'        => $envio->id,
+            'envio_id' => $envio->id,
             'estado_anterior' => null,
-            'estado_nuevo'    => 'recibido',
+            'estado_nuevo' => 'recibido',
         ]);
         $this->assertDatabaseHas('auditoria', ['evento' => 'envio.creado']);
     }
@@ -195,11 +196,11 @@ class EnvioServiceTest extends TestCase
         $periodo = $this->periodo(Periodo::EN_REVISION);
         $envio = Envio::create([
             'establecimiento_id' => $this->establecimiento->id,
-            'periodo_id'         => $periodo->id,
-            'anio'               => 2026,
-            'mes'                => 9,
-            'estado'             => Envio::OBSERVADO,
-            'enviado_por'        => $this->encargado->id,
+            'periodo_id' => $periodo->id,
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => Envio::OBSERVADO,
+            'enviado_por' => $this->encargado->id,
         ]);
         $serie = Serie::create(['codigo' => 'A', 'nombre' => 'SERIE A']);
 
@@ -218,11 +219,11 @@ class EnvioServiceTest extends TestCase
         $periodo = $this->periodo(Periodo::EN_REVISION);
         $envio = Envio::create([
             'establecimiento_id' => $this->establecimiento->id,
-            'periodo_id'         => $periodo->id,
-            'anio'               => 2026,
-            'mes'                => 9,
-            'estado'             => Envio::VALIDADO,
-            'enviado_por'        => $this->encargado->id,
+            'periodo_id' => $periodo->id,
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => Envio::VALIDADO,
+            'enviado_por' => $this->encargado->id,
         ]);
         $serie = Serie::create(['codigo' => 'A', 'nombre' => 'SERIE A']);
 
@@ -302,7 +303,7 @@ class EnvioServiceTest extends TestCase
         // V0–V11 reporta ENV-014/ENV-016/ENV-018 como bloqueantes.
         $registro = $this->servicio()->subirVersion($envio, $serie, $this->excel(), $this->encargado);
 
-        $this->assertSame(\App\Models\EnvioArchivo::SUBIDO, $registro->estado);
+        $this->assertSame(EnvioArchivo::SUBIDO, $registro->estado);
     }
 
     public function test_un_reenvio_devuelve_el_envio_a_recibido(): void

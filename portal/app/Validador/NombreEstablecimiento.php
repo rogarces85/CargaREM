@@ -47,12 +47,12 @@ final class NombreEstablecimiento
      * @var array<string, array{delata: string, palabras: list<string>}>
      */
     private const TIPOS = [
-        'CECOSF'    => ['delata' => 'comunitario', 'palabras' => ['centro', 'comunitario', 'salud', 'familiar']],
-        'CESFAM'    => ['delata' => 'familiar', 'palabras' => ['centro', 'salud', 'familiar']],
-        'POSTA'     => ['delata' => 'posta', 'palabras' => ['posta', 'salud', 'rural']],
-        'HOSPITAL'  => ['delata' => 'hospital', 'palabras' => ['hospital', 'base']],
-        'SAPU'      => ['delata' => 'sapu', 'palabras' => ['sapu']],
-        'CECOSF_2'  => ['delata' => 'consultorio', 'palabras' => ['consultorio']],
+        'CECOSF' => ['delata' => 'comunitario', 'palabras' => ['centro', 'comunitario', 'salud', 'familiar']],
+        'CESFAM' => ['delata' => 'familiar', 'palabras' => ['centro', 'salud', 'familiar']],
+        'POSTA' => ['delata' => 'posta', 'palabras' => ['posta', 'salud', 'rural']],
+        'HOSPITAL' => ['delata' => 'hospital', 'palabras' => ['hospital', 'base']],
+        'SAPU' => ['delata' => 'sapu', 'palabras' => ['sapu']],
+        'CECOSF_2' => ['delata' => 'consultorio', 'palabras' => ['consultorio']],
     ];
 
     /** Normaliza: sin tildes, sin mayúsculas, sin puntuación. */
@@ -202,9 +202,9 @@ final class NombreEstablecimiento
         )));
 
         return [
-            'tipo'       => $tipo,
+            'tipo' => $tipo,
             'distintivo' => $distintivo,
-            'completo'   => implode(' ', $palabras),
+            'completo' => implode(' ', $palabras),
         ];
     }
 

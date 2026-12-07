@@ -25,7 +25,9 @@ class AsignacionRevisoresTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Establecimiento $hospital;
+
     private Establecimiento $posta;
 
     protected function setUp(): void

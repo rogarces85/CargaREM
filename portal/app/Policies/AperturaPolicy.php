@@ -15,9 +15,7 @@ use App\Models\User;
  */
 class AperturaPolicy
 {
-    public function __construct(private readonly Alcance $alcance)
-    {
-    }
+    public function __construct(private readonly Alcance $alcance) {}
 
     public function viewAny(User $usuario): bool
     {

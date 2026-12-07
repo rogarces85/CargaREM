@@ -22,9 +22,13 @@ class EnviosFiltrosTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $encargado;
+
     private User $revisor;
+
     private Establecimiento $hospital;
+
     private Establecimiento $posta;
 
     protected function setUp(): void
@@ -104,7 +108,7 @@ class EnviosFiltrosTest extends TestCase
         $this->envio($this->posta, 2026, 9);
 
         $this->actingAs($this->encargado)
-            ->get('/envios?establecimiento_id=' . $this->posta->id)
+            ->get('/envios?establecimiento_id='.$this->posta->id)
             ->assertOk()
             ->assertViewHas('envios', fn ($pagina) => $pagina->total() === 1
                 && $pagina->first()->establecimiento_id === $this->posta->id);

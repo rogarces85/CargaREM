@@ -73,9 +73,9 @@ class Paridad extends Command
 
             $resultado = $corrida['resultado'];
             $obtenido = [
-                'bloqueantes'  => $resultado->bloqueantes(),
+                'bloqueantes' => $resultado->bloqueantes(),
                 'advertencias' => $resultado->advertencias(),
-                'codigos'      => ParidadService::contarPorCodigo($resultado),
+                'codigos' => ParidadService::contarPorCodigo($resultado),
             ];
 
             [$veredicto, $detalle] = $this->comparar($esperado, $obtenido);

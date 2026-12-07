@@ -53,11 +53,11 @@ class ArchivoService
         $ruta = $archivo->storeAs($directorio, $nombre, config('rem.archivos.disco'));
 
         return [
-            'ruta'         => $ruta,
-            'sha256'       => hash('sha256', $contenido),
+            'ruta' => $ruta,
+            'sha256' => hash('sha256', $contenido),
             'tamano_bytes' => (int) $archivo->getSize(),
-            'mime'         => (string) $archivo->getMimeType(),
-            'extension'    => $extension,
+            'mime' => (string) $archivo->getMimeType(),
+            'extension' => $extension,
         ];
     }
 

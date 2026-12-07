@@ -31,9 +31,13 @@ class FlujoCompletoTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void
@@ -65,7 +69,7 @@ class FlujoCompletoTest extends TestCase
 
     private function excel(string $serie, string $marca = 'A'): UploadedFile
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         $hoja->setCellValue('C3', '123100');

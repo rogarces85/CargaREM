@@ -6,6 +6,7 @@ use App\Models\Plantilla;
 use App\Models\PlantillaHoja;
 use App\Models\Serie;
 use App\Models\User;
+use App\Services\PlantillaService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,7 +23,9 @@ class PlantillaVersionesTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Serie $serieA;
+
     private Serie $serieP;
 
     protected function setUp(): void
@@ -48,13 +51,13 @@ class PlantillaVersionesTest extends TestCase
     private function datos(array $extra = []): array
     {
         return array_merge([
-            'anio'          => 2026,
-            'serie_id'      => $this->serieA->id,
-            'desde_mes'     => 9,
-            'serie_excel'   => 'A',
+            'anio' => 2026,
+            'serie_id' => $this->serieA->id,
+            'desde_mes' => 9,
+            'serie_excel' => 'A',
             'serie_interna' => 'A1',
-            'version'       => 'Version 1.3',
-            'hojas'         => "A01|A3:L35\nNOMBRE|A1:H17",
+            'version' => 'Version 1.3',
+            'hojas' => "A01|A3:L35\nNOMBRE|A1:H17",
         ], $extra);
     }
 
@@ -113,7 +116,7 @@ class PlantillaVersionesTest extends TestCase
 
         $this->actingAs($this->admin)->post(route('admin.plantillas.aplicar'), $this->datos([
             'desde_mes' => 10,
-            'version'   => 'Version 1.3',
+            'version' => 'Version 1.3',
         ]));
 
         $this->assertSame(1, Plantilla::where('anio', 2026)->where('mes', 10)->count());
@@ -185,7 +188,7 @@ class PlantillaVersionesTest extends TestCase
             $this->plantilla($this->serieA, $mes, 'Version 1.2');
         }
 
-        $segmentos = app(\App\Services\PlantillaService::class)->segmentos(2026);
+        $segmentos = app(PlantillaService::class)->segmentos(2026);
         $grupo = collect($segmentos)->firstWhere('serie.id', $this->serieA->id);
 
         $this->assertCount(2, $grupo['tramos']);
@@ -203,7 +206,7 @@ class PlantillaVersionesTest extends TestCase
         $this->plantilla($this->serieA, 1, 'Version 1.1');
         $this->plantilla($this->serieA, 5, 'Version 1.1');
 
-        $segmentos = app(\App\Services\PlantillaService::class)->segmentos(2026);
+        $segmentos = app(PlantillaService::class)->segmentos(2026);
         $grupo = collect($segmentos)->firstWhere('serie.id', $this->serieA->id);
 
         $this->assertCount(2, $grupo['tramos'], 'Enero y mayo no son consecutivos.');
@@ -213,7 +216,7 @@ class PlantillaVersionesTest extends TestCase
     /** Las series sin plantillas también aparecen, para ver que faltan. */
     public function test_una_serie_sin_plantillas_aparece_vacia(): void
     {
-        $segmentos = app(\App\Services\PlantillaService::class)->segmentos(2026);
+        $segmentos = app(PlantillaService::class)->segmentos(2026);
         $grupo = collect($segmentos)->firstWhere('serie.id', $this->serieA->id);
 
         $this->assertCount(0, $grupo['tramos']);

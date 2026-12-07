@@ -18,7 +18,9 @@ class ValidadorEjecucion extends Model
     use HasFactory;
 
     public const SIN_HALLAZGOS = 'sin_hallazgos';
+
     public const CON_HALLAZGOS = 'con_hallazgos';
+
     public const FALLIDO = 'fallido';
 
     protected $table = 'validador_ejecuciones';
@@ -32,12 +34,12 @@ class ValidadorEjecucion extends Model
     protected function casts(): array
     {
         return [
-            'hallazgos'     => 'integer',
-            'bloqueantes'   => 'integer',
-            'advertencias'  => 'integer',
-            'duracion_ms'   => 'integer',
-            'tamano_bytes'  => 'integer',
-            'resultado'     => 'array',
+            'hallazgos' => 'integer',
+            'bloqueantes' => 'integer',
+            'advertencias' => 'integer',
+            'duracion_ms' => 'integer',
+            'tamano_bytes' => 'integer',
+            'resultado' => 'array',
         ];
     }
 

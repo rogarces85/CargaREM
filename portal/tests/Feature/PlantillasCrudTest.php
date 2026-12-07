@@ -18,6 +18,7 @@ class PlantillasCrudTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Serie $serie;
 
     protected function setUp(): void
@@ -34,13 +35,13 @@ class PlantillasCrudTest extends TestCase
     private function datos(array $extra = []): array
     {
         return array_merge([
-            'anio'          => 2026,
-            'mes'           => 9,
-            'serie_id'      => $this->serie->id,
-            'serie_excel'   => 'SERIE A',
+            'anio' => 2026,
+            'mes' => 9,
+            'serie_id' => $this->serie->id,
+            'serie_excel' => 'SERIE A',
             'serie_interna' => 'SERIE A1',
-            'version'       => 'Version 1.2',
-            'hojas'         => "A01|A3:L35\nNOMBRE|A1:H17",
+            'version' => 'Version 1.2',
+            'hojas' => "A01|A3:L35\nNOMBRE|A1:H17",
         ], $extra);
     }
 

@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Espejo de la tabla Diccionario del Minsal: dónde está cada prestación.
@@ -26,9 +25,9 @@ class Diccionario extends Model
     protected function casts(): array
     {
         return [
-            'anio'     => 'integer',
-            'mes'      => 'integer',
-            'linea'    => 'integer',
+            'anio' => 'integer',
+            'mes' => 'integer',
+            'linea' => 'integer',
             'posicion' => 'integer',
         ];
     }

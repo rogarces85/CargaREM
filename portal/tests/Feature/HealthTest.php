@@ -15,7 +15,7 @@ class HealthTest extends TestCase
         $response->assertJson([
             'status' => 'ok',
             'checks' => [
-                'db'      => 'ok',
+                'db' => 'ok',
                 'storage' => 'ok',
             ],
         ]);
@@ -27,16 +27,16 @@ class HealthTest extends TestCase
         // así que la respuesta no puede revelar el mensaje del driver.
         config([
             'database.connections.rota' => [
-                'driver'    => 'mysql',
-                'host'      => '127.0.0.1',
-                'port'      => '1',
-                'database'  => 'no_existe',
-                'username'  => 'no_existe',
-                'password'  => 'no_existe',
-                'charset'   => 'utf8mb4',
+                'driver' => 'mysql',
+                'host' => '127.0.0.1',
+                'port' => '1',
+                'database' => 'no_existe',
+                'username' => 'no_existe',
+                'password' => 'no_existe',
+                'charset' => 'utf8mb4',
                 'collation' => 'utf8mb4_unicode_ci',
-                'prefix'    => '',
-                'strict'    => true,
+                'prefix' => '',
+                'strict' => true,
             ],
             'database.default' => 'rota',
         ]);

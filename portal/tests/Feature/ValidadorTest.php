@@ -28,7 +28,9 @@ class ValidadorTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private Envio $envio;
+
     private Serie $serie;
 
     protected function setUp(): void
@@ -52,12 +54,12 @@ class ValidadorTest extends TestCase
         // Plantilla y hojas en el catálogo: sin ellas V3 y V5 avisan de que no
         // pueden verificar, y un archivo correcto dejaría de estar limpio.
         $plantilla = Plantilla::create([
-            'anio'          => 2026,
-            'mes'           => 9,
-            'serie_id'      => $this->serie->id,
-            'serie_excel'   => 'SERIE A',
+            'anio' => 2026,
+            'mes' => 9,
+            'serie_id' => $this->serie->id,
+            'serie_excel' => 'SERIE A',
             'serie_interna' => 'SERIE A1',
-            'version'       => '1.2',
+            'version' => '1.2',
         ]);
         PlantillaHoja::create([
             'anio' => 2026, 'serie_interna' => 'SERIE A1', 'hoja' => 'NOMBRE', 'obligatoria' => true,
@@ -72,7 +74,7 @@ class ValidadorTest extends TestCase
     /** .xlsx real con cabecera válida, para que V2 tenga algo que leer. */
     private function workbookValido(): string
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         $hoja->setCellValue('C3', '123100');
@@ -113,19 +115,20 @@ class ValidadorTest extends TestCase
         Storage::disk('local')->put($ruta, $contenido);
 
         return $this->envio->archivos()->create([
-            'serie_id'        => $this->serie->id,
-            'version'         => 9,
-            'es_vigente'      => true,
+            'serie_id' => $this->serie->id,
+            'version' => 9,
+            'es_vigente' => true,
             'nombre_original' => $nombre,
-            'ruta'            => $ruta,
-            'disco'           => 'local',
-            'sha256'          => hash('sha256', $contenido),
-            'tamano_bytes'    => strlen($contenido),
-            'mime'            => 'application/octet-stream',
-            'estado'          => EnvioArchivo::SUBIDO,
-            'subido_por'      => auth()->id(),
+            'ruta' => $ruta,
+            'disco' => 'local',
+            'sha256' => hash('sha256', $contenido),
+            'tamano_bytes' => strlen($contenido),
+            'mime' => 'application/octet-stream',
+            'estado' => EnvioArchivo::SUBIDO,
+            'subido_por' => auth()->id(),
         ]);
     }
+
     private function validador(): ValidadorArchivo
     {
         return app(ValidadorArchivo::class);
@@ -225,9 +228,9 @@ class ValidadorTest extends TestCase
 
         $this->assertDatabaseHas('validaciones', [
             'envio_archivo_id' => $archivo->id,
-            'codigo'           => 'ENV-007',
-            'severidad'        => 'bloqueante',
-            'etapa'            => 'V1',
+            'codigo' => 'ENV-007',
+            'severidad' => 'bloqueante',
+            'etapa' => 'V1',
         ]);
     }
 

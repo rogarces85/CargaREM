@@ -2,9 +2,9 @@
 
 namespace App\Rules;
 
-use App\Models\EnvioArchivo;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Http\UploadedFile;
 use Throwable;
 use ZipArchive;
 
@@ -28,7 +28,7 @@ class ZipSeguro implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! $value instanceof \Illuminate\Http\UploadedFile) {
+        if (! $value instanceof UploadedFile) {
             return;
         }
 
@@ -39,7 +39,7 @@ class ZipSeguro implements ValidationRule
             return;
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $abierto = false;
 
         try {

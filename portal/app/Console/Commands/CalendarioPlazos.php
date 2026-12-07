@@ -66,7 +66,7 @@ class CalendarioPlazos extends Command
                 $fecha->translatedFormat('l'),
                 $periodo?->estado ?? 'sin crear',
                 $manual ? 'sí' : 'no',
-                $coincide ? '✓' : '≠ ' . ($guardada ?? '—'),
+                $coincide ? '✓' : '≠ '.($guardada ?? '—'),
             ];
         }
 
@@ -75,7 +75,7 @@ class CalendarioPlazos extends Command
         if ($this->option('verificar')) {
             if ($diferencias > 0) {
                 $this->error("Hay {$diferencias} período(s) cuya fecha guardada no coincide con el calendario.");
-                $this->line('Para corregirlas: php artisan rem:calendario ' . $anio . ' --actualizar');
+                $this->line('Para corregirlas: php artisan rem:calendario '.$anio.' --actualizar');
 
                 return self::FAILURE;
             }
@@ -86,8 +86,8 @@ class CalendarioPlazos extends Command
         }
 
         if (! $this->option('actualizar')) {
-            $this->line('Para crear o corregir los períodos del año: php artisan rem:calendario ' . $anio . ' --actualizar');
-            $this->line('Para verificar sin cambiar nada: php artisan rem:calendario ' . $anio . ' --verificar');
+            $this->line('Para crear o corregir los períodos del año: php artisan rem:calendario '.$anio.' --actualizar');
+            $this->line('Para verificar sin cambiar nada: php artisan rem:calendario '.$anio.' --verificar');
 
             return self::SUCCESS;
         }

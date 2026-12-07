@@ -46,7 +46,7 @@ class EquipoRemSeeder extends Seeder
     {
         if (app()->environment('production')) {
             $this->command?->error('EquipoRemSeeder no corre en producción: cree las cuentas desde Usuarios.');
-            $this->command?->line('Integrantes a crear: ' . collect(self::INTEGRANTES)->pluck('nombre')->implode(', '));
+            $this->command?->line('Integrantes a crear: '.collect(self::INTEGRANTES)->pluck('nombre')->implode(', '));
 
             return;
         }
@@ -57,9 +57,9 @@ class EquipoRemSeeder extends Seeder
             $usuario = User::firstOrCreate(
                 ['email' => $integrante['email']],
                 [
-                    'name'        => $integrante['nombre'],
-                    'password'    => Hash::make(self::CLAVE),
-                    'activo'      => true,
+                    'name' => $integrante['nombre'],
+                    'password' => Hash::make(self::CLAVE),
+                    'activo' => true,
                     'servicio_id' => $servicioId,
                 ]
             );
@@ -76,6 +76,6 @@ class EquipoRemSeeder extends Seeder
             $this->command?->line("  {$integrante['nombre']} — {$integrante['email']}");
         }
 
-        $this->command?->info('Equipo REM: ' . count(self::INTEGRANTES) . ' integrantes. Asigne sus establecimientos en Administración → Asignaciones.');
+        $this->command?->info('Equipo REM: '.count(self::INTEGRANTES).' integrantes. Asigne sus establecimientos en Administración → Asignaciones.');
     }
 }

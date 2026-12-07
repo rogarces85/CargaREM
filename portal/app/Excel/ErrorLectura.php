@@ -11,6 +11,5 @@ final class ErrorLectura
         public readonly string $hoja,
         public readonly ?string $codigo,
         public readonly string $detalle,
-    ) {
-    }
+    ) {}
 }

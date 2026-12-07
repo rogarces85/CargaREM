@@ -28,10 +28,15 @@ class AperturaFueraPlazoTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $encargado;
+
     private User $revisor;
+
     private Establecimiento $hospital;
+
     private Establecimiento $posta;
+
     private Serie $serie;
 
     protected function setUp(): void
@@ -79,17 +84,17 @@ class AperturaFueraPlazoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post(route('aperturas.store'), [
                 'establecimiento_id' => $this->hospital->id,
-                'anio'               => 2026,
-                'mes'                => 9,
-                'motivo'             => 'El sistema del hospital estuvo caído toda la primera semana.',
+                'anio' => 2026,
+                'mes' => 9,
+                'motivo' => 'El sistema del hospital estuvo caído toda la primera semana.',
             ])
             ->assertRedirect(route('aperturas.index'));
 
         $this->assertDatabaseHas('aperturas', [
             'establecimiento_id' => $this->hospital->id,
-            'anio'               => 2026,
-            'mes'                => 9,
-            'estado'             => Apertura::PENDIENTE,
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => Apertura::PENDIENTE,
         ]);
 
         $this->assertTrue(
@@ -108,7 +113,7 @@ class AperturaFueraPlazoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post(route('aperturas.resolver', $apertura), [
                 'decision' => 'aprobar',
-                'motivo'   => 'Yo mismo me la apruebo.',
+                'motivo' => 'Yo mismo me la apruebo.',
             ])
             ->assertForbidden();
 
@@ -123,8 +128,8 @@ class AperturaFueraPlazoTest extends TestCase
 
         $this->actingAs($this->admin)
             ->post(route('aperturas.resolver', $apertura), [
-                'decision'      => 'aprobar',
-                'motivo'        => 'Se autoriza por la contingencia informática.',
+                'decision' => 'aprobar',
+                'motivo' => 'Se autoriza por la contingencia informática.',
                 'vigente_hasta' => now()->addDays(5)->toDateString(),
             ])
             ->assertRedirect(route('aperturas.index'));
@@ -180,9 +185,9 @@ class AperturaFueraPlazoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post(route('aperturas.store'), [
                 'establecimiento_id' => $this->hospital->id,
-                'anio'               => 2026,
-                'mes'                => 9,
-                'motivo'             => 'tarde',
+                'anio' => 2026,
+                'mes' => 9,
+                'motivo' => 'tarde',
             ])
             ->assertSessionHasErrors('motivo');
 
@@ -229,9 +234,9 @@ class AperturaFueraPlazoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post(route('aperturas.store'), [
                 'establecimiento_id' => $this->posta->id,
-                'anio'               => 2026,
-                'mes'                => 9,
-                'motivo'             => 'Quiero abrir el período de otro establecimiento.',
+                'anio' => 2026,
+                'mes' => 9,
+                'motivo' => 'Quiero abrir el período de otro establecimiento.',
             ])
             ->assertForbidden();
     }

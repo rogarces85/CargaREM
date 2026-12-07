@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Services\ParidadService;
+use App\Validacion\Hallazgo;
+use App\Validacion\ResultadoValidacion;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -71,7 +73,7 @@ class ValidarArchivo extends Command
         return self::SUCCESS;
     }
 
-    /** @param list<\App\Validacion\Hallazgo> $hallazgos */
+    /** @param list<Hallazgo> $hallazgos */
     private function porCodigo(array $hallazgos): void
     {
         if ($hallazgos === []) {
@@ -82,7 +84,7 @@ class ValidarArchivo extends Command
 
         $filas = [];
 
-        foreach (ParidadService::contarPorCodigo(new \App\Validacion\ResultadoValidacion($hallazgos, '')) as $codigo => $cantidad) {
+        foreach (ParidadService::contarPorCodigo(new ResultadoValidacion($hallazgos, '')) as $codigo => $cantidad) {
             $severidad = collect($hallazgos)->firstWhere('codigo', $codigo)?->severidad ?? '—';
             $filas[] = [$codigo, $severidad, $cantidad];
         }

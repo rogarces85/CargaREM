@@ -25,8 +25,7 @@ final class ValidadorEstadistico
     public function __construct(
         private readonly MotorReglas $motor,
         private readonly HojaNombre $hojaNombre,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{resultados: list<ResultadoRegla>, resumen: ResumenValidacion, metadatos: nombre, ...}
@@ -72,7 +71,7 @@ final class ValidadorEstadistico
                 $cuantas = count($faltantes) === 1 ? 'la hoja obligatoria' : 'las hojas obligatorias';
 
                 throw new ArchivoNoValidable(
-                    'El archivo de la serie ' . $archivo->serie . ' no contiene ' . $cuantas . ': ' . implode(', ', $faltantes) . '.',
+                    'El archivo de la serie '.$archivo->serie.' no contiene '.$cuantas.': '.implode(', ', $faltantes).'.',
                     ['Verifique que corresponde a la plantilla oficial de la serie.'],
                 );
             }
@@ -82,7 +81,7 @@ final class ValidadorEstadistico
 
             if ($establecimiento === null) {
                 throw new ArchivoNoValidable(
-                    'El establecimiento ' . $archivo->codigo . ' no corresponde al ' . $nomina->servicio . '.',
+                    'El establecimiento '.$archivo->codigo.' no corresponde al '.$nomina->servicio.'.',
                     [
                         'Revise el nombre del archivo: el código debe ser el DEIS de un recinto de la red.',
                         'Si el recinto es nuevo, solicite incorporarlo a la nómina del validador.',

@@ -3,7 +3,6 @@
 namespace App\Excel;
 
 use App\Models\Plantilla;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Throwable;
@@ -23,10 +22,10 @@ class LectorCabecera
     /** Mapa por defecto, calcado de la hoja "NOMBRE" de Cargas REM. */
     private const POR_DEFECTO = [
         'establecimiento' => ['hoja' => 'NOMBRE', 'celdas' => ['C3', 'D3', 'E3', 'F3', 'G3', 'H3'], 'concatenar' => true],
-        'mes'             => ['hoja' => 'NOMBRE', 'celdas' => ['C6', 'D6'], 'concatenar' => true],
-        'anio'            => ['hoja' => 'NOMBRE', 'celdas' => ['B7'], 'concatenar' => false],
-        'serie'           => ['hoja' => 'NOMBRE', 'celdas' => ['B17'], 'concatenar' => false],
-        'version'         => ['hoja' => 'NOMBRE', 'celdas' => ['A9'], 'concatenar' => false],
+        'mes' => ['hoja' => 'NOMBRE', 'celdas' => ['C6', 'D6'], 'concatenar' => true],
+        'anio' => ['hoja' => 'NOMBRE', 'celdas' => ['B7'], 'concatenar' => false],
+        'serie' => ['hoja' => 'NOMBRE', 'celdas' => ['B17'], 'concatenar' => false],
+        'version' => ['hoja' => 'NOMBRE', 'celdas' => ['A9'], 'concatenar' => false],
     ];
 
     private const MESES = [

@@ -17,9 +17,9 @@ class NotificacionController extends Controller
 {
     /** Tipos que se pueden filtrar. */
     public const TIPOS = [
-        'subida'    => 'Subidas',
-        'revision'  => 'Revisión',
-        'apertura'  => 'Aperturas de plazo',
+        'subida' => 'Subidas',
+        'revision' => 'Revisión',
+        'apertura' => 'Aperturas de plazo',
         'asignacion' => 'Asignaciones',
         'validador' => 'Validador',
     ];
@@ -37,8 +37,8 @@ class NotificacionController extends Controller
 
         return view('notificaciones.index', [
             'avisos' => $consulta->paginate(20)->withQueryString(),
-            'tipo'   => $tipo,
-            'tipos'  => self::TIPOS,
+            'tipo' => $tipo,
+            'tipos' => self::TIPOS,
             'sinLeer' => $usuario->unreadNotifications()->count(),
         ]);
     }

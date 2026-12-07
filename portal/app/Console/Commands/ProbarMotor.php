@@ -190,7 +190,7 @@ class ProbarMotor extends Command
     /** Genera un .xlsx con la cabecera y las hojas que la plantilla exige. */
     private function generarExcel(Plantilla $plantilla, Establecimiento $establecimiento, int $anio, int $mes, int $limite): string
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
         $nombre->setCellValue('C3', $establecimiento->codigo);

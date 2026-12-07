@@ -35,7 +35,7 @@ class SubirArchivoRequest extends FormRequest
                 'file',
                 'max:'.$maxKb,
                 'mimes:'.implode(',', (array) config('rem.archivos.extensiones')),
-                new ZipSeguro(),
+                new ZipSeguro,
             ],
         ];
     }
@@ -46,7 +46,7 @@ class SubirArchivoRequest extends FormRequest
         $extensiones = implode(', ', (array) config('rem.archivos.extensiones'));
 
         return [
-            'archivo.max'   => "El archivo supera el máximo permitido de {$maxKb} KB.",
+            'archivo.max' => "El archivo supera el máximo permitido de {$maxKb} KB.",
             'archivo.mimes' => "El archivo debe ser {$extensiones}.",
         ];
     }

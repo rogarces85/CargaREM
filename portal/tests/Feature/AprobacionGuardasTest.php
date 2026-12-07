@@ -28,9 +28,13 @@ class AprobacionGuardasTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $revisor;
+
     private User $encargado;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void
@@ -191,9 +195,9 @@ class AprobacionGuardasTest extends TestCase
         $this->aprobar();
 
         $this->assertDatabaseHas('envio_transiciones', [
-            'envio_id'     => $this->envio->id,
+            'envio_id' => $this->envio->id,
             'estado_nuevo' => 'aprobado',
-            'actor_id'     => $this->revisor->id,
+            'actor_id' => $this->revisor->id,
         ]);
     }
 
@@ -254,7 +258,7 @@ class AprobacionGuardasTest extends TestCase
         $this->assertSame(Envio::EN_REVISION, $this->envio->fresh()->estado);
 
         $this->assertDatabaseMissing('envio_transiciones', [
-            'envio_id'     => $this->envio->id,
+            'envio_id' => $this->envio->id,
             'estado_nuevo' => Envio::APROBADO,
         ]);
     }

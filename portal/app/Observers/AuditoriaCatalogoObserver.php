@@ -38,8 +38,8 @@ class AuditoriaCatalogoObserver
         }
 
         AuditoriaService::registrarSobre('catalogo.actualizado', $modelo, [
-            'tabla'   => $modelo->getTable(),
-            'campos'  => array_keys($modelo->getChanges()),
+            'tabla' => $modelo->getTable(),
+            'campos' => array_keys($modelo->getChanges()),
         ]);
     }
 

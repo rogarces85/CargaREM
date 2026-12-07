@@ -4,7 +4,6 @@ namespace App\Excel;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use Throwable;
 
 /**
  * Lista de hojas de un libro, sin cargar su contenido.

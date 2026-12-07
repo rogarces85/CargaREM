@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Dominio\MatrizSeries;
 use App\Models\Establecimiento;
 use App\Models\Serie;
 use App\Models\User;
@@ -74,7 +75,7 @@ class MatrizTest extends TestCase
         $this->actingAs($this->admin())
             ->put("/admin/matriz/{$establecimiento->id}", [
                 'series' => [
-                    $a->id  => ['obligatoria' => '1', 'vigente_desde' => '2026-01-01'],
+                    $a->id => ['obligatoria' => '1', 'vigente_desde' => '2026-01-01'],
                     $bs->id => ['obligatoria' => '0'],
                 ],
             ])
@@ -92,7 +93,7 @@ class MatrizTest extends TestCase
         // Y lo que importa: una desmarcada no se exige.
         $this->assertSame(
             ['A'],
-            app(\App\Dominio\MatrizSeries::class)->exigidas($establecimiento)->pluck('codigo')->all()
+            app(MatrizSeries::class)->exigidas($establecimiento)->pluck('codigo')->all()
         );
     }
 

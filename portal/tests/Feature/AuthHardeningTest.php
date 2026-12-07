@@ -7,6 +7,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -27,9 +28,9 @@ class AuthHardeningTest extends TestCase
     public function test_el_login_se_bloquea_despues_de_cinco_intentos(): void
     {
         $usuario = User::factory()->create([
-            'email'    => 'limite@ssosorno.cl',
+            'email' => 'limite@ssosorno.cl',
             'password' => Hash::make('ContraseñaLarga123'),
-            'activo'   => true,
+            'activo' => true,
         ]);
 
         // Los cinco primeros se rechazan por credenciales, no por límite.
@@ -74,7 +75,7 @@ class AuthHardeningTest extends TestCase
 
         $roles = [];
         foreach ($fixture['roles'] as $nombre) {
-            $roles[$nombre] = \Spatie\Permission\Models\Role::findByName($nombre);
+            $roles[$nombre] = Role::findByName($nombre);
         }
 
         foreach ($fixture['permissions'] as $permiso) {

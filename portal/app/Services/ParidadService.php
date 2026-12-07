@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Excel\CabeceraArchivo;
 use App\Excel\LectorCabecera;
 use App\Models\Envio;
 use App\Models\Establecimiento;
@@ -26,13 +27,12 @@ class ParidadService
         private readonly LectorCabecera $cabeceras,
         private readonly EnvioService $envios,
         private readonly ValidadorArchivo $validador,
-    ) {
-    }
+    ) {}
 
     /**
      * Sube (o reutiliza) el archivo y lo valida.
      *
-     * @return array{resultado: ResultadoValidacion, envio: Envio, cabecera: \App\Excel\CabeceraArchivo, reutilizado: bool}
+     * @return array{resultado: ResultadoValidacion, envio: Envio, cabecera: CabeceraArchivo, reutilizado: bool}
      */
     public function validarArchivo(string $ruta): array
     {
@@ -68,8 +68,8 @@ class ParidadService
         $envio = Envio::firstOrCreate(
             [
                 'establecimiento_id' => $establecimiento->id,
-                'anio'               => (int) $cabecera->anio,
-                'mes'                => (int) $cabecera->mes,
+                'anio' => (int) $cabecera->anio,
+                'mes' => (int) $cabecera->mes,
             ],
             ['estado' => Envio::RECIBIDO, 'enviado_por' => $usuario->id, 'fecha_envio' => now()]
         );
@@ -96,9 +96,9 @@ class ParidadService
         }
 
         return [
-            'resultado'   => $this->validador->validar($registro),
-            'envio'       => $envio,
-            'cabecera'    => $cabecera,
+            'resultado' => $this->validador->validar($registro),
+            'envio' => $envio,
+            'cabecera' => $cabecera,
             'reutilizado' => $reutilizado,
         ];
     }

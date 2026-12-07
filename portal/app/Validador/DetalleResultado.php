@@ -15,8 +15,8 @@ final class DetalleResultado
     public const OPERADORES = [
         '==' => 'debe ser igual a',
         '!=' => 'debe ser distinto de',
-        '>'  => 'debe ser mayor que',
-        '<'  => 'debe ser menor que',
+        '>' => 'debe ser mayor que',
+        '<' => 'debe ser menor que',
         '>=' => 'debe ser mayor o igual a',
         '<=' => 'debe ser menor o igual a',
     ];
@@ -93,6 +93,6 @@ final class DetalleResultado
 
         $texto = self::numero($valor);
 
-        return $valor > 0 ? '+' . $texto : $texto;
+        return $valor > 0 ? '+'.$texto : $texto;
     }
 }

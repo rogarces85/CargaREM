@@ -106,18 +106,18 @@ final class ReglaV0Archivo implements ReglaValidacion
      */
     private function estructurasProhibidas(string $ruta): array
     {
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
 
         if ($zip->open($ruta) !== true) {
             return [];
         }
 
         $patrones = [
-            'xl/embeddings/'       => 'objetos incrustados',
-            'xl/externalLinks/'    => 'vínculos externos',
-            'xl/oleObjects/'       => 'objetos OLE',
-            'xl/activeX/'          => 'controles ActiveX',
-            'xl/macrosheets/'      => 'hojas de macro',
+            'xl/embeddings/' => 'objetos incrustados',
+            'xl/externalLinks/' => 'vínculos externos',
+            'xl/oleObjects/' => 'objetos OLE',
+            'xl/activeX/' => 'controles ActiveX',
+            'xl/macrosheets/' => 'hojas de macro',
         ];
 
         $encontradas = [];

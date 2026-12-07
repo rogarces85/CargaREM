@@ -9,7 +9,7 @@
  */
 return [
 
-    'failed'   => 'Los datos ingresados no coinciden con nuestros registros.',
+    'failed' => 'Los datos ingresados no coinciden con nuestros registros.',
     'password' => 'La contraseña no es correcta.',
     'throttle' => 'Demasiados intentos de acceso. Vuelva a intentarlo en :seconds segundos.',
 

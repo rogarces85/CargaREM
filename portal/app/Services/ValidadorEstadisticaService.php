@@ -11,6 +11,7 @@ use App\Validador\NominaEstablecimientos;
 use App\Validador\ResultadoEstadistico;
 use App\Validador\ValidadorEstadistico;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -35,8 +36,7 @@ class ValidadorEstadisticaService
     public function __construct(
         private readonly ValidadorEstadistico $validador,
         private readonly BloqueoValidacion $bloqueo,
-    ) {
-    }
+    ) {}
 
     /**
      * Ejecuta el Validador sobre un archivo subido.
@@ -73,20 +73,20 @@ class ValidadorEstadisticaService
                 $archivo,
                 $ruta,
                 $hash,
-                new ArchivoNoValidable('No se pudo revisar el archivo: ' . $e->getMessage()),
+                new ArchivoNoValidable('No se pudo revisar el archivo: '.$e->getMessage()),
                 $inicio,
             );
 
-            throw new ArchivoNoValidable('No se pudo revisar el archivo: ' . $e->getMessage(), [], 0, $e);
+            throw new ArchivoNoValidable('No se pudo revisar el archivo: '.$e->getMessage(), [], 0, $e);
         }
 
         $ejecucion = $this->registrar($usuario, $archivo, $ruta, $hash, $resultado, $inicio);
 
         AuditoriaService::registrarSobre('validador.ejecutado', $ejecucion, [
-            'reglas'      => $resultado->catalogo->version,
-            'hallazgos'   => $resultado->resumen->hallazgos,
+            'reglas' => $resultado->catalogo->version,
+            'hallazgos' => $resultado->resumen->hallazgos,
             'bloqueantes' => $resultado->resumen->erroresBloqueantes,
-            'veredicto'   => $resultado->resumen->veredicto,
+            'veredicto' => $resultado->resumen->veredicto,
         ]);
 
         return ['ejecucion' => $ejecucion, 'resultado' => $resultado];
@@ -95,16 +95,16 @@ class ValidadorEstadisticaService
     /**
      * Uso agregado por usuario y año (RF-040.2).
      *
-     * @return \Illuminate\Support\Collection<int, object>
+     * @return Collection<int, object>
      */
-    public function usoPorUsuario(?int $anio = null): \Illuminate\Support\Collection
+    public function usoPorUsuario(?int $anio = null): Collection
     {
         $anio ??= (int) now()->year;
 
         return ValidadorEjecucion::query()
             ->selectRaw('usuario_id, COUNT(*) as ejecuciones, SUM(hallazgos) as hallazgos, SUM(bloqueantes) as bloqueantes, MAX(created_at) as ultima')
             ->where('created_at', '>=', "{$anio}-01-01 00:00:00")
-            ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
+            ->where('created_at', '<', ($anio + 1).'-01-01 00:00:00')
             ->groupBy('usuario_id')
             ->with(['usuario.roles'])
             ->orderByDesc('ejecuciones')
@@ -119,7 +119,7 @@ class ValidadorEstadisticaService
         $filas = ValidadorEjecucion::query()
             ->selectRaw('MONTH(created_at) as mes, COUNT(*) as total')
             ->where('created_at', '>=', "{$anio}-01-01 00:00:00")
-            ->where('created_at', '<', ($anio + 1) . '-01-01 00:00:00')
+            ->where('created_at', '<', ($anio + 1).'-01-01 00:00:00')
             ->groupBy('mes')
             ->pluck('total', 'mes')
             ->all();
@@ -178,13 +178,13 @@ class ValidadorEstadisticaService
                     } catch (Throwable $e) {
                         Log::warning('No se pudo borrar el archivo del Validador.', [
                             'ejecucion' => $ejecucion->id,
-                            'error'     => $e->getMessage(),
+                            'error' => $e->getMessage(),
                         ]);
 
                         continue;
                     }
 
-                    $ejecucion->update(['ruta' => $ejecucion->ruta . '#borrado']);
+                    $ejecucion->update(['ruta' => $ejecucion->ruta.'#borrado']);
                     $borrados++;
                 }
             });
@@ -203,20 +203,20 @@ class ValidadorEstadisticaService
         $resumen = $resultado->resumen;
 
         return ValidadorEjecucion::create([
-            'usuario_id'      => $usuario->id,
+            'usuario_id' => $usuario->id,
             'nombre_original' => mb_substr($archivo->getClientOriginalName(), 0, 255),
-            'ruta'            => $ruta,
-            'sha256'          => $hash,
-            'tamano_bytes'    => (int) $archivo->getSize(),
-            'reglas_version'  => $resultado->catalogo->version,
-            'hallazgos'       => $resumen->hallazgos,
-            'bloqueantes'     => $resumen->erroresBloqueantes,
-            'advertencias'    => $resumen->revisar,
-            'duracion_ms'     => (int) round((microtime(true) - $inicio) * 1000),
-            'resultado'       => $resultado->aArreglo(),
-            'estado'          => match (true) {
+            'ruta' => $ruta,
+            'sha256' => $hash,
+            'tamano_bytes' => (int) $archivo->getSize(),
+            'reglas_version' => $resultado->catalogo->version,
+            'hallazgos' => $resumen->hallazgos,
+            'bloqueantes' => $resumen->erroresBloqueantes,
+            'advertencias' => $resumen->revisar,
+            'duracion_ms' => (int) round((microtime(true) - $inicio) * 1000),
+            'resultado' => $resultado->aArreglo(),
+            'estado' => match (true) {
                 $resumen->hallazgos === 0 => ValidadorEjecucion::SIN_HALLAZGOS,
-                default                   => ValidadorEjecucion::CON_HALLAZGOS,
+                default => ValidadorEjecucion::CON_HALLAZGOS,
             },
         ]);
     }
@@ -230,24 +230,24 @@ class ValidadorEstadisticaService
         float $inicio,
     ): ValidadorEjecucion {
         return ValidadorEjecucion::create([
-            'usuario_id'      => $usuario->id,
+            'usuario_id' => $usuario->id,
             'nombre_original' => mb_substr($archivo->getClientOriginalName(), 0, 255),
-            'ruta'            => $ruta,
-            'sha256'          => $hash,
-            'tamano_bytes'    => (int) $archivo->getSize(),
-            'reglas_version'  => '—',
-            'hallazgos'       => 0,
-            'bloqueantes'     => 0,
-            'advertencias'    => 0,
-            'duracion_ms'     => (int) round((microtime(true) - $inicio) * 1000),
-            'resultado'       => [
+            'ruta' => $ruta,
+            'sha256' => $hash,
+            'tamano_bytes' => (int) $archivo->getSize(),
+            'reglas_version' => '—',
+            'hallazgos' => 0,
+            'bloqueantes' => 0,
+            'advertencias' => 0,
+            'duracion_ms' => (int) round((microtime(true) - $inicio) * 1000),
+            'resultado' => [
                 'metadatos' => ['nombre' => $archivo->getClientOriginalName()],
-                'resumen'   => [],
-                'error'     => $error->getMessage(),
-                'detalles'  => $error->detalles,
+                'resumen' => [],
+                'error' => $error->getMessage(),
+                'detalles' => $error->detalles,
                 'hallazgos' => [],
             ],
-            'estado'          => ValidadorEjecucion::FALLIDO,
+            'estado' => ValidadorEjecucion::FALLIDO,
         ]);
     }
 
@@ -258,7 +258,7 @@ class ValidadorEstadisticaService
 
         // El nombre en disco lo deriva el hash: el original se guarda en la
         // fila, pero nunca se usa como ruta (Constitución, principio 19).
-        $nombre = $hash . '.' . strtolower($archivo->getClientOriginalExtension());
+        $nombre = $hash.'.'.strtolower($archivo->getClientOriginalExtension());
 
         return $archivo->storeAs($carpeta, $nombre, config('rem.archivos.disco'));
     }

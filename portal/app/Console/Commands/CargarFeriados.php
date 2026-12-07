@@ -25,13 +25,13 @@ class CargarFeriados extends Command
 
         if ($anio !== null && ! isset(FeriadosSeeder::FERIADOS[$anio])) {
             $this->error("No hay una lista verificada de feriados para {$anio}.");
-            $this->line('Años disponibles: ' . implode(', ', FeriadosSeeder::anios()));
+            $this->line('Años disponibles: '.implode(', ', FeriadosSeeder::anios()));
             $this->line('Para un año nuevo, agregue la lista en FeriadosSeeder (contrastada con feriados.cl) o cárguelos desde la pantalla de Feriados.');
 
             return self::FAILURE;
         }
 
-        $seeder = new FeriadosSeeder();
+        $seeder = new FeriadosSeeder;
 
         foreach ($anio !== null ? [$anio] : FeriadosSeeder::anios() as $objetivo) {
             $filas = $seeder->sembrar($objetivo);

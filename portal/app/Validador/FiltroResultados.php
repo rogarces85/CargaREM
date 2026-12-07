@@ -37,8 +37,7 @@ final class FiltroResultados
         public readonly ?string $hoja = null,
         public readonly string $busqueda = '',
         public readonly ?string $detalle = null,
-    ) {
-    }
+    ) {}
 
     /** Construye desde los parámetros de la URL, descartando lo que no conoce. */
     public static function desdeConsulta(array $consulta): self

@@ -29,10 +29,15 @@ class ReaperturaTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private User $admin;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void
@@ -100,10 +105,10 @@ class ReaperturaTest extends TestCase
 
         $this->assertSame(Envio::OBSERVADO, $envio->fresh()->estado);
         $this->assertDatabaseHas('envio_transiciones', [
-            'envio_id'        => $envio->id,
+            'envio_id' => $envio->id,
             'estado_anterior' => Envio::APROBADO,
-            'estado_nuevo'    => Envio::OBSERVADO,
-            'actor_id'        => $this->revisor->id,
+            'estado_nuevo' => Envio::OBSERVADO,
+            'actor_id' => $this->revisor->id,
         ]);
         $this->assertDatabaseHas('auditoria', ['evento' => 'envio.reabierto']);
         $this->assertSame(
@@ -189,10 +194,10 @@ class ReaperturaTest extends TestCase
 
         $this->actingAs($this->revisor)
             ->post('/revision/reenvio', [
-                'alcance'  => 'serie',
+                'alcance' => 'serie',
                 'envio_id' => $envio->id,
                 'serie_id' => $this->serieBS->id,
-                'motivo'   => 'Los totales de la serie BS no cuadran con el resumen.',
+                'motivo' => 'Los totales de la serie BS no cuadran con el resumen.',
             ])
             ->assertRedirect(route('revision.index'));
 
@@ -248,10 +253,10 @@ class ReaperturaTest extends TestCase
 
         $this->actingAs($this->revisor)
             ->post('/revision/reenvio', [
-                'alcance'  => SolicitudReenvioService::ALCANCE_SERIE,
+                'alcance' => SolicitudReenvioService::ALCANCE_SERIE,
                 'envio_id' => $envio->id,
                 'serie_id' => $this->serieA->id,
-                'motivo'   => 'La serie A viene con el formato del período anterior.',
+                'motivo' => 'La serie A viene con el formato del período anterior.',
             ])
             ->assertRedirect('/revision');
 
@@ -299,9 +304,9 @@ class ReaperturaTest extends TestCase
 
         $this->actingAs($this->encargado)
             ->post('/revision/reenvio', [
-                'alcance'  => 'envio',
+                'alcance' => 'envio',
                 'envio_id' => $envio->id,
-                'motivo'   => 'Un motivo suficientemente largo.',
+                'motivo' => 'Un motivo suficientemente largo.',
             ])
             ->assertForbidden();
     }

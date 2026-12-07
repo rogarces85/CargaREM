@@ -3,14 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Envio;
-use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\User;
 use App\Models\ValidadorEjecucion;
 use App\Services\ValidadorEstadisticaService;
 use App\Validador\ArchivoNoValidable;
-use App\Validador\CatalogoCalidad;
 use App\Validador\ValidadorEstadistico;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,7 +62,7 @@ class ModuloValidadorTest extends TestCase
         string $hojaValores = 'A01',
         ?string $version = 'Versión 1.2: Febrero 2026',
     ): UploadedFile {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
 
         // Hoja NOMBRE: comuna en C2:G2, establecimiento en C3:H3, mes en C6:D6.
         $nombre = $libro->getActiveSheet();
@@ -78,15 +76,15 @@ class ModuloValidadorTest extends TestCase
 
         // Comuna 10301 y código 123100 repartidos dígito por dígito.
         foreach (str_split('10301') as $i => $digito) {
-            $nombre->setCellValue(chr(67 + $i) . '2', $digito); // C..G
+            $nombre->setCellValue(chr(67 + $i).'2', $digito); // C..G
         }
 
         foreach (str_split($codigo) as $i => $digito) {
-            $nombre->setCellValue(chr(67 + $i) . '3', $digito); // C..H
+            $nombre->setCellValue(chr(67 + $i).'3', $digito); // C..H
         }
 
         foreach (str_split($mes) as $i => $digito) {
-            $nombre->setCellValue(chr(67 + $i) . '6', $digito); // C..D
+            $nombre->setCellValue(chr(67 + $i).'6', $digito); // C..D
         }
 
         foreach ($hojasExtra as $titulo) {
@@ -102,7 +100,7 @@ class ModuloValidadorTest extends TestCase
 
         $libro->setActiveSheetIndex(0);
 
-        $temporal = tempnam(sys_get_temp_dir(), 'rem') . '.xlsx';
+        $temporal = tempnam(sys_get_temp_dir(), 'rem').'.xlsx';
         (new Xlsx($libro))->save($temporal);
         $contenido = (string) file_get_contents($temporal);
         $libro->disconnectWorksheets();
@@ -175,9 +173,9 @@ class ModuloValidadorTest extends TestCase
         ]);
 
         $antes = [
-            'envios'             => Envio::count(),
-            'validaciones'       => \DB::table('validaciones')->count(),
-            'envio_archivos'     => \DB::table('envio_archivos')->count(),
+            'envios' => Envio::count(),
+            'validaciones' => \DB::table('validaciones')->count(),
+            'envio_archivos' => \DB::table('envio_archivos')->count(),
             'envio_transiciones' => \DB::table('envio_transiciones')->count(),
         ];
 
@@ -296,7 +294,7 @@ class ModuloValidadorTest extends TestCase
     /** Guarda el archivo subido en una ruta real para el motor. */
     private function materializar(UploadedFile $archivo): string
     {
-        $ruta = tempnam(sys_get_temp_dir(), 'rem') . '.xlsx';
+        $ruta = tempnam(sys_get_temp_dir(), 'rem').'.xlsx';
         copy($archivo->getRealPath(), $ruta);
 
         return $ruta;

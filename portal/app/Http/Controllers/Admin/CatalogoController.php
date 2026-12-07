@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Serie;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,16 +40,16 @@ abstract class CatalogoController extends Controller
         $filas = $this->modelo::query()->orderBy('id')->paginate(25);
 
         return view('admin.index', [
-            'titulo'   => $this->titulo,
-            'ruta'     => $this->ruta,
+            'titulo' => $this->titulo,
+            'ruta' => $this->ruta,
             'columnas' => $this->columnas,
-            'filas'    => $filas,
+            'filas' => $filas,
         ]);
     }
 
     public function create(): View
     {
-        return $this->formulario(new $this->modelo(), route($this->ruta.'.store'), 'POST', 'Nuevo');
+        return $this->formulario(new $this->modelo, route($this->ruta.'.store'), 'POST', 'Nuevo');
     }
 
     public function store(Request $request): RedirectResponse
@@ -85,12 +86,12 @@ abstract class CatalogoController extends Controller
     protected function formulario(Model $registro, string $accion, string $metodo, string $prefijo): View
     {
         return view('admin.form', [
-            'titulo'   => $prefijo.' · '.$this->titulo,
-            'ruta'     => $this->ruta,
-            'campos'   => $this->camposConOpciones($registro),
+            'titulo' => $prefijo.' · '.$this->titulo,
+            'ruta' => $this->ruta,
+            'campos' => $this->camposConOpciones($registro),
             'registro' => $registro,
-            'accion'   => $accion,
-            'metodo'   => $metodo,
+            'accion' => $accion,
+            'metodo' => $metodo,
         ]);
     }
 
@@ -102,6 +103,6 @@ abstract class CatalogoController extends Controller
 
     protected function opcionesSeries(): array
     {
-        return \App\Models\Serie::orderBy('codigo')->pluck('codigo', 'id')->all();
+        return Serie::orderBy('codigo')->pluck('codigo', 'id')->all();
     }
 }

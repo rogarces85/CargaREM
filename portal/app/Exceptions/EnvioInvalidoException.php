@@ -49,7 +49,8 @@ class EnvioInvalidoException extends RuntimeException
     {
         return new self('APP-ENV-005', "La serie {$serie} no está activa en el catálogo.");
     }
-public static function transicionNoPermitida(string $desde, string $hacia): self
+
+    public static function transicionNoPermitida(string $desde, string $hacia): self
     {
         return new self(
             'APP-ENV-006',
@@ -57,7 +58,7 @@ public static function transicionNoPermitida(string $desde, string $hacia): self
         );
     }
 
-public static function observacionVacia(): self
+    public static function observacionVacia(): self
     {
         return new self('APP-OBS-001', 'La observación no puede estar vacía.');
     }
@@ -71,7 +72,8 @@ public static function observacionVacia(): self
     {
         return new self('APP-OBS-003', 'El archivo observado no pertenece a este envío.');
     }
-public static function aprobacionConObservaciones(int $abiertas): self
+
+    public static function aprobacionConObservaciones(int $abiertas): self
     {
         return new self('APP-ENV-009', "Hay {$abiertas} observación(es) sin resolver: no se puede aprobar.");
     }

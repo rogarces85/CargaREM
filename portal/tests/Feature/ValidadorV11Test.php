@@ -6,7 +6,6 @@ use App\Models\Envio;
 use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
-use App\Models\Plantilla;
 use App\Models\PlantillaHoja;
 use App\Models\Serie;
 use App\Models\User;
@@ -29,9 +28,13 @@ class ValidadorV11Test extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private Establecimiento $establecimiento;
+
     private User $usuario;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void
@@ -64,7 +67,7 @@ class ValidadorV11Test extends TestCase
 
     private function archivoDe(Serie $serie, string $codigoSerie, ?string $estado = null): EnvioArchivo
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
         foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => "SERIE {$codigoSerie}", 'A9' => 'Version 1.2'] as $c => $v) {
@@ -80,17 +83,17 @@ class ValidadorV11Test extends TestCase
         Storage::disk('local')->put($ruta, $contenido);
 
         return $this->envio->archivos()->create([
-            'serie_id'        => $serie->id,
-            'version'         => 1,
-            'es_vigente'      => true,
+            'serie_id' => $serie->id,
+            'version' => 1,
+            'es_vigente' => true,
             'nombre_original' => "123100{$codigoSerie}09.xlsx",
-            'ruta'            => $ruta,
-            'disco'           => 'local',
-            'sha256'          => hash('sha256', $contenido),
-            'tamano_bytes'    => strlen($contenido),
-            'mime'            => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'estado'          => $estado ?? EnvioArchivo::SUBIDO,
-            'subido_por'      => $this->usuario->id,
+            'ruta' => $ruta,
+            'disco' => 'local',
+            'sha256' => hash('sha256', $contenido),
+            'tamano_bytes' => strlen($contenido),
+            'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'estado' => $estado ?? EnvioArchivo::SUBIDO,
+            'subido_por' => $this->usuario->id,
         ]);
     }
 
@@ -160,8 +163,8 @@ class ValidadorV11Test extends TestCase
         $this->hallazgosV11($archivo);
 
         $this->assertDatabaseHas('validaciones', [
-            'envio_id'         => $this->envio->id,
-            'etapa'            => 'V11',
+            'envio_id' => $this->envio->id,
+            'etapa' => 'V11',
             'envio_archivo_id' => null,
         ]);
     }

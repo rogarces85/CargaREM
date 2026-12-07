@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Feriado;
 use App\Services\CalendarioService;
+use Carbon\Carbon;
 use Database\Seeders\FeriadosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -68,8 +69,8 @@ class CalendarioTest extends TestCase
     {
         Feriado::create(['fecha' => '2026-11-04', 'nombre' => 'Feriado de prueba']);
 
-        $this->assertFalse($this->calendario()->esHabil(\Carbon\Carbon::parse('2026-11-04')));
-        $this->assertTrue($this->calendario()->esHabil(\Carbon\Carbon::parse('2026-11-05')));
-        $this->assertFalse($this->calendario()->esHabil(\Carbon\Carbon::parse('2026-11-07')), 'sábado');
+        $this->assertFalse($this->calendario()->esHabil(Carbon::parse('2026-11-04')));
+        $this->assertTrue($this->calendario()->esHabil(Carbon::parse('2026-11-05')));
+        $this->assertFalse($this->calendario()->esHabil(Carbon::parse('2026-11-07')), 'sábado');
     }
 }

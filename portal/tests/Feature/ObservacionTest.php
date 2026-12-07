@@ -6,7 +6,6 @@ use App\Exceptions\EnvioInvalidoException;
 use App\Models\Envio;
 use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
-use App\Models\Observacion;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
@@ -29,10 +28,15 @@ class ObservacionTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $encargado;
+
     private User $revisor;
+
     private Serie $serieA;
+
     private Serie $serieBS;
+
     private EnvioArchivo $archivoA;
 
     protected function setUp(): void
@@ -180,7 +184,7 @@ class ObservacionTest extends TestCase
         $this->assertSame(0, $this->observaciones()->abiertas($this->envio->fresh()));
 
         $this->assertDatabaseHas('auditoria', [
-            'evento'     => 'envio.observaciones.resueltas',
+            'evento' => 'envio.observaciones.resueltas',
             'entidad_id' => (string) $this->envio->id,
         ]);
 
@@ -225,7 +229,7 @@ class ObservacionTest extends TestCase
 
     private function excel(string $serie, string $marca = 'A'): UploadedFile
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE '.$serie, 'A9' => 'Version 1.2'] as $c => $v) {

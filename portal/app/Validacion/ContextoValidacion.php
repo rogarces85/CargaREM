@@ -2,11 +2,11 @@
 
 namespace App\Validacion;
 
+use App\Excel\DatosArchivo;
+use App\Excel\LectorDatos;
 use App\Models\Envio;
 use App\Models\EnvioArchivo;
 use App\Models\Plantilla;
-use App\Excel\DatosArchivo;
-use App\Excel\LectorDatos;
 use App\Models\Serie;
 
 /**
@@ -22,8 +22,7 @@ final class ContextoValidacion
         public readonly Serie $serie,
         public readonly string $rutaAbsoluta,
         public readonly ?Plantilla $plantilla = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Datos de las celdas, leídos una sola vez por validación.

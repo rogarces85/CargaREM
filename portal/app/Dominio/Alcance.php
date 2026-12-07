@@ -5,6 +5,7 @@ namespace App\Dominio;
 use App\Models\Establecimiento;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -76,7 +77,7 @@ final class Alcance
      * Se devuelve una consulta y no una colección cuando se puede: así el
      * `whereIn` se resuelve en la base y no viaja una lista de 86 enteros.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany|\Illuminate\Support\Collection<int, int>
+     * @return BelongsToMany|Collection<int, int>
      */
     public function ids(User $usuario)
     {

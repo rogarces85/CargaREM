@@ -22,9 +22,13 @@ class PanelTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $encargado;
+
     private User $revisor;
+
     private Establecimiento $hospital;
+
     private Establecimiento $posta;
 
     protected function setUp(): void

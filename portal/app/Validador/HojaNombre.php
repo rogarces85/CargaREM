@@ -18,7 +18,9 @@ final class HojaNombre
     private const HOJA = 'NOMBRE';
 
     private const CELDAS_COMUNA = ['C2', 'D2', 'E2', 'F2', 'G2'];
+
     private const CELDAS_ESTABLECIMIENTO = ['C3', 'D3', 'E3', 'F3', 'G3', 'H3'];
+
     private const CELDAS_MES = ['C6', 'D6'];
 
     /**
@@ -58,8 +60,8 @@ final class HojaNombre
 
         if ($aceptadas !== [] && ! in_array($version, $aceptadas, true)) {
             $errorVersion = $version !== ''
-                ? "La versión de plantilla «{$version}» no corresponde a la serie {$archivo->serie}. Se acepta: " . implode(' o ', $aceptadas) . '.'
-                : 'La celda A9 no indica la versión de la plantilla. Se acepta: ' . implode(' o ', $aceptadas) . '.';
+                ? "La versión de plantilla «{$version}» no corresponde a la serie {$archivo->serie}. Se acepta: ".implode(' o ', $aceptadas).'.'
+                : 'La celda A9 no indica la versión de la plantilla. Se acepta: '.implode(' o ', $aceptadas).'.';
 
             $resultados[] = $this->hallazgo('VAL_NOM01', $errorVersion, $version, implode(' o ', $aceptadas), 'A9');
         }
@@ -81,7 +83,7 @@ final class HojaNombre
             if (! isset($codigosComuna[$codigoComuna])) {
                 $resultados[] = $this->hallazgo(
                     'VAL_NOM03',
-                    'El código de comuna «' . $codigoComuna . '» (celdas ' . implode('+', self::CELDAS_COMUNA) . ') no corresponde a ninguna comuna del ' . $nomina->servicio . '.',
+                    'El código de comuna «'.$codigoComuna.'» (celdas '.implode('+', self::CELDAS_COMUNA).') no corresponde a ninguna comuna del '.$nomina->servicio.'.',
                     $codigoComuna,
                     'un código de comuna del catálogo',
                     self::CELDAS_COMUNA[0],
@@ -106,7 +108,7 @@ final class HojaNombre
             if (! isset($porCodigo[$codigoHoja])) {
                 $resultados[] = $this->hallazgo(
                     'VAL_NOM05',
-                    'El código de establecimiento «' . $codigoHoja . '» (celdas ' . implode('+', self::CELDAS_ESTABLECIMIENTO) . ') no pertenece al catálogo del ' . $nomina->servicio . '.',
+                    'El código de establecimiento «'.$codigoHoja.'» (celdas '.implode('+', self::CELDAS_ESTABLECIMIENTO).') no pertenece al catálogo del '.$nomina->servicio.'.',
                     $codigoHoja,
                     'un código del catálogo',
                     self::CELDAS_ESTABLECIMIENTO[0],
@@ -116,7 +118,7 @@ final class HojaNombre
             if ($codigoHoja !== $archivo->codigo) {
                 $resultados[] = $this->hallazgo(
                     'VAL_NOM10',
-                    'El código de establecimiento de la hoja NOMBRE («' . $codigoHoja . '») no coincide con el del nombre del archivo («' . $archivo->codigo . '»).',
+                    'El código de establecimiento de la hoja NOMBRE («'.$codigoHoja.'») no coincide con el del nombre del archivo («'.$archivo->codigo.'»).',
                     $codigoHoja,
                     $archivo->codigo,
                     self::CELDAS_ESTABLECIMIENTO[0],
@@ -132,14 +134,14 @@ final class HojaNombre
                 if (! $revision['coincide']) {
                     $nombrado = $revision['nombrado'];
                     $mensaje = $nombrado !== null
-                        ? 'El nombre del establecimiento (celda B3) es el de «' . $nombrado['nombre'] . '» (código ' . $nombrado['codigo'] . '), pero la hoja declara el código ' . $codigoHoja . ', que corresponde a «' . $revision['esperado'] . '».'
-                        : 'El nombre del establecimiento (celda B3) no corresponde al código ' . $codigoHoja . ' de la hoja NOMBRE. Se esperaba «' . $revision['esperado'] . '».';
+                        ? 'El nombre del establecimiento (celda B3) es el de «'.$nombrado['nombre'].'» (código '.$nombrado['codigo'].'), pero la hoja declara el código '.$codigoHoja.', que corresponde a «'.$revision['esperado'].'».'
+                        : 'El nombre del establecimiento (celda B3) no corresponde al código '.$codigoHoja.' de la hoja NOMBRE. Se esperaba «'.$revision['esperado'].'».';
 
                     $resultados[] = $this->hallazgo(
                         'VAL_NOM13',
                         $mensaje,
                         $nombreEscrito,
-                        '«' . $revision['esperado'] . '»',
+                        '«'.$revision['esperado'].'»',
                         'B3',
                         // Un nombre mal escrito hay que corregirlo, pero no
                         // invalida las cifras del REM: se informa sin rechazar.
@@ -164,11 +166,11 @@ final class HojaNombre
             $mesHoja = str_pad($this->concatenarDigitos($libro, self::CELDAS_MES), 2, '0', STR_PAD_LEFT);
 
             if ((int) $mesHoja < 1 || (int) $mesHoja > 12) {
-                $resultados[] = $this->hallazgo('VAL_NOM07', 'El código de mes «' . $mesHoja . '» (celdas ' . implode('+', self::CELDAS_MES) . ') no es un mes válido.', $mesHoja, 'un mes entre 01 y 12', self::CELDAS_MES[0]);
+                $resultados[] = $this->hallazgo('VAL_NOM07', 'El código de mes «'.$mesHoja.'» (celdas '.implode('+', self::CELDAS_MES).') no es un mes válido.', $mesHoja, 'un mes entre 01 y 12', self::CELDAS_MES[0]);
             } elseif (! NombreArchivo::mesEsValidoParaSerie($archivo->serie, $mesHoja)) {
                 $resultados[] = $this->hallazgo(
                     'VAL_NOM12',
-                    'El mes «' . $mesHoja . '» no corresponde a la serie ' . $archivo->serie . ', que se reporta en ' . NombreArchivo::etiquetaMeses($archivo->serie) . '.',
+                    'El mes «'.$mesHoja.'» no corresponde a la serie '.$archivo->serie.', que se reporta en '.NombreArchivo::etiquetaMeses($archivo->serie).'.',
                     $mesHoja,
                     NombreArchivo::etiquetaMeses($archivo->serie),
                     self::CELDAS_MES[0],
@@ -178,7 +180,7 @@ final class HojaNombre
             if ($mesHoja !== $archivo->mes) {
                 $resultados[] = $this->hallazgo(
                     'VAL_NOM11',
-                    'El mes de la hoja NOMBRE («' . $mesHoja . '») no coincide con el del nombre del archivo («' . $archivo->mes . '»).',
+                    'El mes de la hoja NOMBRE («'.$mesHoja.'») no coincide con el del nombre del archivo («'.$archivo->mes.'»).',
                     $mesHoja,
                     $archivo->mes,
                     self::CELDAS_MES[0],
@@ -217,8 +219,8 @@ final class HojaNombre
             operador: '==',
             expresion2: $esperado,
             valor2: null,
-            celdas: [self::HOJA . '!' . $celda],
-            evidencia: 'Se leyó «' . ($obtenido !== '' ? $obtenido : '(vacío)') . '». Se esperaba ' . $esperado . '.',
+            celdas: [self::HOJA.'!'.$celda],
+            evidencia: 'Se leyó «'.($obtenido !== '' ? $obtenido : '(vacío)').'». Se esperaba '.$esperado.'.',
             bloqueaVeredicto: $bloquea,
         );
     }

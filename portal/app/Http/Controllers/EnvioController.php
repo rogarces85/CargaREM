@@ -11,12 +11,12 @@ use App\Http\Requests\CrearEnvioRequest;
 use App\Http\Requests\SubirArchivoRequest;
 use App\Models\Envio;
 use App\Models\Establecimiento;
-use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
 use App\Services\EstadoEnvioService;
 use App\Services\ReporteService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,8 +33,7 @@ class EnvioController extends Controller
         private readonly EstadoEnvioService $estados,
         private readonly MatrizSeries $matriz,
         private readonly Alcance $alcance,
-    ) {
-    }
+    ) {}
 
     /**
      * Lista de envíos del alcance del usuario (RF-047).
@@ -103,16 +102,16 @@ class EnvioController extends Controller
         $this->ordenar($consulta, (string) ($filtros['orden'] ?? 'periodo'));
 
         return view('envios.index', [
-            'envios'       => $consulta->paginate(25)->withQueryString(),
-            'filtros'      => $filtros,
+            'envios' => $consulta->paginate(25)->withQueryString(),
+            'filtros' => $filtros,
             'establecimientos' => $this->alcance->establecimientos($usuario),
             // El alta no depende de que exista un período: se elige año y mes
             // y el período se crea solo con su fecha calculada (RF-046.1).
-            'anioEnvio'    => (int) now()->year,
-            'mesEnvio'     => (int) now()->month,
-            'puedeCrear'   => $usuario->hasRole('admin') || $usuario->establecimientos()->exists(),
-            'anios'        => $this->aniosDisponibles($usuario),
-            'comunas'      => $this->comunasDisponibles($usuario),
+            'anioEnvio' => (int) now()->year,
+            'mesEnvio' => (int) now()->month,
+            'puedeCrear' => $usuario->hasRole('admin') || $usuario->establecimientos()->exists(),
+            'anios' => $this->aniosDisponibles($usuario),
+            'comunas' => $this->comunasDisponibles($usuario),
             'sinAsignacion' => $this->alcance->sinAsignacion($usuario),
         ]);
     }
@@ -121,7 +120,7 @@ class EnvioController extends Controller
      * Ordena según el criterio pedido. Nunca deja el orden al azar de MySQL:
      * sin `orderBy` explícito, la paginación puede repetir o saltar filas.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Envio>  $consulta
+     * @param  Builder<Envio>  $consulta
      */
     private function ordenar($consulta, string $orden): void
     {
@@ -236,10 +235,10 @@ class EnvioController extends Controller
         $vigentes = $envio->archivosVigentes->keyBy('serie_id');
 
         return view('envios.show', [
-            'envio'     => $envio,
-            'exigidas'  => $exigidas,
-            'vigentes'  => $vigentes,
-            'series'    => Serie::where('activo', true)->orderBy('orden')->get(),
+            'envio' => $envio,
+            'exigidas' => $exigidas,
+            'vigentes' => $vigentes,
+            'series' => Serie::where('activo', true)->orderBy('orden')->get(),
             'puedeSubir' => request()->user()->can('update', $envio),
         ]);
     }
@@ -305,20 +304,20 @@ class EnvioController extends Controller
     public function transicion(Request $request, Envio $envio): RedirectResponse
     {
         $datos = $request->validate([
-            'accion'     => ['required', 'string', 'in:enviar,observar,aprobar'],
-            'motivo'     => ['nullable', 'string', 'max:500'],
+            'accion' => ['required', 'string', 'in:enviar,observar,aprobar'],
+            'motivo' => ['nullable', 'string', 'max:500'],
         ]);
 
         $destino = match ($datos['accion']) {
-            'enviar'   => Envio::EN_REVISION,
+            'enviar' => Envio::EN_REVISION,
             'observar' => Envio::OBSERVADO,
-            'aprobar'  => Envio::APROBADO,
+            'aprobar' => Envio::APROBADO,
         };
 
         $habilidad = match ($datos['accion']) {
-            'enviar'   => 'enviar',
+            'enviar' => 'enviar',
             'observar' => 'observar',
-            'aprobar'  => 'aprobar',
+            'aprobar' => 'aprobar',
         };
 
         $this->authorize($habilidad, $envio);

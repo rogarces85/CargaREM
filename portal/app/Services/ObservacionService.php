@@ -39,14 +39,14 @@ class ObservacionService
 
         $observacion = $envio->observaciones()->create([
             'envio_archivo_id' => $archivo?->id,
-            'autor_id'         => $autor->id,
-            'texto'            => $texto,
-            'resuelta'         => false,
+            'autor_id' => $autor->id,
+            'texto' => $texto,
+            'resuelta' => false,
         ]);
 
         AuditoriaService::registrarSobre('envio.observado', $envio, [
             'observacion' => $observacion->id,
-            'serie'       => $archivo?->serie_id,
+            'serie' => $archivo?->serie_id,
         ]);
 
         return $observacion->load('autor');
@@ -72,14 +72,14 @@ class ObservacionService
             ->where('resuelta', false)
             ->whereIn('envio_archivo_id', $ids)
             ->update([
-                'resuelta'    => true,
+                'resuelta' => true,
                 'resuelta_en' => now(),
             ]);
 
         if ($cantidad > 0) {
             AuditoriaService::registrarSobre('envio.observaciones.resueltas', $envio, [
-                'serie'     => $serieId,
-                'cantidad'  => $cantidad,
+                'serie' => $serieId,
+                'cantidad' => $cantidad,
             ]);
         }
 
@@ -108,7 +108,7 @@ class ObservacionService
             ->where('resuelta', false)
             ->whereNull('envio_archivo_id')
             ->update([
-                'resuelta'    => true,
+                'resuelta' => true,
                 'resuelta_en' => now(),
             ]);
 
@@ -116,7 +116,7 @@ class ObservacionService
             // `serie` explícito en null: en el JSON de auditoría se distingue
             // «no había serie» de «el dato no se registró».
             AuditoriaService::registrarSobre('envio.observaciones.resueltas', $envio, [
-                'serie'    => null,
+                'serie' => null,
                 'cantidad' => $cantidad,
             ]);
         }

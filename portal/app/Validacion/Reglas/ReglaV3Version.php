@@ -23,9 +23,7 @@ use Throwable;
  */
 final class ReglaV3Version implements ReglaValidacion
 {
-    public function __construct(private readonly LectorCabecera $lector = new LectorCabecera())
-    {
-    }
+    public function __construct(private readonly LectorCabecera $lector = new LectorCabecera) {}
 
     public function etapa(): string
     {

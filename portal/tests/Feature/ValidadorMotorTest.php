@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Validador\ArchivoNoValidable;
 use App\Validador\CatalogoCalidad;
 use App\Validador\ContextoEstablecimiento;
 use App\Validador\Expresion;
 use App\Validador\LectorLibro;
 use App\Validador\MotorReglas;
 use App\Validador\NombreArchivo;
+use App\Validador\ReglaCalidad;
 use App\Validador\ResultadoRegla;
 use Tests\TestCase;
 
@@ -67,7 +67,7 @@ class ValidadorMotorTest extends TestCase
         return CatalogoCalidad::desdeArchivo();
     }
 
-    private function regla(string $id): \App\Validador\ReglaCalidad
+    private function regla(string $id): ReglaCalidad
     {
         foreach ($this->catalogo()->reglasPorHoja as $reglas) {
             foreach ($reglas as $regla) {
@@ -110,7 +110,7 @@ class ValidadorMotorTest extends TestCase
             }
         }
 
-        $this->assertSame([], $fallidas, "Expresiones ilegibles:\n" . implode("\n", $fallidas));
+        $this->assertSame([], $fallidas, "Expresiones ilegibles:\n".implode("\n", $fallidas));
     }
 
     // ─── Parser ─────────────────────────────────────────────────────────────
@@ -194,7 +194,7 @@ class ValidadorMotorTest extends TestCase
 
         $libro = $this->libro([
             'A01' => ['C19' => 1, 'C20' => 2, 'C21' => 3, 'C22' => 0, 'C23' => 0, 'C24' => 0,
-                      'C25' => 0, 'C26' => 0, 'F36' => 0, 'F37' => 0, 'F38' => 0],
+                'C25' => 0, 'C26' => 0, 'F36' => 0, 'F37' => 0, 'F38' => 0],
             'A05' => ['C89' => 6],
         ]);
 
@@ -240,7 +240,7 @@ class ValidadorMotorTest extends TestCase
 
     public function test_una_expresion_rota_da_error_tecnico_y_no_cumple(): void
     {
-        $regla = \App\Validador\ReglaCalidad::desdeArreglo([
+        $regla = ReglaCalidad::desdeArreglo([
             'id' => 'X-ROTA', 'tipo' => 'SIMPLE', 'severidad' => 'ERROR',
             'expresion_1' => 'A1+++', 'operador' => '==', 'expresion_2' => 0,
             'mensaje' => 'Rota.', 'rem_sheet' => 'X',
@@ -268,7 +268,7 @@ class ValidadorMotorTest extends TestCase
         $motor = app(MotorReglas::class);
 
         // Una regla con excluir_a excluye aunque el código esté en aplicar_a.
-        $regla = \App\Validador\ReglaCalidad::desdeArreglo([
+        $regla = ReglaCalidad::desdeArreglo([
             'id' => 'X-EXCL', 'tipo' => 'SIMPLE', 'severidad' => 'ERROR',
             'expresion_1' => 'A1', 'operador' => '==', 'expresion_2' => 0,
             'mensaje' => 'Alcance.', 'rem_sheet' => 'X',

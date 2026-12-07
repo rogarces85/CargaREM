@@ -15,6 +15,7 @@ use App\Services\EnvioService;
 use App\Validacion\ValidadorArchivo;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -28,7 +29,9 @@ class ValidadorV610Test extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private Serie $serie;
+
     private User $usuario;
 
     protected function setUp(): void
@@ -70,23 +73,23 @@ class ValidadorV610Test extends TestCase
     private function prestacion(string $codigo, int $linea, string $inicio = 'C', string $fin = 'D'): Diccionario
     {
         return Diccionario::create([
-            'anio'        => 2026,
-            'mes'         => null,
-            'serie'       => 'SERIE A1',
-            'hoja'        => 'A01',
+            'anio' => 2026,
+            'mes' => null,
+            'serie' => 'SERIE A1',
+            'hoja' => 'A01',
             'codigo_prestacion' => $codigo,
-            'texto_prestacion'  => "Prestación {$codigo}",
-            'linea'       => $linea,
-            'inicio'      => $inicio,
-            'fin'         => $fin,
-            'tipo_dato'   => 'N',
+            'texto_prestacion' => "Prestación {$codigo}",
+            'linea' => $linea,
+            'inicio' => $inicio,
+            'fin' => $fin,
+            'tipo_dato' => 'N',
         ]);
     }
 
     /** @param array<string, mixed> $valoresA01 celda => valor */
     private function archivo(array $valoresA01): EnvioArchivo
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
         foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE A', 'A9' => 'Version 1.2'] as $c => $v) {
@@ -108,17 +111,17 @@ class ValidadorV610Test extends TestCase
         Storage::disk('local')->put($ruta, $contenido);
 
         return $this->envio->archivos()->create([
-            'serie_id'        => $this->serie->id,
-            'version'         => 9,
-            'es_vigente'      => true,
+            'serie_id' => $this->serie->id,
+            'version' => 9,
+            'es_vigente' => true,
             'nombre_original' => '123100A09.xlsx',
-            'ruta'            => $ruta,
-            'disco'           => 'local',
-            'sha256'          => hash('sha256', $contenido),
-            'tamano_bytes'    => strlen($contenido),
-            'mime'            => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'estado'          => EnvioArchivo::SUBIDO,
-            'subido_por'      => $this->usuario->id,
+            'ruta' => $ruta,
+            'disco' => 'local',
+            'sha256' => hash('sha256', $contenido),
+            'tamano_bytes' => strlen($contenido),
+            'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'estado' => EnvioArchivo::SUBIDO,
+            'subido_por' => $this->usuario->id,
         ]);
     }
 
@@ -170,7 +173,7 @@ class ValidadorV610Test extends TestCase
         $this->serie->update(['codigo' => 'BS']);
         $this->envio->update([]);
 
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
         foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE BS', 'A9' => 'Version 1.2'] as $c => $v) {
@@ -209,7 +212,7 @@ class ValidadorV610Test extends TestCase
 
         // La tabla `excepciones` salió del alcance: una columna marcada como
         // «no aplica» ya no se revisa.
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable('excepciones'));
+        $this->assertFalse(Schema::hasTable('excepciones'));
 
         $this->assertSame([], $this->codigos($this->archivo(['C5' => 7, 'D5' => 2])));
     }

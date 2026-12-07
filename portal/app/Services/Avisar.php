@@ -41,7 +41,7 @@ class Avisar
                 report($e);
                 Log::warning('No se pudo registrar el aviso de gestión.', [
                     'clave' => $clave,
-                    'para'  => $usuario->email,
+                    'para' => $usuario->email,
                     'error' => $e->getMessage(),
                 ]);
             }

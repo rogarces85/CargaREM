@@ -66,8 +66,8 @@ class AdminCatalogoTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/periodos', [
-                'anio'   => 2026,
-                'mes'    => 9,
+                'anio' => 2026,
+                'mes' => 9,
                 'estado' => Periodo::ABIERTO,
             ])
             ->assertRedirect(route('admin.periodos.index'));
@@ -81,8 +81,8 @@ class AdminCatalogoTest extends TestCase
 
         $this->actingAs($this->admin())
             ->post('/admin/periodos', [
-                'anio'   => 2026,
-                'mes'    => 9,
+                'anio' => 2026,
+                'mes' => 9,
                 'estado' => Periodo::ABIERTO,
             ])
             ->assertSessionHasErrors();

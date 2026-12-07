@@ -13,14 +13,20 @@ namespace App\Validador;
 final class ResultadoRegla
 {
     public const CUMPLE = 'CUMPLE';
+
     public const HALLAZGO = 'HALLAZGO';
+
     public const OMITIDA = 'OMITIDA';
+
     public const ERROR_TECNICO = 'ERROR_TECNICO';
 
     /** Motivos por los que una regla no se evalúa. */
     public const OMISION_AMBOS_CERO = 'AMBOS_CERO';
+
     public const OMISION_CONDICION_PREVIA = 'CONDICION_PREVIA_NO_CUMPLE';
+
     public const OMISION_SECCION_SIN_ACTIVIDAD = 'SECCION_SIN_ACTIVIDAD';
+
     public const OMISION_HOJA_AUSENTE = 'HOJA_AUSENTE';
 
     /**
@@ -43,8 +49,7 @@ final class ResultadoRegla
         public readonly ?string $motivoOmision = null,
         public readonly string $evidencia = '',
         public readonly bool $bloqueaVeredicto = true,
-    ) {
-    }
+    ) {}
 
     public function esHallazgo(): bool
     {
@@ -60,22 +65,22 @@ final class ResultadoRegla
     public function aArreglo(): array
     {
         return [
-            'regla'      => $this->reglaId,
-            'severidad'  => $this->severidad,
-            'estado'     => $this->estado,
-            'mensaje'    => $this->mensaje,
-            'hoja'       => $this->hoja,
-            'hoja2'      => $this->hoja2,
+            'regla' => $this->reglaId,
+            'severidad' => $this->severidad,
+            'estado' => $this->estado,
+            'mensaje' => $this->mensaje,
+            'hoja' => $this->hoja,
+            'hoja2' => $this->hoja2,
             'expresion1' => $this->expresion1,
-            'valor1'     => $this->valor1,
-            'operador'   => $this->operador,
+            'valor1' => $this->valor1,
+            'operador' => $this->operador,
             'expresion2' => $this->expresion2,
-            'valor2'     => $this->valor2,
+            'valor2' => $this->valor2,
             'diferencia' => $this->diferencia,
-            'celdas'     => $this->celdas,
-            'omision'    => $this->motivoOmision,
-            'evidencia'  => $this->evidencia,
-            'bloquea'    => $this->bloqueaVeredicto,
+            'celdas' => $this->celdas,
+            'omision' => $this->motivoOmision,
+            'evidencia' => $this->evidencia,
+            'bloquea' => $this->bloqueaVeredicto,
         ];
     }
 }

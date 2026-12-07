@@ -24,8 +24,7 @@ class SistemaNotificacion extends Notification
     public function __construct(
         public readonly string $clave,
         public readonly array $datos = [],
-    ) {
-    }
+    ) {}
 
     /** Solo base de datos: el portal es el canal. */
     public function via(object $notifiable): array
@@ -37,12 +36,12 @@ class SistemaNotificacion extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'evento'   => $this->clave,
-            'tipo'     => $this->tipo(),
-            'titulo'   => $this->titulo(),
-            'mensaje'  => $this->mensaje(),
-            'url'      => $this->url(),
-            'tono'     => $this->tono(),
+            'evento' => $this->clave,
+            'tipo' => $this->tipo(),
+            'titulo' => $this->titulo(),
+            'mensaje' => $this->mensaje(),
+            'url' => $this->url(),
+            'tono' => $this->tono(),
         ];
     }
 
@@ -70,14 +69,14 @@ class SistemaNotificacion extends Notification
     private function titulo(): string
     {
         return match ($this->clave) {
-            'sin_asignacion'      => 'Usuario sin establecimientos',
-            'asignacion'          => 'Nuevos establecimientos asignados',
+            'sin_asignacion' => 'Usuario sin establecimientos',
+            'asignacion' => 'Nuevos establecimientos asignados',
             'apertura_solicitada' => 'Solicitud de apertura de plazo',
-            'apertura_aprobada'   => 'Apertura de plazo aprobada',
-            'apertura_abierta'    => 'Plazo abierto por el administrador',
-            'apertura_rechazada'  => 'Solicitud de apertura rechazada',
-            'reapertura'          => 'Envío reabierto',
-            default               => 'Aviso del portal',
+            'apertura_aprobada' => 'Apertura de plazo aprobada',
+            'apertura_abierta' => 'Plazo abierto por el administrador',
+            'apertura_rechazada' => 'Solicitud de apertura rechazada',
+            'reapertura' => 'Envío reabierto',
+            default => 'Aviso del portal',
         };
     }
 

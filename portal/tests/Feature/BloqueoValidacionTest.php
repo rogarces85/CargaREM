@@ -120,7 +120,7 @@ class BloqueoValidacionTest extends TestCase
     {
         $timeout = (int) config('rem.validacion.timeout_segundos');
 
-        $ttl = $this->ttl(new BloqueoValidacion());
+        $ttl = $this->ttl(new BloqueoValidacion);
 
         $this->assertGreaterThan($timeout, $ttl, 'El candado no puede vencer antes que la validación');
         $this->assertGreaterThanOrEqual($timeout * 2, $ttl, 'El margen tiene que cubrir una validación que se pasa de su timeout');
@@ -133,7 +133,7 @@ class BloqueoValidacionTest extends TestCase
      */
     public function test_el_ttl_no_deja_un_hueco_ocupado_demasiado_tiempo(): void
     {
-        $ttl = $this->ttl(new BloqueoValidacion());
+        $ttl = $this->ttl(new BloqueoValidacion);
 
         $this->assertLessThanOrEqual(600, $ttl, 'Un TTL de más de 10 minutos convierte un proceso muerto en un hueco perdido');
     }

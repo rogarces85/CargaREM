@@ -20,7 +20,9 @@ class Periodo extends Model
     use HasFactory;
 
     public const ABIERTO = 'abierto';
+
     public const EN_REVISION = 'en_revision';
+
     public const CERRADO = 'cerrado';
 
     protected $table = 'periodos';
@@ -33,9 +35,9 @@ class Periodo extends Model
     protected function casts(): array
     {
         return [
-            'anio'                => 'integer',
-            'mes'                 => 'integer',
-            'fecha_limite'        => 'date',
+            'anio' => 'integer',
+            'mes' => 'integer',
+            'fecha_limite' => 'date',
             'fecha_limite_manual' => 'boolean',
         ];
     }

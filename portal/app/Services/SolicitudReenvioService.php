@@ -33,15 +33,16 @@ use Illuminate\Support\Facades\DB;
 class SolicitudReenvioService
 {
     public const ALCANCE_SERIE = 'serie';
+
     public const ALCANCE_ENVIO = 'envio';
+
     public const ALCANCE_ASIGNADOS = 'asignados';
 
     public function __construct(
         private readonly ObservacionService $observaciones,
         private readonly EstadoEnvioService $estados,
         private readonly Alcance $alcance,
-    ) {
-    }
+    ) {}
 
     /**
      * Pide una nueva subida.
@@ -194,6 +195,6 @@ class SolicitudReenvioService
             ? "Vuelva a subir la serie {$serie->codigo}."
             : 'Vuelva a subir la estadística de este período.';
 
-        return $cabeza . ' Motivo: ' . $motivo;
+        return $cabeza.' Motivo: '.$motivo;
     }
 }

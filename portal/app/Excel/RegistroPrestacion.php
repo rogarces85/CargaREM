@@ -21,8 +21,7 @@ final class RegistroPrestacion
         public readonly ?string $texto,
         public readonly ?string $tipoDato,
         public readonly array $valores,
-    ) {
-    }
+    ) {}
 
     public function tieneDatos(): bool
     {

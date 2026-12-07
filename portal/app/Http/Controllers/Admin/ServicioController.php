@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Servicio;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
 class ServicioController extends CatalogoController
 {
-    protected string $modelo = \App\Models\Servicio::class;
+    protected string $modelo = Servicio::class;
+
     protected string $ruta = 'admin.servicios';
+
     protected string $titulo = 'Servicios de Salud';
 
     protected array $columnas = ['Código' => 'codigo', 'Nombre' => 'nombre', 'Región' => 'region', 'Activo' => 'activo'];

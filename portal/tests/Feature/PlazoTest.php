@@ -24,7 +24,9 @@ class PlazoTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private Serie $serie;
 
     protected function setUp(): void
@@ -47,9 +49,9 @@ class PlazoTest extends TestCase
     private function envio(?string $fecha): Envio
     {
         Periodo::create([
-            'anio'         => 2026,
-            'mes'          => 9,
-            'estado'       => Periodo::ABIERTO,
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => Periodo::ABIERTO,
             'fecha_limite' => $fecha,
         ]);
 

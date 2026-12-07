@@ -45,23 +45,23 @@ class ValidadorReporteService
     private const ANCHOS_DETALLE = [10, 16, 11, 13, 70, 26, 13, 12, 26, 11, 34, 44];
 
     private const ESTADO_LEGIBLE = [
-        'CUMPLE'        => 'Cumple',
-        'HALLAZGO'      => 'No Cumple',
-        'OMITIDA'       => 'No Aplica',
+        'CUMPLE' => 'Cumple',
+        'HALLAZGO' => 'No Cumple',
+        'OMITIDA' => 'No Aplica',
         'ERROR_TECNICO' => 'Fuera de rango',
     ];
 
     private const OMISION_LEGIBLE = [
-        'AMBOS_CERO'                 => 'Sin datos en ambos lados de la comparación.',
+        'AMBOS_CERO' => 'Sin datos en ambos lados de la comparación.',
         'CONDICION_PREVIA_NO_CUMPLE' => 'La condición previa no se cumple: no hay datos que comparar.',
-        'SECCION_SIN_ACTIVIDAD'      => 'La sección corresponde al establecimiento, pero no trae registro este mes.',
-        'HOJA_AUSENTE'               => 'El archivo no trae la hoja que esta regla necesita.',
+        'SECCION_SIN_ACTIVIDAD' => 'La sección corresponde al establecimiento, pero no trae registro este mes.',
+        'HOJA_AUSENTE' => 'El archivo no trae la hoja que esta regla necesita.',
     ];
 
     private const VEREDICTO_LEGIBLE = [
-        'APROBADO'          => 'Aprobado',
+        'APROBADO' => 'Aprobado',
         'CON_OBSERVACIONES' => 'Requiere corrección',
-        'RECHAZADO'         => 'Rechazado',
+        'RECHAZADO' => 'Rechazado',
     ];
 
     /** Encabezado de las hojas de detalle: fondo tenue y negrita. */
@@ -69,6 +69,7 @@ class ValidadorReporteService
 
     /** Color por severidad del hallazgo, igual que el escritorio. */
     private const FONDO_ERROR = 'FFFDE2E2';
+
     private const FONDO_REVISAR = 'FFFDF3D9';
 
     public function descargar(ValidadorEjecucion $ejecucion): StreamedResponse
@@ -100,7 +101,7 @@ class ValidadorReporteService
     /** Arma el libro completo. Separado de la descarga para poder probarlo. */
     public function construir(ValidadorEjecucion $ejecucion): Spreadsheet
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
 
         $this->hojaResumen($libro->getActiveSheet(), $ejecucion);
 
@@ -188,7 +189,7 @@ class ValidadorReporteService
             ['No aplican', $resumen['omitidas'] ?? 0],
             ['No corresponde al establecimiento', $resumen['fueraDeAlcance'] ?? 0],
             ['Fuera de rango', $resumen['erroresTecnicos'] ?? 0],
-            ['Cumplimiento', ($resumen['porcentaje'] ?? 0) . ' %'],
+            ['Cumplimiento', ($resumen['porcentaje'] ?? 0).' %'],
         ];
 
         foreach ($cifras as [$rotulo, $valor]) {
@@ -199,7 +200,7 @@ class ValidadorReporteService
 
         $fila++;
         $hoja->setCellValue("A{$fila}", 'Revisión realizada en el portal del Servicio de Salud Osorno. '
-            . 'El archivo se conserva 90 días y solo lo ve quien lo subió y el administrador.');
+            .'El archivo se conserva 90 días y solo lo ve quien lo subió y el administrador.');
 
         // Avisos que condicionan la lectura del resultado.
         if (($ejecucion->resultado['errorVersion'] ?? null) !== null) {
@@ -243,7 +244,7 @@ class ValidadorReporteService
         $anio = $ejecucion->created_at?->year;
 
         return $anio
-            ? $nombres[$mes - 1] . ' ' . $anio
+            ? $nombres[$mes - 1].' '.$anio
             : $nombres[$mes - 1];
     }
 
@@ -286,7 +287,7 @@ class ValidadorReporteService
 
         // Autofiltro sobre el encabezado: deja ordenar y acotar dentro de Excel.
         if ($resultados !== []) {
-            $hoja->setAutoFilter('A1:L' . ($fila - 1));
+            $hoja->setAutoFilter('A1:L'.($fila - 1));
         }
     }
 
@@ -346,7 +347,7 @@ class ValidadorReporteService
 
     private function capitalizar(string $texto): string
     {
-        return $texto === '' ? '' : mb_strtoupper(mb_substr($texto, 0, 1)) . mb_strtolower(mb_substr($texto, 1));
+        return $texto === '' ? '' : mb_strtoupper(mb_substr($texto, 0, 1)).mb_strtolower(mb_substr($texto, 1));
     }
 
     /**

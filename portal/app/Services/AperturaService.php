@@ -68,17 +68,17 @@ class AperturaService
         $apertura = DB::transaction(function () use ($solicitante, $establecimiento, $anio, $mes, $motivo) {
             $apertura = Apertura::create([
                 'establecimiento_id' => $establecimiento?->id,
-                'anio'               => $anio,
-                'mes'                => $mes,
-                'origen'             => Apertura::ORIGEN_SOLICITUD,
-                'motivo'             => $motivo,
-                'solicitado_por'     => $solicitante->id,
-                'estado'             => Apertura::PENDIENTE,
+                'anio' => $anio,
+                'mes' => $mes,
+                'origen' => Apertura::ORIGEN_SOLICITUD,
+                'motivo' => $motivo,
+                'solicitado_por' => $solicitante->id,
+                'estado' => Apertura::PENDIENTE,
             ]);
 
             AuditoriaService::registrarSobre('apertura.solicitada', $apertura, [
                 'establecimiento' => $establecimiento?->codigo ?? 'todos',
-                'periodo'         => $apertura->periodoLegible(),
+                'periodo' => $apertura->periodoLegible(),
             ]);
 
             return $apertura;
@@ -121,22 +121,22 @@ class AperturaService
         $apertura = DB::transaction(function () use ($admin, $establecimiento, $anio, $mes, $motivo, $vigenteHasta) {
             $apertura = Apertura::create([
                 'establecimiento_id' => $establecimiento?->id,
-                'anio'               => $anio,
-                'mes'                => $mes,
-                'origen'             => Apertura::ORIGEN_ADMIN,
-                'motivo'             => $motivo,
-                'solicitado_por'     => $admin->id,
-                'estado'             => Apertura::APROBADA,
-                'resuelto_por'       => $admin->id,
-                'resuelto_en'        => now(),
-                'motivo_resolucion'  => $motivo,
-                'vigente_hasta'      => $vigenteHasta,
+                'anio' => $anio,
+                'mes' => $mes,
+                'origen' => Apertura::ORIGEN_ADMIN,
+                'motivo' => $motivo,
+                'solicitado_por' => $admin->id,
+                'estado' => Apertura::APROBADA,
+                'resuelto_por' => $admin->id,
+                'resuelto_en' => now(),
+                'motivo_resolucion' => $motivo,
+                'vigente_hasta' => $vigenteHasta,
             ]);
 
             AuditoriaService::registrarSobre('apertura.abierta', $apertura, [
                 'establecimiento' => $establecimiento?->codigo ?? 'todos',
-                'periodo'         => $apertura->periodoLegible(),
-                'vigente_hasta'   => $vigenteHasta,
+                'periodo' => $apertura->periodoLegible(),
+                'vigente_hasta' => $vigenteHasta,
             ]);
 
             return $apertura;
@@ -169,11 +169,11 @@ class AperturaService
 
         $apertura = DB::transaction(function () use ($apertura, $admin, $aprobar, $motivoResolucion, $vigenteHasta) {
             $apertura->update([
-                'estado'            => $aprobar ? Apertura::APROBADA : Apertura::RECHAZADA,
-                'resuelto_por'      => $admin->id,
-                'resuelto_en'       => now(),
+                'estado' => $aprobar ? Apertura::APROBADA : Apertura::RECHAZADA,
+                'resuelto_por' => $admin->id,
+                'resuelto_en' => now(),
                 'motivo_resolucion' => $motivoResolucion,
-                'vigente_hasta'     => $aprobar ? $vigenteHasta : null,
+                'vigente_hasta' => $aprobar ? $vigenteHasta : null,
             ]);
 
             AuditoriaService::registrarSobre(
@@ -181,7 +181,7 @@ class AperturaService
                 $apertura,
                 [
                     'periodo' => $apertura->periodoLegible(),
-                    'motivo'  => $motivoResolucion,
+                    'motivo' => $motivoResolucion,
                 ]
             );
 
@@ -204,15 +204,15 @@ class AperturaService
 
         $apertura = DB::transaction(function () use ($apertura, $admin, $motivo) {
             $apertura->update([
-                'estado'            => Apertura::ANULADA,
-                'resuelto_por'      => $admin->id,
-                'resuelto_en'       => now(),
+                'estado' => Apertura::ANULADA,
+                'resuelto_por' => $admin->id,
+                'resuelto_en' => now(),
                 'motivo_resolucion' => $motivo,
             ]);
 
             AuditoriaService::registrarSobre('apertura.anulada', $apertura, [
                 'periodo' => $apertura->periodoLegible(),
-                'motivo'  => $motivo,
+                'motivo' => $motivo,
             ]);
 
             return $apertura;

@@ -28,8 +28,7 @@ final class ResumenValidacion
         public readonly int $erroresBloqueantes = 0,
         public readonly float $porcentajeAprobacion = 100.0,
         public readonly string $veredicto = 'APROBADO',
-    ) {
-    }
+    ) {}
 
     /** @param  list<ResultadoRegla>  $resultados */
     public static function desde(array $resultados, int $fueraDeAlcance = 0, int $hojasAusentes = 0): self
@@ -77,8 +76,8 @@ final class ResumenValidacion
 
         $veredicto = match (true) {
             $bloqueantes > 0 => 'RECHAZADO',
-            $hallazgos > 0   => 'CON_OBSERVACIONES',
-            default          => 'APROBADO',
+            $hallazgos > 0 => 'CON_OBSERVACIONES',
+            default => 'APROBADO',
         };
 
         return new self(
@@ -103,18 +102,18 @@ final class ResumenValidacion
     public function aArreglo(): array
     {
         return [
-            'evaluadas'       => $this->evaluadas,
-            'cumplen'         => $this->cumplen,
-            'hallazgos'       => $this->hallazgos,
-            'omitidas'        => $this->omitidas,
+            'evaluadas' => $this->evaluadas,
+            'cumplen' => $this->cumplen,
+            'hallazgos' => $this->hallazgos,
+            'omitidas' => $this->omitidas,
             'erroresTecnicos' => $this->erroresTecnicos,
-            'fueraDeAlcance'  => $this->fueraDeAlcance,
-            'hojasAusentes'   => $this->hojasAusentes,
-            'errores'         => $this->errores,
-            'revisar'         => $this->revisar,
-            'bloqueantes'     => $this->erroresBloqueantes,
-            'porcentaje'      => $this->porcentajeAprobacion,
-            'veredicto'       => $this->veredicto,
+            'fueraDeAlcance' => $this->fueraDeAlcance,
+            'hojasAusentes' => $this->hojasAusentes,
+            'errores' => $this->errores,
+            'revisar' => $this->revisar,
+            'bloqueantes' => $this->erroresBloqueantes,
+            'porcentaje' => $this->porcentajeAprobacion,
+            'veredicto' => $this->veredicto,
         ];
     }
 }

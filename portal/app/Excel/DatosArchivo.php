@@ -12,8 +12,7 @@ final class DatosArchivo
         public readonly array $registros = [],
         public readonly array $errores = [],
         public readonly bool $leyo = true,
-    ) {
-    }
+    ) {}
 
     /** @return list<RegistroPrestacion> */
     public function deHoja(string $hoja): array

@@ -23,7 +23,9 @@ use Illuminate\View\View;
 class FeriadoController extends CatalogoController
 {
     protected string $modelo = Feriado::class;
+
     protected string $ruta = 'admin.calendario.feriados';
+
     protected string $titulo = 'Feriados';
 
     protected array $columnas = Feriado::COLUMNAS;
@@ -47,11 +49,11 @@ class FeriadoController extends CatalogoController
         }
 
         return view('admin.index', [
-            'titulo'   => $this->titulo,
-            'ruta'     => $this->ruta,
+            'titulo' => $this->titulo,
+            'ruta' => $this->ruta,
             'columnas' => $this->columnas,
-            'filas'    => $consulta->paginate(50)->appends($request->only('anio')),
-            'anio'     => $request->filled('anio') ? $request->integer('anio') : null,
+            'filas' => $consulta->paginate(50)->appends($request->only('anio')),
+            'anio' => $request->filled('anio') ? $request->integer('anio') : null,
         ]);
     }
 
@@ -92,7 +94,7 @@ class FeriadoController extends CatalogoController
     {
         return redirect()
             ->route('admin.calendario.index', [
-                'tab'  => 'feriados',
+                'tab' => 'feriados',
                 'anio' => $feriado->fecha?->year,
             ])
             ->with('ok', $mensaje);
@@ -120,7 +122,7 @@ class FeriadoController extends CatalogoController
     protected function reglas(?Model $registro): array
     {
         return [
-            'fecha'  => ['required', 'date', Rule::unique('feriados', 'fecha')->ignore($registro?->getKey())],
+            'fecha' => ['required', 'date', Rule::unique('feriados', 'fecha')->ignore($registro?->getKey())],
             'nombre' => ['required', 'string', 'max:120'],
             'ambito' => ['required', Rule::in([Feriado::NACIONAL, Feriado::REGIONAL])],
             'region' => ['nullable', 'string', 'max:80'],

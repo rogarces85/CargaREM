@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Auditoria;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Registro de auditoría (T-F1-26).
@@ -29,11 +28,11 @@ class AuditoriaService
 
         return Auditoria::create([
             'usuario_id' => Auth::id(),
-            'evento'     => $evento,
-            'entidad'    => $entidad,
+            'evento' => $evento,
+            'entidad' => $entidad,
             'entidad_id' => $entidadId !== null ? (string) $entidadId : null,
-            'datos'      => $datos === [] ? null : $datos,
-            'ip'         => $peticion->ip(),
+            'datos' => $datos === [] ? null : $datos,
+            'ip' => $peticion->ip(),
             'user_agent' => mb_substr((string) $peticion->userAgent(), 0, 255),
         ]);
     }

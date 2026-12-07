@@ -27,8 +27,11 @@ class CargaTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $admin;
+
     private User $revisor;
+
     private User $encargado;
 
     protected function setUp(): void
@@ -88,9 +91,9 @@ class CargaTest extends TestCase
         $this->assertSame(Envio::APROBADO, $envio->estado);
 
         $this->assertDatabaseHas('envio_archivos', [
-            'envio_id'   => $envio->id,
+            'envio_id' => $envio->id,
             'es_vigente' => true,
-            'estado'     => EnvioArchivo::APROBADO,
+            'estado' => EnvioArchivo::APROBADO,
         ]);
     }
 

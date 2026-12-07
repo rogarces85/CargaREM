@@ -24,8 +24,7 @@ class AperturaController extends Controller
     public function __construct(
         private readonly AperturaService $aperturas,
         private readonly Alcance $alcance,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -55,11 +54,11 @@ class AperturaController extends Controller
         }
 
         return view('aperturas.index', [
-            'aperturas'        => $consulta->paginate(25)->withQueryString(),
-            'esAdmin'          => $esAdmin,
+            'aperturas' => $consulta->paginate(25)->withQueryString(),
+            'esAdmin' => $esAdmin,
             'establecimientos' => $this->alcance->establecimientos($usuario),
-            'periodos'         => Periodo::orderByDesc('anio')->orderByDesc('mes')->limit(24)->get(),
-            'filtros'          => $request->only(['estado']),
+            'periodos' => Periodo::orderByDesc('anio')->orderByDesc('mes')->limit(24)->get(),
+            'filtros' => $request->only(['estado']),
         ]);
     }
 
@@ -70,12 +69,12 @@ class AperturaController extends Controller
 
         $datos = $request->validate([
             'establecimiento_id' => ['nullable', 'integer', 'exists:establecimientos,id'],
-            'anio'               => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes'                => ['required', 'integer', 'min:1', 'max:12'],
-            'motivo'             => ['required', 'string', 'min:15', 'max:500'],
+            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'mes' => ['required', 'integer', 'min:1', 'max:12'],
+            'motivo' => ['required', 'string', 'min:15', 'max:500'],
         ], [
             'motivo.required' => 'Escriba por qué necesita cargar fuera de plazo.',
-            'motivo.min'      => 'El motivo necesita al menos 15 caracteres: el administrador decide con esa información.',
+            'motivo.min' => 'El motivo necesita al menos 15 caracteres: el administrador decide con esa información.',
         ]);
 
         $establecimiento = ! empty($datos['establecimiento_id'])
@@ -118,12 +117,12 @@ class AperturaController extends Controller
 
         $datos = $request->validate([
             'establecimiento_id' => ['nullable', 'integer', 'exists:establecimientos,id'],
-            'anio'               => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes'                => ['required', 'integer', 'min:1', 'max:12'],
-            'motivo'             => ['required', 'string', 'min:15', 'max:500'],
-            'vigente_hasta'      => ['nullable', 'date', 'after_or_equal:today'],
+            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'mes' => ['required', 'integer', 'min:1', 'max:12'],
+            'motivo' => ['required', 'string', 'min:15', 'max:500'],
+            'vigente_hasta' => ['nullable', 'date', 'after_or_equal:today'],
         ], [
-            'motivo.min'              => 'El motivo de la apertura necesita al menos 15 caracteres.',
+            'motivo.min' => 'El motivo de la apertura necesita al menos 15 caracteres.',
             'vigente_hasta.after_or_equal' => 'La fecha de término no puede ser anterior a hoy.',
         ]);
 
@@ -150,8 +149,8 @@ class AperturaController extends Controller
         $this->authorize('resolver', $apertura);
 
         $datos = $request->validate([
-            'decision'      => ['required', 'in:aprobar,rechazar'],
-            'motivo'        => ['required', 'string', 'min:10', 'max:500'],
+            'decision' => ['required', 'in:aprobar,rechazar'],
+            'motivo' => ['required', 'string', 'min:10', 'max:500'],
             'vigente_hasta' => ['nullable', 'date', 'after_or_equal:today'],
         ]);
 

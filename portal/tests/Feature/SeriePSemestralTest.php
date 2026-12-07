@@ -11,6 +11,7 @@ use App\Models\Serie;
 use App\Models\User;
 use App\Services\CompletitudService;
 use App\Services\EstadoEnvioService;
+use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,9 +30,13 @@ class SeriePSemestralTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private Serie $serieA;
+
     private Serie $serieP;
 
     protected function setUp(): void
@@ -87,7 +92,7 @@ class SeriePSemestralTest extends TestCase
     {
         // Hoy es 26-11-2026: mes 11. La consulta del período de junio tiene que
         // juzgarse con junio, aunque se abra en noviembre.
-        $this->travelTo(\Carbon\Carbon::parse('2026-11-26'));
+        $this->travelTo(Carbon::parse('2026-11-26'));
 
         $this->assertSame(['A', 'P'], $this->exigidas(2026, 6));
         $this->assertSame(['A'], $this->exigidas(2026, 9));

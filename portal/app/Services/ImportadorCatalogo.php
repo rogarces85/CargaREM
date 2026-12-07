@@ -32,12 +32,12 @@ class ImportadorCatalogo
     ];
 
     private const COLUMNAS = [
-        'series.csv'           => ['Serie', 'SerieExcel'],
-        'servicios.csv'        => ['IdServicio', 'NServicio', 'IdRegion', 'Orden', 'ElimID'],
+        'series.csv' => ['Serie', 'SerieExcel'],
+        'servicios.csv' => ['IdServicio', 'NServicio', 'IdRegion', 'Orden', 'ElimID'],
         'establecimientos.csv' => ['IdEstablecimiento', 'NEstablecimiento', 'Direccion', 'Telefono', 'Fax', 'IdServicio', 'IdComuna', 'IdDependencia', 'IdTipo', 'ElimID', 'Propiedad'],
-        'plantillas.csv'       => ['mes', 'ano', 'version', 'Serie', 'SerieExcel'],
-        'plantilla_hojas.csv'  => ['Serie', 'Hoja', 'ano', 'mes', 'Rango'],
-        'diccionario.csv'      => ['CodigoPrestacion', 'Mes', 'Year', 'TextoPrestacion', 'Hoja', 'Serie', 'Posicion', 'tipoDato', 'linea', 'Inicio', 'Fin'],
+        'plantillas.csv' => ['mes', 'ano', 'version', 'Serie', 'SerieExcel'],
+        'plantilla_hojas.csv' => ['Serie', 'Hoja', 'ano', 'mes', 'Rango'],
+        'diccionario.csv' => ['CodigoPrestacion', 'Mes', 'Year', 'TextoPrestacion', 'Hoja', 'Serie', 'Posicion', 'tipoDato', 'linea', 'Inicio', 'Fin'],
     ];
 
     private const TAMANO_LOTE = 500;
@@ -97,12 +97,12 @@ class ImportadorCatalogo
             $diccionario = $this->importarDiccionario($directorio);
 
             return [
-                'series'           => $series === [] ? 0 : Serie::count(),
+                'series' => $series === [] ? 0 : Serie::count(),
                 'establecimientos' => $establecimientos,
-                'plantillas'       => $plantillas,
-                'hojas'            => $hojas,
-                'diccionario'      => $diccionario,
-                'matriz'           => $matriz,
+                'plantillas' => $plantillas,
+                'hojas' => $hojas,
+                'diccionario' => $diccionario,
+                'matriz' => $matriz,
             ];
         });
     }
@@ -164,12 +164,12 @@ class ImportadorCatalogo
             foreach ($series as $serieId) {
                 $nuevas[] = [
                     'establecimiento_id' => $establecimientoId,
-                    'serie_id'           => $serieId,
-                    'obligatoria'        => true,
-                    'vigente_desde'      => null,
-                    'vigente_hasta'      => null,
-                    'created_at'         => $ahora,
-                    'updated_at'         => $ahora,
+                    'serie_id' => $serieId,
+                    'obligatoria' => true,
+                    'vigente_desde' => null,
+                    'vigente_hasta' => null,
+                    'created_at' => $ahora,
+                    'updated_at' => $ahora,
                 ];
             }
         }
@@ -268,12 +268,12 @@ class ImportadorCatalogo
             Establecimiento::updateOrCreate(
                 ['codigo' => $codigo],
                 [
-                    'nombre'         => $fila['NEstablecimiento'],
-                    'id_comuna'      => $fila['IdComuna'] !== '' ? (int) $fila['IdComuna'] : null,
+                    'nombre' => $fila['NEstablecimiento'],
+                    'id_comuna' => $fila['IdComuna'] !== '' ? (int) $fila['IdComuna'] : null,
                     'id_dependencia' => $fila['IdDependencia'] !== '' ? (int) $fila['IdDependencia'] : null,
-                    'tipo'           => $fila['IdTipo'] !== '' ? $fila['IdTipo'] : null,
-                    'activo'         => (int) ($fila['ElimID'] ?: 0) === 0,
-                    'servicio_id'    => $servicio->id,
+                    'tipo' => $fila['IdTipo'] !== '' ? $fila['IdTipo'] : null,
+                    'activo' => (int) ($fila['ElimID'] ?: 0) === 0,
+                    'servicio_id' => $servicio->id,
                 ]
             );
         }
@@ -300,13 +300,13 @@ class ImportadorCatalogo
             // V5/V6 no encontraban sus hojas ni su diccionario.
             Plantilla::updateOrCreate(
                 [
-                    'anio'     => (int) $fila['ano'],
-                    'mes'      => (int) $fila['mes'],
+                    'anio' => (int) $fila['ano'],
+                    'mes' => (int) $fila['mes'],
                     'serie_id' => $serieId,
-                    'version'  => $fila['version'],
+                    'version' => $fila['version'],
                 ],
                 [
-                    'serie_excel'   => $fila['SerieExcel'],
+                    'serie_excel' => $fila['SerieExcel'],
                     'serie_interna' => $fila['Serie'],
                 ]
             );
@@ -329,12 +329,12 @@ class ImportadorCatalogo
 
             PlantillaHoja::firstOrCreate(
                 [
-                    'anio'          => (int) $fila['ano'],
+                    'anio' => (int) $fila['ano'],
                     'serie_interna' => $fila['Serie'],
-                    'hoja'          => $fila['Hoja'],
+                    'hoja' => $fila['Hoja'],
                 ],
                 [
-                    'rango'       => $fila['Rango'] !== '' ? $fila['Rango'] : null,
+                    'rango' => $fila['Rango'] !== '' ? $fila['Rango'] : null,
                     'obligatoria' => true,
                 ]
             );
@@ -358,17 +358,17 @@ class ImportadorCatalogo
             }
 
             $lote[] = [
-                'anio'              => (int) $fila['Year'],
-                'mes'               => $fila['Mes'] !== '' ? (int) $fila['Mes'] : null,
-                'serie'             => $serie,
-                'hoja'              => $fila['Hoja'],
+                'anio' => (int) $fila['Year'],
+                'mes' => $fila['Mes'] !== '' ? (int) $fila['Mes'] : null,
+                'serie' => $serie,
+                'hoja' => $fila['Hoja'],
                 'codigo_prestacion' => $fila['CodigoPrestacion'],
-                'texto_prestacion'  => $fila['TextoPrestacion'] !== '' ? $fila['TextoPrestacion'] : null,
-                'linea'             => (int) $fila['linea'],
-                'inicio'            => $fila['Inicio'] !== '' ? $fila['Inicio'] : null,
-                'fin'               => $fila['Fin'] !== '' ? $fila['Fin'] : null,
-                'posicion'          => $fila['Posicion'] !== '' ? (int) $fila['Posicion'] : null,
-                'tipo_dato'         => $fila['tipoDato'] !== '' ? $fila['tipoDato'] : null,
+                'texto_prestacion' => $fila['TextoPrestacion'] !== '' ? $fila['TextoPrestacion'] : null,
+                'linea' => (int) $fila['linea'],
+                'inicio' => $fila['Inicio'] !== '' ? $fila['Inicio'] : null,
+                'fin' => $fila['Fin'] !== '' ? $fila['Fin'] : null,
+                'posicion' => $fila['Posicion'] !== '' ? (int) $fila['Posicion'] : null,
+                'tipo_dato' => $fila['tipoDato'] !== '' ? $fila['tipoDato'] : null,
             ];
 
             if (count($lote) >= self::TAMANO_LOTE) {

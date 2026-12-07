@@ -75,14 +75,14 @@ final class MotorReglas
         $ast2 = $this->compilarLado2($regla->expresion2);
 
         $base = [
-            'reglaId'    => $regla->id,
-            'severidad'  => $regla->severidad,
-            'mensaje'    => $regla->mensaje,
-            'hoja'       => $hoja1,
+            'reglaId' => $regla->id,
+            'severidad' => $regla->severidad,
+            'mensaje' => $regla->mensaje,
+            'hoja' => $hoja1,
             'expresion1' => $regla->expresion1,
-            'operador'   => $regla->operador,
+            'operador' => $regla->operador,
             'expresion2' => $regla->expresion2ComoTexto(),
-            'hoja2'      => $regla->hoja2,
+            'hoja2' => $regla->hoja2,
         ];
 
         if ($ast1 instanceof ExpresionInvalida || $ast2 instanceof ExpresionInvalida) {
@@ -93,7 +93,7 @@ final class MotorReglas
                 estado: ResultadoRegla::ERROR_TECNICO,
                 valor1: null,
                 valor2: null,
-                evidencia: 'No se pudo interpretar la regla: ' . $error->getMessage(),
+                evidencia: 'No se pudo interpretar la regla: '.$error->getMessage(),
             );
         }
 
@@ -112,7 +112,7 @@ final class MotorReglas
                 valor1: null,
                 valor2: null,
                 celdas: $celdas,
-                evidencia: 'Falla al leer el archivo: ' . $e->getMessage(),
+                evidencia: 'Falla al leer el archivo: '.$e->getMessage(),
             );
         }
 
@@ -195,8 +195,8 @@ final class MotorReglas
         return match ($operador) {
             '==' => abs($izq - $der) < 0.0001,
             '!=' => abs($izq - $der) >= 0.0001,
-            '>'  => $izq > $der,
-            '<'  => $izq < $der,
+            '>' => $izq > $der,
+            '<' => $izq < $der,
             '>=' => $izq >= $der - 0.0001,
             '<=' => $izq <= $der + 0.0001,
             default => false,

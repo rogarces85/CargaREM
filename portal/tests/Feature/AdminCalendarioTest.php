@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Feriado;
 use App\Models\Periodo;
 use App\Models\User;
 use Database\Seeders\FeriadosSeeder;
@@ -85,7 +84,7 @@ class AdminCalendarioTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/calendario/feriados', [
-                'fecha'  => '2026-11-04',
+                'fecha' => '2026-11-04',
                 'nombre' => 'Feriado de prueba',
                 'ambito' => 'nacional',
             ])
@@ -103,7 +102,7 @@ class AdminCalendarioTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/calendario/feriados', [
-                'fecha'  => '2026-01-01',
+                'fecha' => '2026-01-01',
                 'nombre' => 'Repetido',
                 'ambito' => 'nacional',
             ])

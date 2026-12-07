@@ -22,7 +22,7 @@ class Serie extends Model
     {
         return [
             'activo' => 'boolean',
-            'orden'  => 'integer',
+            'orden' => 'integer',
             'meses_exigidos' => 'array',
         ];
     }
@@ -41,7 +41,7 @@ class Serie extends Model
 
         $meses = array_map(fn ($m) => $nombres[(int) $m] ?? (string) $m, $this->meses_exigidos);
 
-        return 'Solo ' . implode(' y ', $meses);
+        return 'Solo '.implode(' y ', $meses);
     }
 
     public function establecimientos(): BelongsToMany

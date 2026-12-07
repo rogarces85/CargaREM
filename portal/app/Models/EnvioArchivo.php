@@ -12,12 +12,18 @@ class EnvioArchivo extends Model
 {
     use HasFactory;
 
-    public const SUBIDO      = 'subido';
-    public const VALIDANDO   = 'validando';
-    public const VALIDO      = 'valido';
+    public const SUBIDO = 'subido';
+
+    public const VALIDANDO = 'validando';
+
+    public const VALIDO = 'valido';
+
     public const CON_ERRORES = 'con_errores';
-    public const OBSERVADO   = 'observado';
-    public const APROBADO    = 'aprobado';
+
+    public const OBSERVADO = 'observado';
+
+    public const APROBADO = 'aprobado';
+
     public const REEMPLAZADO = 'reemplazado';
 
     protected $table = 'envio_archivos';
@@ -31,10 +37,10 @@ class EnvioArchivo extends Model
     protected function casts(): array
     {
         return [
-            'version'      => 'integer',
-            'es_vigente'   => 'boolean',
+            'version' => 'integer',
+            'es_vigente' => 'boolean',
             'tamano_bytes' => 'integer',
-            'validado_en'  => 'datetime',
+            'validado_en' => 'datetime',
         ];
     }
 

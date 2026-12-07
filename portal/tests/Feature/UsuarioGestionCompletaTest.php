@@ -204,7 +204,7 @@ class UsuarioGestionCompletaTest extends TestCase
 
         $this->actingAs($admin)
             ->post("/admin/usuarios/{$usuario->id}/clave", [
-                'password'              => 'NuevaContraseña123',
+                'password' => 'NuevaContraseña123',
                 'password_confirmation' => 'NuevaContraseña123',
             ])
             ->assertRedirect();
@@ -219,7 +219,7 @@ class UsuarioGestionCompletaTest extends TestCase
 
         $this->actingAs($admin)
             ->post("/admin/usuarios/{$usuario->id}/clave", [
-                'password'              => 'NuevaContraseña123',
+                'password' => 'NuevaContraseña123',
                 'password_confirmation' => 'OtraDistinta12345',
             ])
             ->assertSessionHasErrors('password');
@@ -232,7 +232,7 @@ class UsuarioGestionCompletaTest extends TestCase
 
         $this->actingAs($admin)
             ->post("/admin/usuarios/{$usuario->id}/clave", [
-                'password'              => 'corta',
+                'password' => 'corta',
                 'password_confirmation' => 'corta',
             ])
             ->assertSessionHasErrors('password');
@@ -244,7 +244,7 @@ class UsuarioGestionCompletaTest extends TestCase
 
         $this->actingAs($admin)
             ->post("/admin/usuarios/{$admin->id}/clave", [
-                'password'              => 'NuevaContraseña123',
+                'password' => 'NuevaContraseña123',
                 'password_confirmation' => 'NuevaContraseña123',
             ])
             ->assertSessionHasErrors('password');

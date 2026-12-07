@@ -21,7 +21,9 @@ class CampanaTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $revisor;
+
     private User $encargado;
 
     protected function setUp(): void

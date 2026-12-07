@@ -46,6 +46,7 @@ class DemoSeeder extends Seeder
 
     /** Período que se puebla. */
     public const ANIO = 2026;
+
     public const MES = 10;
 
     /**
@@ -83,7 +84,7 @@ class DemoSeeder extends Seeder
 
         if ($periodo === null) {
             $this->command?->error(
-                'No existe el período ' . self::MES . '/' . self::ANIO . '. ' .
+                'No existe el período '.self::MES.'/'.self::ANIO.'. '.
                 'Créelo primero en Administración → Calendario de plazos.'
             );
 
@@ -113,7 +114,7 @@ class DemoSeeder extends Seeder
             $creados++;
         }
 
-        $this->command?->info("DemoSeeder: {$creados} envíos creados para el período " . self::MES . '/' . self::ANIO . '.');
+        $this->command?->info("DemoSeeder: {$creados} envíos creados para el período ".self::MES.'/'.self::ANIO.'.');
         $this->command?->line('  Para retirarlos, vuelva a ejecutar el seeder o borre los envíos marcados.');
     }
 
@@ -142,7 +143,7 @@ class DemoSeeder extends Seeder
         DB::table('envio_archivos')->whereIn('envio_id', $ids)->delete();
         DB::table('envios')->whereIn('id', $ids)->delete();
 
-        $this->command?->line('  Limpiados ' . count($ids) . ' envíos de demostración anteriores.');
+        $this->command?->line('  Limpiados '.count($ids).' envíos de demostración anteriores.');
     }
 
     /**
@@ -158,24 +159,24 @@ class DemoSeeder extends Seeder
             ->setTime(9, 30);
 
         $envio = Envio::create([
-            'establecimiento_id'  => $establecimiento->id,
-            'anio'                => self::ANIO,
-            'mes'                 => self::MES,
-            'estado'              => $plan['estado'],
-            'enviado_por'         => $encargado?->id,
-            'revisor_id'          => in_array($plan['estado'], [Envio::EN_REVISION, Envio::OBSERVADO, Envio::APROBADO], true)
+            'establecimiento_id' => $establecimiento->id,
+            'anio' => self::ANIO,
+            'mes' => self::MES,
+            'estado' => $plan['estado'],
+            'enviado_por' => $encargado?->id,
+            'revisor_id' => in_array($plan['estado'], [Envio::EN_REVISION, Envio::OBSERVADO, Envio::APROBADO], true)
                 ? $revisor?->id
                 : null,
             'observacion_general' => self::MARCA,
-            'fecha_envio'         => $fechaEnvio,
-            'fecha_revision'      => in_array($plan['estado'], [Envio::EN_REVISION, Envio::OBSERVADO, Envio::APROBADO], true)
+            'fecha_envio' => $fechaEnvio,
+            'fecha_revision' => in_array($plan['estado'], [Envio::EN_REVISION, Envio::OBSERVADO, Envio::APROBADO], true)
                 ? $fechaEnvio->copy()->addDay()
                 : null,
-            'fecha_aprobacion'    => $plan['estado'] === Envio::APROBADO
+            'fecha_aprobacion' => $plan['estado'] === Envio::APROBADO
                 ? $fechaEnvio->copy()->addDays(2)
                 : null,
-            'fecha_limite'        => $periodo->fecha_limite,
-            'fuera_de_plazo'      => $plan['fuera_de_plazo'] ?? null,
+            'fecha_limite' => $periodo->fecha_limite,
+            'fuera_de_plazo' => $plan['fuera_de_plazo'] ?? null,
         ]);
 
         $matriz = app(MatrizSeries::class);
@@ -202,11 +203,11 @@ class DemoSeeder extends Seeder
 
         if ($faltantes->isNotEmpty()) {
             $this->hallazgoEnvio($envio, [
-                'etapa'     => 'V11',
-                'codigo'    => 'ENV-025',
+                'etapa' => 'V11',
+                'codigo' => 'ENV-025',
                 'severidad' => 'bloqueante',
-                'regla'     => 'R-V11-01',
-                'mensaje'   => 'Faltan series obligatorias: ' . $faltantes->implode(', ') . '.',
+                'regla' => 'R-V11-01',
+                'mensaje' => 'Faltan series obligatorias: '.$faltantes->implode(', ').'.',
             ]);
         }
 
@@ -243,13 +244,13 @@ class DemoSeeder extends Seeder
             $envio->id
         );
 
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         $hoja->setCellValue('A1', $etiqueta);
         $hoja->setCellValue('A2', 'Archivo generado por DemoSeeder. No contiene datos reales.');
 
-        $temporal = tempnam(sys_get_temp_dir(), 'demo') . '.xlsx';
+        $temporal = tempnam(sys_get_temp_dir(), 'demo').'.xlsx';
         (new Xlsx($libro))->save($temporal);
         $contenido = file_get_contents($temporal);
         $libro->disconnectWorksheets();
@@ -260,23 +261,23 @@ class DemoSeeder extends Seeder
         @unlink($temporal);
 
         $archivo = $envio->archivos()->create([
-            'serie_id'        => $serie->id,
-            'version'         => 1,
-            'es_vigente'      => true,
+            'serie_id' => $serie->id,
+            'version' => 1,
+            'es_vigente' => true,
             'nombre_original' => sprintf('%s%s%02d.xlsx', $envio->establecimiento->codigo, $serie->codigo, $envio->mes),
-            'ruta'            => $ruta,
-            'disco'           => 'local',
-            'sha256'          => hash('sha256', $contenido),
-            'tamano_bytes'    => strlen($contenido),
-            'mime'            => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'estado'          => $conError
+            'ruta' => $ruta,
+            'disco' => 'local',
+            'sha256' => hash('sha256', $contenido),
+            'tamano_bytes' => strlen($contenido),
+            'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'estado' => $conError
                 ? EnvioArchivo::CON_ERRORES
                 : ($estadoEnvio === Envio::APROBADO ? EnvioArchivo::APROBADO : EnvioArchivo::VALIDO),
-            'filas_leidas'    => 120,
-            'filas_validas'   => $conError ? 118 : 120,
-            'filas_error'     => $conError ? 2 : 0,
-            'validado_en'     => $envio->fecha_envio,
-            'subido_por'      => $envio->enviado_por ?? $envio->establecimiento->usuarios()->first()?->id,
+            'filas_leidas' => 120,
+            'filas_validas' => $conError ? 118 : 120,
+            'filas_error' => $conError ? 2 : 0,
+            'validado_en' => $envio->fecha_envio,
+            'subido_por' => $envio->enviado_por ?? $envio->establecimiento->usuarios()->first()?->id,
         ]);
 
         if (! $conError) {
@@ -287,30 +288,30 @@ class DemoSeeder extends Seeder
         // que la tabla de hallazgos del detalle tenga algo que mostrar.
         DB::table('validaciones')->insert([
             [
-                'envio_id'         => null,
+                'envio_id' => null,
                 'envio_archivo_id' => $archivo->id,
-                'etapa'            => 'V5',
-                'codigo'           => 'ENV-016',
-                'severidad'        => 'bloqueante',
-                'regla'            => 'R-V5-01',
-                'mensaje'          => 'Falta la hoja obligatoria «PERSONAS».',
-                'hoja'             => null,
-                'celda'            => null,
-                'valor'            => null,
-                'created_at'       => now(),
+                'etapa' => 'V5',
+                'codigo' => 'ENV-016',
+                'severidad' => 'bloqueante',
+                'regla' => 'R-V5-01',
+                'mensaje' => 'Falta la hoja obligatoria «PERSONAS».',
+                'hoja' => null,
+                'celda' => null,
+                'valor' => null,
+                'created_at' => now(),
             ],
             [
-                'envio_id'         => null,
+                'envio_id' => null,
                 'envio_archivo_id' => $archivo->id,
-                'etapa'            => 'V9',
-                'codigo'           => 'ENV-023',
-                'severidad'        => 'advertencia',
-                'regla'            => 'R-V9-01',
-                'mensaje'          => 'Prestación duplicada en el archivo: 01010101.',
-                'hoja'             => 'NOMBRE',
-                'celda'            => 'B24',
-                'valor'            => '01010101',
-                'created_at'       => now(),
+                'etapa' => 'V9',
+                'codigo' => 'ENV-023',
+                'severidad' => 'advertencia',
+                'regla' => 'R-V9-01',
+                'mensaje' => 'Prestación duplicada en el archivo: 01010101.',
+                'hoja' => 'NOMBRE',
+                'celda' => 'B24',
+                'valor' => '01010101',
+                'created_at' => now(),
             ],
         ]);
     }
@@ -319,12 +320,12 @@ class DemoSeeder extends Seeder
     private function hallazgoEnvio(Envio $envio, array $datos): void
     {
         DB::table('validaciones')->insert($datos + [
-            'envio_id'         => $envio->id,
+            'envio_id' => $envio->id,
             'envio_archivo_id' => null,
-            'hoja'             => null,
-            'celda'            => null,
-            'valor'            => null,
-            'created_at'       => now(),
+            'hoja' => null,
+            'celda' => null,
+            'valor' => null,
+            'created_at' => now(),
         ]);
     }
 
@@ -357,12 +358,12 @@ class DemoSeeder extends Seeder
 
         foreach ($pasos as $indice => [$anterior, $nuevo, $actor, $motivo]) {
             DB::table('envio_transiciones')->insert([
-                'envio_id'        => $envio->id,
+                'envio_id' => $envio->id,
                 'estado_anterior' => $anterior,
-                'estado_nuevo'    => $nuevo,
-                'actor_id'        => $actor?->id,
-                'motivo'          => $motivo,
-                'created_at'      => $momento->copy()->addHours($indice * 6),
+                'estado_nuevo' => $nuevo,
+                'actor_id' => $actor?->id,
+                'motivo' => $motivo,
+                'created_at' => $momento->copy()->addHours($indice * 6),
             ]);
         }
     }
@@ -378,13 +379,13 @@ class DemoSeeder extends Seeder
             : $envio->archivosVigentes()->where('serie_id', $serie->id)->first();
 
         DB::table('observaciones')->insert([
-            'envio_id'         => $envio->id,
+            'envio_id' => $envio->id,
             'envio_archivo_id' => $archivo?->id,
-            'autor_id'         => $revisor->id,
-            'texto'            => 'Falta la hoja PERSONAS en la serie ' . ($serie?->codigo ?? 'A') . '. Súbala corregida.',
-            'resuelta'         => false,
-            'created_at'       => now(),
-            'updated_at'       => now(),
+            'autor_id' => $revisor->id,
+            'texto' => 'Falta la hoja PERSONAS en la serie '.($serie?->codigo ?? 'A').'. Súbala corregida.',
+            'resuelta' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 

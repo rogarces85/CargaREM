@@ -20,9 +20,7 @@ use Throwable;
  */
 final class ReglaV5Hojas implements ReglaValidacion
 {
-    public function __construct(private readonly LectorHojas $lector = new LectorHojas())
-    {
-    }
+    public function __construct(private readonly LectorHojas $lector = new LectorHojas) {}
 
     public function etapa(): string
     {

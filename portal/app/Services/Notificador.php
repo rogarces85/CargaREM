@@ -7,6 +7,7 @@ use App\Models\Envio;
 use App\Models\Serie;
 use App\Models\User;
 use App\Notifications\EnvioNotificacion;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -26,9 +27,7 @@ use Throwable;
  */
 class Notificador
 {
-    public function __construct(private readonly MatrizSeries $matriz)
-    {
-    }
+    public function __construct(private readonly MatrizSeries $matriz) {}
 
     /**
      * @return array{enviados: int, destinatarios: list<string>}
@@ -60,16 +59,16 @@ class Notificador
                 // El estado ya cambió; el aviso es secundario.
                 report($e);
                 Log::warning('No se pudo registrar la notificación.', [
-                    'envio'  => $envio->id,
+                    'envio' => $envio->id,
                     'evento' => $evento,
-                    'para'   => $usuario->email,
-                    'error'  => $e->getMessage(),
+                    'para' => $usuario->email,
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
 
         AuditoriaService::registrarSobre('envio.notificado', $envio, [
-            'evento'        => $evento,
+            'evento' => $evento,
             'destinatarios' => count($avisados),
         ]);
 
@@ -110,11 +109,11 @@ class Notificador
         $evento = $completo ? 'subida_completa' : 'subida_serie';
 
         $extra = [
-            'series'    => [$serie->codigo],
+            'series' => [$serie->codigo],
             'presentes' => $codigosVigentes->count(),
-            'exigidas'  => $exigidas->count(),
+            'exigidas' => $exigidas->count(),
             'faltantes' => $faltan->pluck('codigo')->values()->all(),
-            'alcance'   => $completo ? 'completo' : 'serie',
+            'alcance' => $completo ? 'completo' : 'serie',
         ];
 
         return $this->enviarSubida($envio, $evento, $actor, $extra);
@@ -140,7 +139,7 @@ class Notificador
                     // estado actual del envío, no la última vez que se guardó.
                     $nueva = (new EnvioNotificacion($envio, $evento, $actor, $extra))->toArray($usuario);
                     $existente->update([
-                        'data'       => $nueva,
+                        'data' => $nueva,
                         'updated_at' => now(),
                     ]);
 
@@ -155,7 +154,7 @@ class Notificador
                 report($e);
                 Log::warning('No se pudo registrar el aviso de subida.', [
                     'envio' => $envio->id,
-                    'para'  => $usuario->email,
+                    'para' => $usuario->email,
                     'error' => $e->getMessage(),
                 ]);
             }
@@ -163,20 +162,20 @@ class Notificador
 
         if ($avisados !== []) {
             AuditoriaService::registrarSobre('envio.notificado', $envio, [
-                'evento'        => $evento,
+                'evento' => $evento,
                 'destinatarios' => count($avisados),
             ]);
         }
 
         return [
-            'enviados'      => count($avisados),
+            'enviados' => count($avisados),
             'destinatarios' => $avisados,
-            'alcance'       => $extra['alcance'] ?? ($evento === 'subida_completa' ? 'completo' : 'serie'),
+            'alcance' => $extra['alcance'] ?? ($evento === 'subida_completa' ? 'completo' : 'serie'),
         ];
     }
 
     /** Aviso de subida sin leer y reciente de este envío para este usuario. */
-    private function avisoDeSubidaAbierto(User $usuario, Envio $envio): ?\Illuminate\Notifications\DatabaseNotification
+    private function avisoDeSubidaAbierto(User $usuario, Envio $envio): ?DatabaseNotification
     {
         $ventana = now()->subMinutes(10);
 

@@ -42,7 +42,7 @@ class CrearEnvioRequest extends FormRequest
             if (count($partes) === 2) {
                 $this->merge([
                     'anio' => (int) $partes[0],
-                    'mes'  => (int) $partes[1],
+                    'mes' => (int) $partes[1],
                 ]);
             }
         }
@@ -52,8 +52,8 @@ class CrearEnvioRequest extends FormRequest
     {
         return [
             'establecimiento_id' => ['required', 'integer', 'exists:establecimientos,id'],
-            'anio'               => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes'                => ['required', 'integer', 'min:1', 'max:12'],
+            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'mes' => ['required', 'integer', 'min:1', 'max:12'],
         ];
     }
 
@@ -61,10 +61,10 @@ class CrearEnvioRequest extends FormRequest
     {
         return [
             'anio.required' => 'Elija el año del período.',
-            'anio.min'      => 'Elija un año válido.',
-            'mes.required'  => 'Elija el mes del período.',
-            'mes.min'       => 'Elija un mes entre 1 y 12.',
-            'mes.max'       => 'Elija un mes entre 1 y 12.',
+            'anio.min' => 'Elija un año válido.',
+            'mes.required' => 'Elija el mes del período.',
+            'mes.min' => 'Elija un mes entre 1 y 12.',
+            'mes.max' => 'Elija un mes entre 1 y 12.',
         ];
     }
 

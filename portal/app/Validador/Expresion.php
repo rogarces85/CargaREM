@@ -45,12 +45,12 @@ final class Expresion
     private function __construct(
         private readonly string $texto,
         public readonly NodoExpresion $raiz,
-    ) {
-    }
+    ) {}
 
     /** Compila una expresión. Lanza `ExpresionInvalida` si no se entiende. */
     public static function compilar(string $entrada): self
-    {        $texto = trim($entrada);
+    {
+        $texto = trim($entrada);
 
         if ($texto === '') {
             throw new ExpresionInvalida('La expresión está vacía.', $entrada, 0);
@@ -63,7 +63,7 @@ final class Expresion
         if (! $parser->fin()) {
             $sobrante = $parser->actual();
             throw new ExpresionInvalida(
-                'Sobra «' . $sobrante['valor'] . '» al final.',
+                'Sobra «'.$sobrante['valor'].'» al final.',
                 $texto,
                 $sobrante['pos'],
             );
@@ -94,11 +94,11 @@ final class Expresion
         $recorrer = function (NodoExpresion $n) use (&$recorrer, &$salida, $hojaPorDefecto): void {
             switch ($n->tipo) {
                 case 'celda':
-                    $salida[] = ($n->hoja ?? $hojaPorDefecto) . '!' . $n->ref;
+                    $salida[] = ($n->hoja ?? $hojaPorDefecto).'!'.$n->ref;
                     break;
 
                 case 'rango':
-                    $salida[] = ($n->hoja ?? $hojaPorDefecto) . '!' . $n->desde . ':' . $n->hasta;
+                    $salida[] = ($n->hoja ?? $hojaPorDefecto).'!'.$n->desde.':'.$n->hasta;
                     break;
 
                 case 'suma':
@@ -158,9 +158,9 @@ final class Expresion
                 }
 
                 $this->tokens[] = [
-                    'tipo'  => 'ident',
+                    'tipo' => 'ident',
                     'valor' => substr($texto, $i + 1, $cierre - $i - 1),
-                    'pos'   => $i,
+                    'pos' => $i,
                 ];
                 $i = $cierre + 1;
 
@@ -176,16 +176,16 @@ final class Expresion
 
                 if ($siguiente !== '' && ctype_alpha($siguiente)) {
                     throw new ExpresionInvalida(
-                        'Referencia mal formada cerca de «' . $m[0] . '».',
+                        'Referencia mal formada cerca de «'.$m[0].'».',
                         $texto,
                         $i,
                     );
                 }
 
                 $this->tokens[] = [
-                    'tipo'  => 'numero',
+                    'tipo' => 'numero',
                     'valor' => (float) str_replace(',', '.', $m[0]),
-                    'pos'   => $i,
+                    'pos' => $i,
                 ];
                 $i += strlen($m[0]);
 
@@ -203,7 +203,7 @@ final class Expresion
                 continue;
             }
 
-            throw new ExpresionInvalida('Carácter no admitido «' . $c . '».', $texto, $i);
+            throw new ExpresionInvalida('Carácter no admitido «'.$c.'».', $texto, $i);
         }
     }
 
@@ -231,7 +231,7 @@ final class Expresion
     {
         if (! $this->esSigno($valor)) {
             throw new ExpresionInvalida(
-                'Se esperaba «' . $valor . '» ' . $contexto . '.',
+                'Se esperaba «'.$valor.'» '.$contexto.'.',
                 $this->texto,
                 $this->actual()['pos'],
             );
@@ -333,7 +333,7 @@ final class Expresion
         }
 
         throw new ExpresionInvalida(
-            'Token inesperado «' . $token['valor'] . '».',
+            'Token inesperado «'.$token['valor'].'».',
             $this->texto,
             $token['pos'],
         );
@@ -354,7 +354,7 @@ final class Expresion
 
             if ($siguiente['tipo'] !== 'ident') {
                 throw new ExpresionInvalida(
-                    'Falta la celda después de «' . $hoja . '!».',
+                    'Falta la celda después de «'.$hoja.'!».',
                     $this->texto,
                     $siguiente['pos'],
                 );
@@ -366,7 +366,7 @@ final class Expresion
 
         if (! preg_match(self::REF_CELDA, (string) $refToken['valor'])) {
             throw new ExpresionInvalida(
-                '«' . $refToken['valor'] . '» no es una referencia de celda válida.',
+                '«'.$refToken['valor'].'» no es una referencia de celda válida.',
                 $this->texto,
                 $refToken['pos'],
             );

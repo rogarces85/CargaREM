@@ -28,6 +28,7 @@ class ValidadorReporteTest extends TestCase
     use RefreshDatabase;
 
     private User $encargado;
+
     private User $otro;
 
     protected function setUp(): void
@@ -47,18 +48,18 @@ class ValidadorReporteTest extends TestCase
     private function ejecucion(?User $duenio = null): ValidadorEjecucion
     {
         return ValidadorEjecucion::create([
-            'usuario_id'      => ($duenio ?? $this->encargado)->id,
+            'usuario_id' => ($duenio ?? $this->encargado)->id,
             'nombre_original' => '123100A09.xlsm',
-            'ruta'            => 'validador/2026/11/1/abc.xlsm',
-            'sha256'          => str_repeat('a', 64),
-            'tamano_bytes'    => 1024,
-            'reglas_version'  => '2026.09',
-            'hallazgos'       => 1,
-            'bloqueantes'     => 1,
-            'advertencias'    => 0,
-            'duracion_ms'     => 1200,
-            'estado'          => ValidadorEjecucion::CON_HALLAZGOS,
-            'resultado'       => $this->resultado(),
+            'ruta' => 'validador/2026/11/1/abc.xlsm',
+            'sha256' => str_repeat('a', 64),
+            'tamano_bytes' => 1024,
+            'reglas_version' => '2026.09',
+            'hallazgos' => 1,
+            'bloqueantes' => 1,
+            'advertencias' => 0,
+            'duracion_ms' => 1200,
+            'estado' => ValidadorEjecucion::CON_HALLAZGOS,
+            'resultado' => $this->resultado(),
         ]);
     }
 
@@ -67,35 +68,35 @@ class ValidadorReporteTest extends TestCase
     {
         return [
             'metadatos' => [
-                'nombre'          => '123100A09.xlsm',
-                'codigo'          => '123100',
-                'serie'           => 'A',
-                'mes'             => '09',
-                'extension'       => 'xlsm',
+                'nombre' => '123100A09.xlsm',
+                'codigo' => '123100',
+                'serie' => 'A',
+                'mes' => '09',
+                'extension' => 'xlsm',
                 'establecimiento' => 'Hospital Base San José de Osorno',
-                'tipo'            => 'HOSPITAL',
+                'tipo' => 'HOSPITAL',
             ],
             'resumen' => [
-                'evaluadas'       => 51,
-                'cumplen'         => 50,
-                'hallazgos'       => 1,
-                'omitidas'        => 36,
+                'evaluadas' => 51,
+                'cumplen' => 50,
+                'hallazgos' => 1,
+                'omitidas' => 36,
                 'erroresTecnicos' => 0,
-                'fueraDeAlcance'  => 16,
-                'hojasAusentes'   => 0,
-                'errores'         => 1,
-                'revisar'         => 0,
-                'bloqueantes'     => 1,
-                'porcentaje'      => 98.0,
-                'veredicto'       => 'CON_OBSERVACIONES',
+                'fueraDeAlcance' => 16,
+                'hojasAusentes' => 0,
+                'errores' => 1,
+                'revisar' => 0,
+                'bloqueantes' => 1,
+                'porcentaje' => 98.0,
+                'veredicto' => 'CON_OBSERVACIONES',
             ],
-            'errorVersion'     => null,
-            'hojasAusentes'    => [],
+            'errorVersion' => null,
+            'hojasAusentes' => [],
             'serieSoloPortada' => false,
-            'duracionMs'       => 1200,
-            'reglasVersion'    => '2026.09',
-            'hallazgos'        => [$this->reglaError()],
-            'resultados'       => [
+            'duracionMs' => 1200,
+            'reglasVersion' => '2026.09',
+            'hallazgos' => [$this->reglaError()],
+            'resultados' => [
                 $this->reglaCumple(),
                 $this->reglaError(),
                 $this->reglaOmitida(),

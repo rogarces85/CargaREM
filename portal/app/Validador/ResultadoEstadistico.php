@@ -26,8 +26,7 @@ final class ResultadoEstadistico
         public readonly bool $serieSoloPortada,
         public readonly int $duracionMs,
         public readonly CatalogoCalidad $catalogo,
-    ) {
-    }
+    ) {}
 
     /** @return list<ResultadoRegla> solo los hallazgos, en orden de severidad */
     public function hallazgos(): array
@@ -52,26 +51,26 @@ final class ResultadoEstadistico
     {
         return [
             'metadatos' => [
-                'nombre'       => $this->archivo->nombreOriginal,
-                'codigo'       => $this->archivo->codigo,
-                'serie'        => $this->archivo->serie,
-                'mes'          => $this->archivo->mes,
-                'extension'    => $this->archivo->extension,
+                'nombre' => $this->archivo->nombreOriginal,
+                'codigo' => $this->archivo->codigo,
+                'serie' => $this->archivo->serie,
+                'mes' => $this->archivo->mes,
+                'extension' => $this->archivo->extension,
                 'establecimiento' => $this->establecimiento['nombre'] ?? null,
-                'tipo'         => $this->establecimiento['tipo'] ?? null,
+                'tipo' => $this->establecimiento['tipo'] ?? null,
             ],
-            'resumen'         => $this->resumen->aArreglo(),
-            'errorVersion'    => $this->errorVersion,
-            'hojasAusentes'   => $this->hojasAusentes,
+            'resumen' => $this->resumen->aArreglo(),
+            'errorVersion' => $this->errorVersion,
+            'hojasAusentes' => $this->hojasAusentes,
             'serieSoloPortada' => $this->serieSoloPortada,
-            'duracionMs'      => $this->duracionMs,
-            'reglasVersion'   => $this->catalogo->version,
-            'hallazgos'       => array_map(fn (ResultadoRegla $r) => $r->aArreglo(), $this->hallazgos()),
+            'duracionMs' => $this->duracionMs,
+            'reglasVersion' => $this->catalogo->version,
+            'hallazgos' => array_map(fn (ResultadoRegla $r) => $r->aArreglo(), $this->hallazgos()),
             // RF-040.3: el reporte descargable trae **todas** las reglas
             // evaluadas, no solo las que fallan. El histórico de una revisión
             // tiene que poder auditarse entero: qué se comparó y qué se omitió.
             // Pesa unos 70 KB por ejecución; se guarda junto al resto.
-            'resultados'      => array_map(fn (ResultadoRegla $r) => $r->aArreglo(), $this->resultados),
+            'resultados' => array_map(fn (ResultadoRegla $r) => $r->aArreglo(), $this->resultados),
         ];
     }
 }

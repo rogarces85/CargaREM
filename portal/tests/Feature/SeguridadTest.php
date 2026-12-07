@@ -11,8 +11,11 @@ use App\Models\ValidadorEjecucion;
 use App\Rules\ZipSeguro;
 use App\Services\EnvioService;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
@@ -66,14 +69,14 @@ class SeguridadTest extends TestCase
         // En el entorno de pruebas Laravel omite la comprobación de CSRF, así
         // que el estado 419 no se puede provocar. Se comprueba que el grupo
         // `web` —y por lo tanto el middleware— esté en las rutas que escriben.
-        $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
+        $kernel = app(Kernel::class);
         $reflexion = new \ReflectionClass($kernel);
         $propiedad = $reflexion->getProperty('middlewareGroups');
         $propiedad->setAccessible(true);
 
         $grupo = $propiedad->getValue($kernel)['web'] ?? [];
 
-        $this->assertContains(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, $grupo);
+        $this->assertContains(ValidateCsrfToken::class, $grupo);
 
         foreach (['envios.store', 'envios.subir', 'revision.aprobar', 'revision.observar'] as $nombre) {
             $ruta = collect(app('router')->getRoutes())->first(fn ($r) => $r->getName() === $nombre);
@@ -87,7 +90,7 @@ class SeguridadTest extends TestCase
     {
         $ruta = tempnam(sys_get_temp_dir(), 'bomba').'.zip';
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($ruta, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         // 20 MB de ceros comprimen a unos pocos KB: ratio altísimo.
         $zip->addFromString('hoja.xml', str_repeat("\0", 20 * 1024 * 1024));
@@ -97,7 +100,7 @@ class SeguridadTest extends TestCase
 
         $validador = Validator::make(
             ['archivo' => $archivo],
-            ['archivo' => [new ZipSeguro()]]
+            ['archivo' => [new ZipSeguro]]
         );
 
         $this->assertTrue($validador->fails(), 'Un ZIP que se expande 20 MB debe rechazarse');
@@ -110,14 +113,14 @@ class SeguridadTest extends TestCase
     {
         $ruta = tempnam(sys_get_temp_dir(), 'normal').'.zip';
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($ruta, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $zip->addFromString('xl/workbook.xml', '<workbook/>'.str_repeat('a', 500));
         $zip->close();
 
         $archivo = new UploadedFile($ruta, 'normal.xlsx', null, null, true);
 
-        $validador = Validator::make(['archivo' => $archivo], ['archivo' => [new ZipSeguro()]]);
+        $validador = Validator::make(['archivo' => $archivo], ['archivo' => [new ZipSeguro]]);
 
         $this->assertFalse($validador->fails(), 'Un xlsx pequeño y normal debe pasar');
 
@@ -136,7 +139,7 @@ class SeguridadTest extends TestCase
     {
         $ruta = tempnam(sys_get_temp_dir(), 'bomba').'.zip';
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($ruta, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
         $zip->addFromString(
@@ -187,7 +190,7 @@ class SeguridadTest extends TestCase
         $respuesta = $this->actingAs($encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $serie->id,
-                'archivo'  => $this->bombaXlsx('123100A09.xlsx'),
+                'archivo' => $this->bombaXlsx('123100A09.xlsx'),
             ]);
 
         $respuesta->assertSessionHasErrors('archivo');
@@ -300,9 +303,9 @@ class SeguridadTest extends TestCase
         // Fortify aplica el límite por su propio controlador, no por middleware
         // de ruta: se comprueba el comportamiento, no la configuración.
         $usuario = User::factory()->create([
-            'activo'   => true,
-            'email'    => 'limite@ssosorno.cl',
-            'password' => \Illuminate\Support\Facades\Hash::make('ContraseñaLarga123'),
+            'activo' => true,
+            'email' => 'limite@ssosorno.cl',
+            'password' => Hash::make('ContraseñaLarga123'),
         ]);
 
         for ($i = 0; $i < 6; $i++) {

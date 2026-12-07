@@ -5,6 +5,8 @@ namespace App\Validacion;
 use App\Models\EnvioArchivo;
 use App\Models\Plantilla;
 use App\Validacion\Reglas\ReglaV0Archivo;
+use App\Validacion\Reglas\ReglaV10RegistroValido;
+use App\Validacion\Reglas\ReglaV11Completitud;
 use App\Validacion\Reglas\ReglaV1Nombre;
 use App\Validacion\Reglas\ReglaV2Cabecera;
 use App\Validacion\Reglas\ReglaV3Version;
@@ -13,8 +15,6 @@ use App\Validacion\Reglas\ReglaV5Hojas;
 use App\Validacion\Reglas\ReglaV6Datos;
 use App\Validacion\Reglas\ReglaV7TipoDato;
 use App\Validacion\Reglas\ReglaV9Duplicados;
-use App\Validacion\Reglas\ReglaV10RegistroValido;
-use App\Validacion\Reglas\ReglaV11Completitud;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -123,7 +123,7 @@ class ValidadorArchivo
         );
 
         $archivo->update([
-            'estado'      => $resultado->estado,
+            'estado' => $resultado->estado,
             'validado_en' => now(),
         ]);
 
@@ -138,7 +138,7 @@ class ValidadorArchivo
      * un envío incompleto marcaba todos sus archivos como con errores y V11
      * volvía a quejarse de ellos: un círculo.
      *
-     * @param list<Hallazgo> $hallazgos
+     * @param  list<Hallazgo>  $hallazgos
      */
     private function estadoDe(EnvioArchivo $archivo, array $hallazgos): string
     {
@@ -155,7 +155,7 @@ class ValidadorArchivo
      * archivo, y se reemplazan enteros en cada pasada para no acumular copias
      * una por cada archivo validado.
      *
-     * @param list<Hallazgo> $hallazgos
+     * @param  list<Hallazgo>  $hallazgos
      */
     private function persistir(EnvioArchivo $archivo, array $hallazgos): void
     {

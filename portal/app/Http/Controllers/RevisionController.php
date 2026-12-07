@@ -9,6 +9,7 @@ use App\Models\Serie;
 use App\Services\EstadoEnvioService;
 use App\Services\ObservacionService;
 use App\Services\SolicitudReenvioService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,8 +28,7 @@ class RevisionController extends Controller
         private readonly EstadoEnvioService $estados,
         private readonly Alcance $alcance,
         private readonly SolicitudReenvioService $reenvios,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -77,12 +77,12 @@ class RevisionController extends Controller
             'sinAsignacion' => $this->alcance->sinAsignacion($usuario),
             'estados' => [
                 Envio::EN_REVISION => 'En revisión',
-                Envio::OBSERVADO   => 'Observado',
-                Envio::VALIDADO    => 'Validado',
-                Envio::APROBADO    => 'Aprobado',
-                Envio::RECIBIDO    => 'Recibido',
+                Envio::OBSERVADO => 'Observado',
+                Envio::VALIDADO => 'Validado',
+                Envio::APROBADO => 'Aprobado',
+                Envio::RECIBIDO => 'Recibido',
                 Envio::CON_ERRORES => 'Con errores',
-                ''                 => 'Todos',
+                '' => 'Todos',
             ],
             'filtros' => $request->only(['estado', 'establecimiento_id', 'anio', 'mes', 'dias', 'fuera_de_plazo']),
         ]);
@@ -96,7 +96,7 @@ class RevisionController extends Controller
         $this->authorize('observar', $envio);
 
         $datos = $request->validate([
-            'texto'    => ['required', 'string', 'max:2000'],
+            'texto' => ['required', 'string', 'max:2000'],
             'serie_id' => ['nullable', 'integer', 'exists:series,id'],
         ], [
             'texto.required' => 'Escriba qué debe corregir el establecimiento.',
@@ -161,8 +161,8 @@ class RevisionController extends Controller
         $mes = max(1, min(12, $mes));
 
         return view('revision.reenvio', [
-            'anio'   => $anio,
-            'mes'    => $mes,
+            'anio' => $anio,
+            'mes' => $mes,
             'envios' => $this->reenvios->enviosDelPeriodo($request->user(), $anio, $mes),
             'series' => Serie::where('activo', true)->orderBy('orden')->get(),
         ]);
@@ -180,7 +180,7 @@ class RevisionController extends Controller
             'motivo' => ['required', 'string', 'min:10', 'max:500'],
         ], [
             'motivo.required' => 'Explique por qué reabre el envío.',
-            'motivo.min'      => 'El motivo necesita al menos 10 caracteres.',
+            'motivo.min' => 'El motivo necesita al menos 10 caracteres.',
         ]);
 
         try {
@@ -203,15 +203,15 @@ class RevisionController extends Controller
     public function solicitarReenvio(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'alcance'    => ['required', 'in:serie,envio,asignados'],
-            'motivo'     => ['required', 'string', 'min:10', 'max:500'],
-            'envio_id'   => ['required_if:alcance,serie,envio', 'nullable', 'integer', 'exists:envios,id'],
-            'serie_id'   => ['required_if:alcance,serie', 'nullable', 'integer', 'exists:series,id'],
-            'anio'       => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:2000', 'max:2100'],
-            'mes'        => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:1', 'max:12'],
+            'alcance' => ['required', 'in:serie,envio,asignados'],
+            'motivo' => ['required', 'string', 'min:10', 'max:500'],
+            'envio_id' => ['required_if:alcance,serie,envio', 'nullable', 'integer', 'exists:envios,id'],
+            'serie_id' => ['required_if:alcance,serie', 'nullable', 'integer', 'exists:series,id'],
+            'anio' => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:2000', 'max:2100'],
+            'mes' => ['required_if:alcance,asignados', 'nullable', 'integer', 'min:1', 'max:12'],
         ], [
             'motivo.required' => 'Escriba qué debe corregir el establecimiento.',
-            'motivo.min'      => 'El motivo necesita al menos 10 caracteres.',
+            'motivo.min' => 'El motivo necesita al menos 10 caracteres.',
             'alcance.required' => 'Indique el alcance de la solicitud.',
         ]);
 
@@ -256,7 +256,7 @@ class RevisionController extends Controller
     /**
      * Establecimientos que el revisor puede filtrar: los que tiene asignados.
      */
-    private function establecimientosDelAlcance(Request $request): \Illuminate\Database\Eloquent\Collection
+    private function establecimientosDelAlcance(Request $request): Collection
     {
         return $this->alcance->establecimientos($request->user());
     }

@@ -4,6 +4,7 @@ namespace App\Validador;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
@@ -20,14 +21,12 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  */
 final class LectorSpreadsheet implements LectorLibro
 {
-    private ?\PhpOffice\PhpSpreadsheet\Spreadsheet $libro = null;
+    private ?Spreadsheet $libro = null;
 
     /** @var array<string, Worksheet|null> índice por nombre normalizado */
     private array $indice = [];
 
-    public function __construct(private readonly string $ruta)
-    {
-    }
+    public function __construct(private readonly string $ruta) {}
 
     /** @return list<string> */
     public function hojas(): array
@@ -94,7 +93,7 @@ final class LectorSpreadsheet implements LectorLibro
 
         for ($fila = $f1; $fila <= $f2; $fila++) {
             for ($col = $c1; $col <= $c2; $col++) {
-                $valor = $worksheet->getCell(Coordinate::stringFromColumnIndex($col) . $fila)->getValue();
+                $valor = $worksheet->getCell(Coordinate::stringFromColumnIndex($col).$fila)->getValue();
 
                 if ($valor === null || is_string($valor) && str_starts_with($valor, '#')) {
                     continue;
@@ -171,9 +170,9 @@ final class LectorSpreadsheet implements LectorLibro
         return $this->indice[$clave] = $encontrada;
     }
 
-    private function abrir(): \PhpOffice\PhpSpreadsheet\Spreadsheet
+    private function abrir(): Spreadsheet
     {
-        if ($this->libro instanceof \PhpOffice\PhpSpreadsheet\Spreadsheet) {
+        if ($this->libro instanceof Spreadsheet) {
             return $this->libro;
         }
 

@@ -10,8 +10,8 @@ use App\Http\Controllers\Admin\PlantillaController;
 use App\Http\Controllers\Admin\SerieController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
-use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\AperturaController;
+use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\CompletitudController;
 use App\Http\Controllers\EnvioController;
 use App\Http\Controllers\HealthController;
@@ -86,11 +86,11 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
         Route::resource('calendario/feriados', FeriadoController::class)
             ->except(['show', 'destroy'])
             ->names([
-                'index'   => 'calendario.feriados.index',
-                'create'  => 'calendario.feriados.create',
-                'store'   => 'calendario.feriados.store',
-                'edit'    => 'calendario.feriados.edit',
-                'update'  => 'calendario.feriados.update',
+                'index' => 'calendario.feriados.index',
+                'create' => 'calendario.feriados.create',
+                'store' => 'calendario.feriados.store',
+                'edit' => 'calendario.feriados.edit',
+                'update' => 'calendario.feriados.update',
             ]);
 
         // Ruta vieja: se conserva para marcadores y enlaces externos.

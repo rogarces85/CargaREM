@@ -27,12 +27,12 @@ class ParidadValidadorTest extends TestCase
         return rtrim(
             env('VALIDADOR_ESCRITORIO', 'C:\xampp\htdocs\www\Validador2026\Validador2026'),
             '\\/'
-        ) . DIRECTORY_SEPARATOR . 'pruebas-generadas';
+        ).DIRECTORY_SEPARATOR.'pruebas-generadas';
     }
 
     private function disponible(): bool
     {
-        return is_file($this->basePruebas() . DIRECTORY_SEPARATOR . 'indice.json');
+        return is_file($this->basePruebas().DIRECTORY_SEPARATOR.'indice.json');
     }
 
     /**
@@ -44,7 +44,7 @@ class ParidadValidadorTest extends TestCase
     private function comparar(): array
     {
         $base = $this->basePruebas();
-        $indice = json_decode((string) file_get_contents($base . '/indice.json'), true);
+        $indice = json_decode((string) file_get_contents($base.'/indice.json'), true);
 
         $porArchivo = [];
 
@@ -53,7 +53,7 @@ class ParidadValidadorTest extends TestCase
                 continue;
             }
 
-            $clave = $fila['escenario'] . '/' . $fila['carpeta'] . '/' . $fila['archivo'];
+            $clave = $fila['escenario'].'/'.$fila['carpeta'].'/'.$fila['archivo'];
             $porArchivo[$clave][] = $fila;
         }
 
@@ -63,7 +63,7 @@ class ParidadValidadorTest extends TestCase
         $fallos = [];
 
         foreach ($porArchivo as $clave => $esperadas) {
-            $ruta = $base . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clave);
+            $ruta = $base.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $clave);
 
             if (! is_file($ruta)) {
                 $fallos[] = "No existe el archivo de prueba {$clave}.";
@@ -113,8 +113,8 @@ class ParidadValidadorTest extends TestCase
     {
         $this->assertTrue(
             $this->disponible(),
-            'No se encontraron los archivos de prueba del Validador de escritorio en ' . $this->basePruebas()
-            . '. Definir VALIDADOR_ESCRITORIO si están en otra ruta.',
+            'No se encontraron los archivos de prueba del Validador de escritorio en '.$this->basePruebas()
+            .'. Definir VALIDADOR_ESCRITORIO si están en otra ruta.',
         );
     }
 
@@ -199,7 +199,7 @@ class ParidadValidadorTest extends TestCase
             [],
             array_keys($sobrantes),
             'Estas diferencias ya no ocurren: quítelas de DIFERENCIAS_CONOCIDAS. '
-            . 'Motivos registrados: ' . json_encode($sobrantes, JSON_UNESCAPED_UNICODE),
+            .'Motivos registrados: '.json_encode($sobrantes, JSON_UNESCAPED_UNICODE),
         );
     }
 
@@ -226,11 +226,11 @@ class ParidadValidadorTest extends TestCase
         }
 
         $base = $this->basePruebas();
-        $indice = json_decode((string) file_get_contents($base . '/indice.json'), true);
-        $ruta = $base . DIRECTORY_SEPARATOR . 'cumple' . DIRECTORY_SEPARATOR . '01-123100-A' . DIRECTORY_SEPARATOR . '123100A01.xlsx';
+        $indice = json_decode((string) file_get_contents($base.'/indice.json'), true);
+        $ruta = $base.DIRECTORY_SEPARATOR.'cumple'.DIRECTORY_SEPARATOR.'01-123100-A'.DIRECTORY_SEPARATOR.'123100A01.xlsx';
 
         if (! is_file($ruta)) {
-            $this->markTestSkipped('Falta el archivo de prueba ' . $ruta);
+            $this->markTestSkipped('Falta el archivo de prueba '.$ruta);
         }
 
         $resultado = app(ValidadorEstadistico::class)->validar($ruta, '123100A01.xlsx');
@@ -262,7 +262,7 @@ class ParidadValidadorTest extends TestCase
             }
         }
 
-        $this->assertSame([], $incumplidas, 'Reglas objetivo que no cumplen: ' . implode(', ', $incumplidas));
+        $this->assertSame([], $incumplidas, 'Reglas objetivo que no cumplen: '.implode(', ', $incumplidas));
         $this->assertGreaterThan(0, $resultado->resumen->evaluadas);
     }
 }

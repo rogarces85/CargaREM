@@ -26,8 +26,7 @@ class CalendarioController extends Controller
     public function __construct(
         private readonly CalendarioService $calendario,
         private readonly Plazos $plazos,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -44,31 +43,31 @@ class CalendarioController extends Controller
 
         for ($mes = 1; $mes <= 12; $mes++) {
             $meses[] = [
-                'mes'     => $mes,
-                'fecha'   => $this->calendario->fechaLimite($anio, $mes),
+                'mes' => $mes,
+                'fecha' => $this->calendario->fechaLimite($anio, $mes),
                 'periodo' => Periodo::where('anio', $anio)->where('mes', $mes)->first(),
             ];
         }
 
         return view('admin.calendario.index', [
-            'anio'               => $anio,
-            'tab'                => $tab,
-            'meses'              => $meses,
-            'feriados'           => Feriado::whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])->orderBy('fecha')->get(),
-            'feriadosDelAnio'    => $this->calendario->hayFeriados($anio),
-            'feriadosSiguiente'  => $this->calendario->hayFeriados($anio + 1),
-            'diferencias'        => $this->plazos->diferencias($anio),
+            'anio' => $anio,
+            'tab' => $tab,
+            'meses' => $meses,
+            'feriados' => Feriado::whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])->orderBy('fecha')->get(),
+            'feriadosDelAnio' => $this->calendario->hayFeriados($anio),
+            'feriadosSiguiente' => $this->calendario->hayFeriados($anio + 1),
+            'diferencias' => $this->plazos->diferencias($anio),
             // Lo que necesita la pestaña de feriados: el listado paginado del
             // año y las columnas de su tabla.
-            'filas'              => Feriado::query()
+            'filas' => Feriado::query()
                 ->whereBetween('fecha', ["{$anio}-01-01", "{$anio}-12-31"])
                 ->orderByDesc('fecha')
                 ->paginate(50, ['*'], 'pagina_feriados'),
-            'columnas'           => Feriado::COLUMNAS,
+            'columnas' => Feriado::COLUMNAS,
 
             // El listado de la pestaña de feriados se pagina aparte de la de
             // plazos: cada una conserva su posición.
-            'paginaFeriados'     => true,
+            'paginaFeriados' => true,
         ]);
     }
 

@@ -118,9 +118,9 @@ class LectorDatos
             $esFormula = is_string($valor) && str_starts_with(trim($valor), '=');
 
             $valores[] = [
-                'celda'     => $celda,
-                'valor'     => $esFormula ? null : $valor,
-                'formula'   => $esFormula,
+                'celda' => $celda,
+                'valor' => $esFormula ? null : $valor,
+                'formula' => $esFormula,
                 'calculado' => null,
             ];
         }

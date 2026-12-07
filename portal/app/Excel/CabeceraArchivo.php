@@ -18,8 +18,7 @@ final class CabeceraArchivo
         public readonly ?string $serie,
         public readonly ?string $version,
         public readonly string $hoja,
-    ) {
-    }
+    ) {}
 
     public function identificable(): bool
     {

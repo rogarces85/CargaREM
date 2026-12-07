@@ -23,10 +23,10 @@ class PerfilTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         $this->usuario = User::factory()->create([
-            'name'     => 'Encargado Prueba',
-            'email'    => 'perfil@example.com',
+            'name' => 'Encargado Prueba',
+            'email' => 'perfil@example.com',
             'password' => Hash::make('ClaveInicial123'),
-            'activo'   => true,
+            'activo' => true,
         ]);
         $this->usuario->assignRole('encargado');
     }
@@ -35,9 +35,9 @@ class PerfilTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->put('/perfil', [
-                'name'                  => 'Encargado Prueba',
-                'actual'                => 'ClaveInicial123',
-                'password'              => 'ClaveNuevaSegura1',
+                'name' => 'Encargado Prueba',
+                'actual' => 'ClaveInicial123',
+                'password' => 'ClaveNuevaSegura1',
                 'password_confirmation' => 'ClaveNuevaSegura1',
             ])
             ->assertRedirect(route('perfil.edit'));
@@ -50,9 +50,9 @@ class PerfilTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->put('/perfil', [
-                'name'                  => 'Encargado Prueba',
-                'actual'                => 'ClaveEquivocada1',
-                'password'              => 'ClaveNuevaSegura1',
+                'name' => 'Encargado Prueba',
+                'actual' => 'ClaveEquivocada1',
+                'password' => 'ClaveNuevaSegura1',
                 'password_confirmation' => 'ClaveNuevaSegura1',
             ])
             ->assertSessionHasErrors('actual');
@@ -64,9 +64,9 @@ class PerfilTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->put('/perfil', [
-                'name'                  => 'Encargado Prueba',
-                'actual'                => 'ClaveInicial123',
-                'password'              => 'corta123',
+                'name' => 'Encargado Prueba',
+                'actual' => 'ClaveInicial123',
+                'password' => 'corta123',
                 'password_confirmation' => 'corta123',
             ])
             ->assertSessionHasErrors('password');
@@ -78,7 +78,7 @@ class PerfilTest extends TestCase
     {
         $this->actingAs($this->usuario)
             ->put('/perfil', [
-                'name'  => 'Encargado Prueba',
+                'name' => 'Encargado Prueba',
                 'email' => 'otro@example.com',
             ])
             ->assertRedirect(route('perfil.edit'));

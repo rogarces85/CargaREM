@@ -10,6 +10,8 @@ namespace App\Validacion;
 final class Severidad
 {
     public const BLOQUEANTE = 'bloqueante';
+
     public const ADVERTENCIA = 'advertencia';
+
     public const INFO = 'info';
 }

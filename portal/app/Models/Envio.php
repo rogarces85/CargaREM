@@ -12,12 +12,17 @@ class Envio extends Model
 {
     use HasFactory;
 
-    public const RECIBIDO    = 'recibido';
-    public const VALIDADO    = 'validado';
+    public const RECIBIDO = 'recibido';
+
+    public const VALIDADO = 'validado';
+
     public const CON_ERRORES = 'con_errores';
+
     public const EN_REVISION = 'en_revision';
-    public const OBSERVADO   = 'observado';
-    public const APROBADO    = 'aprobado';
+
+    public const OBSERVADO = 'observado';
+
+    public const APROBADO = 'aprobado';
 
     public const ESTADOS = [
         self::RECIBIDO, self::VALIDADO, self::CON_ERRORES, self::EN_REVISION,
@@ -35,13 +40,13 @@ class Envio extends Model
     protected function casts(): array
     {
         return [
-            'anio'             => 'integer',
-            'mes'              => 'integer',
-            'fecha_envio'      => 'datetime',
-            'fecha_revision'   => 'datetime',
+            'anio' => 'integer',
+            'mes' => 'integer',
+            'fecha_envio' => 'datetime',
+            'fecha_revision' => 'datetime',
             'fecha_aprobacion' => 'datetime',
-            'fecha_limite'     => 'date',
-            'fuera_de_plazo'   => 'boolean',
+            'fecha_limite' => 'date',
+            'fuera_de_plazo' => 'boolean',
         ];
     }
 

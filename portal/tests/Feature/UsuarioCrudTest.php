@@ -51,11 +51,11 @@ class UsuarioCrudTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/usuarios', [
-                'name'     => 'Nuevo Revisor',
-                'email'    => 'nuevo@ssosorno.cl',
+                'name' => 'Nuevo Revisor',
+                'email' => 'nuevo@ssosorno.cl',
                 'password' => 'ContraseñaLarga123',
-                'rol'      => 'revisor',
-                'activo'   => '1',
+                'rol' => 'revisor',
+                'activo' => '1',
             ])
             ->assertRedirect(route('admin.usuarios.index'));
 
@@ -70,10 +70,10 @@ class UsuarioCrudTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->post('/admin/usuarios', [
-                'name'     => 'Corto',
-                'email'    => 'corto@ssosorno.cl',
+                'name' => 'Corto',
+                'email' => 'corto@ssosorno.cl',
                 'password' => 'corta',
-                'rol'      => 'encargado',
+                'rol' => 'encargado',
             ])
             ->assertSessionHasErrors('password');
     }
@@ -85,9 +85,9 @@ class UsuarioCrudTest extends TestCase
 
         $this->actingAs($this->admin())
             ->put("/admin/usuarios/{$otro->id}", [
-                'name'   => $otro->name,
-                'email'  => $otro->email,
-                'rol'    => 'encargado',
+                'name' => $otro->name,
+                'email' => $otro->email,
+                'rol' => 'encargado',
                 'activo' => '0',
             ])
             ->assertRedirect(route('admin.usuarios.index'));
@@ -101,9 +101,9 @@ class UsuarioCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->put("/admin/usuarios/{$admin->id}", [
-                'name'   => $admin->name,
-                'email'  => $admin->email,
-                'rol'    => 'admin',
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'rol' => 'admin',
                 'activo' => '0',
             ])
             ->assertSessionHasErrors('activo');
@@ -117,9 +117,9 @@ class UsuarioCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->put("/admin/usuarios/{$admin->id}", [
-                'name'   => $admin->name,
-                'email'  => $admin->email,
-                'rol'    => 'encargado',
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'rol' => 'encargado',
                 'activo' => '1',
             ])
             ->assertSessionHasErrors('rol');
@@ -133,10 +133,10 @@ class UsuarioCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->put("/admin/usuarios/{$admin->id}", [
-                'name'     => $admin->name,
-                'email'    => $admin->email,
-                'rol'      => 'admin',
-                'activo'   => '1',
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'rol' => 'admin',
+                'activo' => '1',
                 'password' => 'OtraContraseña123',
             ])
             ->assertSessionHasErrors('password');
@@ -151,10 +151,10 @@ class UsuarioCrudTest extends TestCase
 
         $this->actingAs($this->admin())
             ->put("/admin/usuarios/{$otro->id}", [
-                'name'     => $otro->name,
-                'email'    => $otro->email,
-                'rol'      => 'encargado',
-                'activo'   => '1',
+                'name' => $otro->name,
+                'email' => $otro->email,
+                'rol' => 'encargado',
+                'activo' => '1',
                 'password' => 'NuevaContraseña123',
             ]);
 

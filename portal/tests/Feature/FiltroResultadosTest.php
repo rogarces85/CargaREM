@@ -274,22 +274,22 @@ class FiltroResultadosTest extends TestCase
     private function ejecucion(): ValidadorEjecucion
     {
         return ValidadorEjecucion::create([
-            'usuario_id'      => $this->encargado->id,
+            'usuario_id' => $this->encargado->id,
             'nombre_original' => '123100A09.xlsm',
-            'ruta'            => 'validador/x.xlsm',
-            'sha256'          => str_repeat('a', 64),
-            'tamano_bytes'    => 1024,
-            'reglas_version'  => '2026.09',
-            'hallazgos'       => 2,
-            'bloqueantes'     => 1,
-            'advertencias'    => 0,
-            'duracion_ms'     => 1000,
-            'estado'          => ValidadorEjecucion::CON_HALLAZGOS,
-            'resultado'       => [
+            'ruta' => 'validador/x.xlsm',
+            'sha256' => str_repeat('a', 64),
+            'tamano_bytes' => 1024,
+            'reglas_version' => '2026.09',
+            'hallazgos' => 2,
+            'bloqueantes' => 1,
+            'advertencias' => 0,
+            'duracion_ms' => 1000,
+            'estado' => ValidadorEjecucion::CON_HALLAZGOS,
+            'resultado' => [
                 'metadatos' => ['nombre' => '123100A09.xlsm', 'codigo' => '123100', 'serie' => 'A', 'mes' => '09'],
-                'resumen'   => ['evaluadas' => 2, 'cumplen' => 0, 'hallazgos' => 2, 'porcentaje' => 0.0, 'veredicto' => 'RECHAZADO'],
+                'resumen' => ['evaluadas' => 2, 'cumplen' => 0, 'hallazgos' => 2, 'porcentaje' => 0.0, 'veredicto' => 'RECHAZADO'],
                 'resultados' => $this->resultados(),
-                'hallazgos'  => [
+                'hallazgos' => [
                     $this->resultados()[1],
                     $this->resultados()[2],
                 ],

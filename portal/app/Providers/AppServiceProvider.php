@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Apertura;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Plantilla;
@@ -32,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // `AperturaPolicy` no basta porque el modelo vive en `App\Models` y el
         // descubrimiento por convención ya debería encontrarla, pero se declara
         // explícita para que el lector no tenga que adivinarlo.
-        Gate::policy(\App\Models\Apertura::class, AperturaPolicy::class);
+        Gate::policy(Apertura::class, AperturaPolicy::class);
 
         /*
          * Auditoría de acceso (T-F1-27, principio 21).

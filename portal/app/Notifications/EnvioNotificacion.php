@@ -33,8 +33,7 @@ class EnvioNotificacion extends Notification
         public readonly string $evento,
         public readonly ?User $actor = null,
         public readonly array $extra = [],
-    ) {
-    }
+    ) {}
 
     /**
      * Solo base de datos: el portal es el canal.
@@ -48,19 +47,19 @@ class EnvioNotificacion extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'envio_id'   => $this->envio->id,
-            'evento'     => $this->evento,
-            'tipo'       => $this->tipo(),
-            'alcance'    => $this->alcance(),
-            'series'     => $this->extra['series'] ?? [],
-            'presentes'  => $this->extra['presentes'] ?? null,
-            'exigidas'   => $this->extra['exigidas'] ?? null,
-            'titulo'     => $this->titulo(),
-            'mensaje'    => $this->mensaje(),
-            'periodo'    => sprintf('%02d/%d', $this->envio->mes, $this->envio->anio),
-            'estado'     => $this->envio->estado,
+            'envio_id' => $this->envio->id,
+            'evento' => $this->evento,
+            'tipo' => $this->tipo(),
+            'alcance' => $this->alcance(),
+            'series' => $this->extra['series'] ?? [],
+            'presentes' => $this->extra['presentes'] ?? null,
+            'exigidas' => $this->extra['exigidas'] ?? null,
+            'titulo' => $this->titulo(),
+            'mensaje' => $this->mensaje(),
+            'periodo' => sprintf('%02d/%d', $this->envio->mes, $this->envio->anio),
+            'estado' => $this->envio->estado,
             'establecimiento' => $this->envio->establecimiento?->codigo,
-            'tono'       => $this->tono(),
+            'tono' => $this->tono(),
         ];
     }
 
@@ -68,11 +67,11 @@ class EnvioNotificacion extends Notification
     {
         return match ($this->evento) {
             'subida_serie', 'subida_completa' => 'subida',
-            'enviado_a_revision'             => 'revision',
-            'observado', 'aprobado'          => 'revision',
-            'reabierto'                      => 'revision',
-            'solicitud_reenvio'              => 'revision',
-            default                          => 'envio',
+            'enviado_a_revision' => 'revision',
+            'observado', 'aprobado' => 'revision',
+            'reabierto' => 'revision',
+            'solicitud_reenvio' => 'revision',
+            default => 'envio',
         };
     }
 
@@ -81,9 +80,9 @@ class EnvioNotificacion extends Notification
     {
         return match ($this->evento) {
             'subida_completa' => 'completo',
-            'subida_serie'    => 'serie',
+            'subida_serie' => 'serie',
             'enviado_a_revision' => 'completo',
-            default           => null,
+            default => null,
         };
     }
 
@@ -100,14 +99,14 @@ class EnvioNotificacion extends Notification
     private function titulo(): string
     {
         return match ($this->evento) {
-            'subida_serie'       => 'Serie subida',
-            'subida_completa'    => 'Envío completo',
+            'subida_serie' => 'Serie subida',
+            'subida_completa' => 'Envío completo',
             'enviado_a_revision' => 'Envío pendiente de revisión',
-            'observado'          => 'Envío observado',
-            'aprobado'           => 'Envío aprobado',
-            'reabierto'          => 'Envío reabierto',
-            'solicitud_reenvio'  => 'Le piden volver a subir la estadística',
-            default              => 'Actualización de envío',
+            'observado' => 'Envío observado',
+            'aprobado' => 'Envío aprobado',
+            'reabierto' => 'Envío reabierto',
+            'solicitud_reenvio' => 'Le piden volver a subir la estadística',
+            default => 'Actualización de envío',
         };
     }
 
@@ -130,12 +129,12 @@ class EnvioNotificacion extends Notification
             'subida_completa' => "{$quien} completó las series del período en {$establecimiento}{$cuenta}.",
             'enviado_a_revision' => "{$quien} envió a revisión el período {$establecimiento}. Tiene las series completas por revisar.",
             'observado' => "{$quien} dejó observaciones que debe corregir antes de reenviar."
-                . ($motivo !== '' ? " Motivo: {$motivo}" : ''),
+                .($motivo !== '' ? " Motivo: {$motivo}" : ''),
             'aprobado' => "{$quien} aprobó el envío. No hay nada más que corregir en este período.",
             'reabierto' => "{$quien} reabrió el envío para que vuelva a subir la estadística."
-                . ($motivo !== '' ? " Motivo: {$motivo}" : ''),
+                .($motivo !== '' ? " Motivo: {$motivo}" : ''),
             'solicitud_reenvio' => "{$quien} pide volver a subir la serie {$lista}."
-                . ($motivo !== '' ? " Motivo: {$motivo}" : ''),
+                .($motivo !== '' ? " Motivo: {$motivo}" : ''),
             default => "{$quien} actualizó el estado del envío.",
         };
     }

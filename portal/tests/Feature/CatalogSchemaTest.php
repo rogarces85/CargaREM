@@ -74,9 +74,9 @@ class CatalogSchemaTest extends TestCase
     public function test_el_diccionario_se_consulta_por_anio_serie_y_hoja(): void
     {
         Diccionario::insert([
-            [ 'anio' => 2026, 'serie' => 'A', 'hoja' => 'A01', 'codigo_prestacion' => '01010100', 'linea' => 5, 'inicio' => 'C', 'fin' => 'L'],
-            [ 'anio' => 2026, 'serie' => 'A', 'hoja' => 'A02', 'codigo_prestacion' => '01010101', 'linea' => 6, 'inicio' => 'C', 'fin' => 'L'],
-            [ 'anio' => 2026, 'serie' => 'BS', 'hoja' => 'B01', 'codigo_prestacion' => '02020200', 'linea' => 7, 'inicio' => 'C', 'fin' => 'L'],
+            ['anio' => 2026, 'serie' => 'A', 'hoja' => 'A01', 'codigo_prestacion' => '01010100', 'linea' => 5, 'inicio' => 'C', 'fin' => 'L'],
+            ['anio' => 2026, 'serie' => 'A', 'hoja' => 'A02', 'codigo_prestacion' => '01010101', 'linea' => 6, 'inicio' => 'C', 'fin' => 'L'],
+            ['anio' => 2026, 'serie' => 'BS', 'hoja' => 'B01', 'codigo_prestacion' => '02020200', 'linea' => 7, 'inicio' => 'C', 'fin' => 'L'],
         ]);
 
         $filas = Diccionario::deHoja(2026, 'A', 'A01')->get();

@@ -40,18 +40,18 @@ class MatrizController extends Controller
 
         return view('admin.matriz.form', [
             'establecimiento' => $establecimiento,
-            'series'          => $series,
-            'actuales'        => $actuales,
+            'series' => $series,
+            'actuales' => $actuales,
         ]);
     }
 
     public function update(Request $request, Establecimiento $establecimiento): RedirectResponse
     {
         $datos = $request->validate([
-            'series'                   => ['array'],
-            'series.*.obligatoria'     => ['nullable', 'boolean'],
-            'series.*.vigente_desde'   => ['nullable', 'date'],
-            'series.*.vigente_hasta'   => ['nullable', 'date', 'after_or_equal:series.*.vigente_desde'],
+            'series' => ['array'],
+            'series.*.obligatoria' => ['nullable', 'boolean'],
+            'series.*.vigente_desde' => ['nullable', 'date'],
+            'series.*.vigente_hasta' => ['nullable', 'date', 'after_or_equal:series.*.vigente_desde'],
         ]);
 
         DB::transaction(function () use ($establecimiento, $datos) {
@@ -65,7 +65,7 @@ class MatrizController extends Controller
                 // se la volvía a poner, porque una matriz vacía se interpreta
                 // como «nadie configuró esto».
                 $establecimiento->series()->attach($serieId, [
-                    'obligatoria'   => (bool) ($valores['obligatoria'] ?? false),
+                    'obligatoria' => (bool) ($valores['obligatoria'] ?? false),
                     'vigente_desde' => $valores['vigente_desde'] ?? null,
                     'vigente_hasta' => $valores['vigente_hasta'] ?? null,
                 ]);

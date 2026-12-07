@@ -25,9 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class Plazos
 {
-    public function __construct(private readonly CalendarioService $calendario)
-    {
-    }
+    public function __construct(private readonly CalendarioService $calendario) {}
 
     /**
      * Asegura los doce períodos del año.
@@ -108,10 +106,10 @@ final class Plazos
 
             if ($guardada === null || $guardada !== $calculada) {
                 $diferencias[] = [
-                    'periodo'  => sprintf('%02d/%d', $mes, $anio),
+                    'periodo' => sprintf('%02d/%d', $mes, $anio),
                     'guardada' => $guardada,
                     'calculada' => $calculada,
-                    'manual'   => false,
+                    'manual' => false,
                 ];
             }
         }

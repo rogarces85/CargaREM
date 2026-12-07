@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Envio;
+use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
-use App\Services\EstadoEnvioService;
 use App\Services\ObservacionService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,9 +23,13 @@ class RevisionTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private Serie $serie;
+
     private Envio $envio;
 
     protected function setUp(): void
@@ -101,7 +105,7 @@ class RevisionTest extends TestCase
         $this->assertSame(Envio::OBSERVADO, $this->envio->fresh()->estado);
         $this->assertDatabaseHas('observaciones', [
             'envio_id' => $this->envio->id,
-            'texto'    => 'La hoja A01 viene sin la columna 12.',
+            'texto' => 'La hoja A01 viene sin la columna 12.',
             'resuelta' => false,
         ]);
     }
@@ -120,7 +124,7 @@ class RevisionTest extends TestCase
             'serie_id' => $this->serie->id, 'version' => 1, 'es_vigente' => true,
             'nombre_original' => '123100A09.xlsx', 'ruta' => 'envios/x.xlsx', 'disco' => 'local',
             'sha256' => str_repeat('c', 64), 'tamano_bytes' => 100, 'mime' => 'application/vnd.ms-excel',
-            'estado' => \App\Models\EnvioArchivo::VALIDO,
+            'estado' => EnvioArchivo::VALIDO,
             'subido_por' => $this->encargado->id,
         ]);
     }

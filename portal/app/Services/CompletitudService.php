@@ -25,16 +25,19 @@ use Illuminate\Support\Collection;
 class CompletitudService
 {
     public const SIN_ENVIO = 'sin_envio';
+
     public const SIN_ARCHIVO = 'sin_archivo';
+
     public const CON_ERRORES = 'con_errores';
+
     public const EN_PROCESO = 'en_proceso';
+
     public const APROBADO = 'aprobado';
 
     public function __construct(
         private readonly MatrizSeries $matriz,
         private readonly Alcance $alcance,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{
@@ -52,8 +55,8 @@ class CompletitudService
 
         if ($establecimientos->isEmpty()) {
             return [
-                'filas'   => [],
-                'series'  => collect(),
+                'filas' => [],
+                'series' => collect(),
                 'totales' => [],
                 'resumen' => ['establecimientos' => 0, 'aprobadas' => 0, 'exigidas' => 0],
             ];
@@ -108,21 +111,21 @@ class CompletitudService
 
             $filas[] = [
                 'establecimiento' => $establecimiento,
-                'celdas'          => $celdas,
-                'aprobadas'       => $aprobadas,
-                'exigidas'        => $exigidas->count(),
-                'fuera_de_plazo'  => $envio?->fuera_de_plazo === true,
+                'celdas' => $celdas,
+                'aprobadas' => $aprobadas,
+                'exigidas' => $exigidas->count(),
+                'fuera_de_plazo' => $envio?->fuera_de_plazo === true,
             ];
         }
 
         return [
-            'filas'   => $filas,
-            'series'  => $series,
+            'filas' => $filas,
+            'series' => $series,
             'totales' => $totales,
             'resumen' => [
                 'establecimientos' => $establecimientos->count(),
-                'aprobadas'        => $aprobadasTotal,
-                'exigidas'         => $exigidasTotal,
+                'aprobadas' => $aprobadasTotal,
+                'exigidas' => $exigidasTotal,
             ],
         ];
     }

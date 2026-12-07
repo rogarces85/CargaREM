@@ -18,7 +18,7 @@ class AuthTest extends TestCase
     {
         return User::factory()->create(array_merge([
             'password' => Hash::make('ContraseñaLarga123'),
-            'activo'   => true,
+            'activo' => true,
         ], $atributos));
     }
 
@@ -34,7 +34,7 @@ class AuthTest extends TestCase
         $usuario = $this->usuario(['email' => 'encargado@ssosorno.cl']);
 
         $this->post('/login', [
-            'email'    => 'encargado@ssosorno.cl',
+            'email' => 'encargado@ssosorno.cl',
             'password' => 'ContraseñaLarga123',
         ])->assertRedirect('/panel');
 
@@ -46,7 +46,7 @@ class AuthTest extends TestCase
         $this->usuario(['email' => 'baja@ssosorno.cl', 'activo' => false]);
 
         $this->from('/login')->post('/login', [
-            'email'    => 'baja@ssosorno.cl',
+            'email' => 'baja@ssosorno.cl',
             'password' => 'ContraseñaLarga123',
         ])->assertRedirect('/login');
 
@@ -58,7 +58,7 @@ class AuthTest extends TestCase
         $this->usuario(['email' => 'otro@ssosorno.cl']);
 
         $this->post('/login', [
-            'email'    => 'otro@ssosorno.cl',
+            'email' => 'otro@ssosorno.cl',
             'password' => 'incorrecta',
         ]);
 

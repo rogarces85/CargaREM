@@ -14,8 +14,8 @@ final class RolUi
 {
     public const ETIQUETAS = [
         'encargado' => 'Encargado de establecimiento',
-        'revisor'   => 'Equipo REM',
-        'admin'     => 'Administrador',
+        'revisor' => 'Equipo REM',
+        'admin' => 'Administrador',
     ];
 
     /**
@@ -27,35 +27,35 @@ final class RolUi
      */
     public const TONOS = [
         'encargado' => 'info',
-        'revisor'   => 'ok',
-        'admin'     => 'primary',
+        'revisor' => 'ok',
+        'admin' => 'primary',
     ];
 
     /** Relleno tenue + texto del mismo tono, para acentos y fichas. */
     public const ACENTOS = [
-        'ok'      => 'bg-status-ok/10 text-status-ok-fg',
-        'info'    => 'bg-status-info/10 text-status-info-fg',
-        'warn'    => 'bg-status-warn/10 text-status-warn-fg',
-        'danger'  => 'bg-status-danger/10 text-status-danger-fg',
-        'idle'    => 'bg-status-idle/10 text-status-idle-fg',
+        'ok' => 'bg-status-ok/10 text-status-ok-fg',
+        'info' => 'bg-status-info/10 text-status-info-fg',
+        'warn' => 'bg-status-warn/10 text-status-warn-fg',
+        'danger' => 'bg-status-danger/10 text-status-danger-fg',
+        'idle' => 'bg-status-idle/10 text-status-idle-fg',
         'primary' => 'bg-primary/10 text-primary',
     ];
 
     /** Barra superior de acento, sólida. */
     public const BARRAS = [
-        'ok'      => 'bg-status-ok',
-        'info'    => 'bg-status-info',
-        'warn'    => 'bg-status-warn',
-        'danger'  => 'bg-status-danger',
-        'idle'    => 'bg-status-idle',
+        'ok' => 'bg-status-ok',
+        'info' => 'bg-status-info',
+        'warn' => 'bg-status-warn',
+        'danger' => 'bg-status-danger',
+        'idle' => 'bg-status-idle',
         'primary' => 'bg-primary',
     ];
 
     /** Descripción corta, para la ayuda de un formulario. */
     public const DESCRIPCIONES = [
         'encargado' => 'Sube y corrige la estadística de los establecimientos que tenga asignados.',
-        'revisor'   => 'Revisa, observa y aprueba la estadística de los establecimientos que tenga asignados.',
-        'admin'     => 'Gestiona usuarios, asignaciones, catálogos, períodos y aperturas de plazo.',
+        'revisor' => 'Revisa, observa y aprueba la estadística de los establecimientos que tenga asignados.',
+        'admin' => 'Gestiona usuarios, asignaciones, catálogos, períodos y aperturas de plazo.',
     ];
 
     public static function etiqueta(?string $rol): string

@@ -43,8 +43,8 @@ class CalendarioAutomaticoTest extends TestCase
     {
         // El plazo de diciembre cae en enero del año siguiente: se cargan los
         // dos años porque el de enero es un feriado de 2027.
-        (new FeriadosSeeder())->sembrar(2026);
-        (new FeriadosSeeder())->sembrar(2027);
+        (new FeriadosSeeder)->sembrar(2026);
+        (new FeriadosSeeder)->sembrar(2027);
 
         $esperadas = [
             1 => '2026-02-06',
@@ -72,7 +72,7 @@ class CalendarioAutomaticoTest extends TestCase
 
     public function test_el_plazo_de_2027_incluye_el_feriado_adicional_de_septiembre(): void
     {
-        (new FeriadosSeeder())->sembrar(2027);
+        (new FeriadosSeeder)->sembrar(2027);
 
         $this->assertTrue(
             Feriado::whereDate('fecha', '2027-09-17')->exists(),
@@ -93,7 +93,7 @@ class CalendarioAutomaticoTest extends TestCase
 
     public function test_generar_crea_los_doce_periodos_sin_tocar_estados(): void
     {
-        (new FeriadosSeeder())->sembrar(2026);
+        (new FeriadosSeeder)->sembrar(2026);
 
         // Un período existente y cerrado no debe reabrirse.
         Periodo::create(['anio' => 2026, 'mes' => 1, 'estado' => Periodo::CERRADO]);
@@ -134,7 +134,7 @@ class CalendarioAutomaticoTest extends TestCase
 
     public function test_verificar_detecta_un_desfase(): void
     {
-        (new FeriadosSeeder())->sembrar(2026);
+        (new FeriadosSeeder)->sembrar(2026);
 
         Periodo::create([
             'anio' => 2026, 'mes' => 4, 'estado' => Periodo::ABIERTO,

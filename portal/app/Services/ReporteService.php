@@ -40,7 +40,7 @@ class ReporteService
 
     public function construir(Envio $envio): Spreadsheet
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
 
         $this->hojaResumen($libro->getActiveSheet(), $envio);
         $this->hojaHallazgos($libro->createSheet(), $envio);

@@ -29,10 +29,15 @@ class FlujoRevisionCompletoTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private User $admin;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void
@@ -67,7 +72,7 @@ class FlujoRevisionCompletoTest extends TestCase
 
     private function excel(string $serie, string $marca = 'A'): UploadedFile
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         foreach ([
@@ -90,7 +95,7 @@ class FlujoRevisionCompletoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'periodo'            => '2026-9',
+                'periodo' => '2026-9',
             ])
             ->assertRedirect();
 
@@ -102,7 +107,7 @@ class FlujoRevisionCompletoTest extends TestCase
             $this->actingAs($this->encargado)
                 ->post("/envios/{$envio->id}/archivos", [
                     'serie_id' => $serie->id,
-                    'archivo'  => $this->excel($codigo),
+                    'archivo' => $this->excel($codigo),
                 ])
                 ->assertRedirect();
         }
@@ -122,7 +127,7 @@ class FlujoRevisionCompletoTest extends TestCase
         // 4. El revisor observa la serie A.
         $this->actingAs($this->revisor)
             ->post("/revision/{$envio->id}/observar", [
-                'texto'    => 'La hoja A01 no trae la columna 12.',
+                'texto' => 'La hoja A01 no trae la columna 12.',
                 'serie_id' => $this->serieA->id,
             ])
             ->assertRedirect();
@@ -134,7 +139,7 @@ class FlujoRevisionCompletoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $this->serieA->id,
-                'archivo'  => $this->excel('A', 'corregido'),
+                'archivo' => $this->excel('A', 'corregido'),
             ])
             ->assertRedirect();
 
@@ -200,7 +205,7 @@ class FlujoRevisionCompletoTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'periodo'            => '2026-9',
+                'periodo' => '2026-9',
             ]);
 
         $envio = Envio::latest('id')->firstOrFail();

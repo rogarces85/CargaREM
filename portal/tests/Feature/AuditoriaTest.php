@@ -29,7 +29,7 @@ class AuditoriaTest extends TestCase
     {
         $u = User::factory()->create(array_merge([
             'password' => Hash::make('ContraseñaLarga123'),
-            'activo'   => true,
+            'activo' => true,
         ], $extra));
         $u->assignRole($rol);
 
@@ -45,10 +45,10 @@ class AuditoriaTest extends TestCase
         $fila = AuditoriaService::registrar('prueba.evento', 'Cosa', 7, ['a' => 1]);
 
         $this->assertDatabaseHas('auditoria', [
-            'id'         => $fila->id,
+            'id' => $fila->id,
             'usuario_id' => $usuario->id,
-            'evento'     => 'prueba.evento',
-            'entidad'    => 'Cosa',
+            'evento' => 'prueba.evento',
+            'entidad' => 'Cosa',
             'entidad_id' => '7',
         ]);
         $this->assertSame(['a' => 1], $fila->fresh()->datos);
@@ -77,7 +77,7 @@ class AuditoriaTest extends TestCase
         $this->usuario('encargado', ['email' => 'entra@ssosorno.cl']);
 
         $this->post('/login', [
-            'email'    => 'entra@ssosorno.cl',
+            'email' => 'entra@ssosorno.cl',
             'password' => 'ContraseñaLarga123',
         ]);
 
@@ -87,7 +87,7 @@ class AuditoriaTest extends TestCase
     public function test_el_login_fallido_queda_registrado_con_el_correo(): void
     {
         $this->post('/login', [
-            'email'    => 'noexiste@ssosorno.cl',
+            'email' => 'noexiste@ssosorno.cl',
             'password' => 'mala',
         ]);
 
@@ -105,14 +105,14 @@ class AuditoriaTest extends TestCase
         $periodo = Periodo::create(['anio' => 2026, 'mes' => 12, 'estado' => Periodo::ABIERTO]);
 
         $this->assertDatabaseHas('auditoria', [
-            'evento'  => 'catalogo.creado',
+            'evento' => 'catalogo.creado',
             'entidad' => 'Periodo',
         ]);
 
         $periodo->update(['estado' => Periodo::CERRADO]);
 
         $this->assertDatabaseHas('auditoria', [
-            'evento'  => 'catalogo.actualizado',
+            'evento' => 'catalogo.actualizado',
             'entidad' => 'Periodo',
         ]);
     }

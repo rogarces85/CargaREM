@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Establecimiento;
+use App\Models\Servicio;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
 class EstablecimientoController extends CatalogoController
 {
-    protected string $modelo = \App\Models\Establecimiento::class;
+    protected string $modelo = Establecimiento::class;
+
     protected string $ruta = 'admin.establecimientos';
+
     protected string $titulo = 'Establecimientos';
 
     protected array $columnas = ['Código' => 'codigo', 'Nombre' => 'nombre', 'Tipo' => 'tipo', 'Activo' => 'activo'];
@@ -26,10 +30,10 @@ class EstablecimientoController extends CatalogoController
         return [
             ...$this->campos,
             [
-                'name'    => 'servicio_id',
-                'label'   => 'Servicio de Salud',
-                'type'    => 'select',
-                'options' => \App\Models\Servicio::orderBy('codigo')->pluck('nombre', 'id')->all(),
+                'name' => 'servicio_id',
+                'label' => 'Servicio de Salud',
+                'type' => 'select',
+                'options' => Servicio::orderBy('codigo')->pluck('nombre', 'id')->all(),
             ],
         ];
     }
@@ -37,11 +41,11 @@ class EstablecimientoController extends CatalogoController
     protected function reglas(?Model $registro): array
     {
         return [
-            'codigo'      => ['required', 'string', 'max:20', Rule::unique('establecimientos', 'codigo')->ignore($registro?->getKey())],
-            'nombre'      => ['required', 'string', 'max:200'],
-            'tipo'        => ['nullable', 'string', 'max:50'],
+            'codigo' => ['required', 'string', 'max:20', Rule::unique('establecimientos', 'codigo')->ignore($registro?->getKey())],
+            'nombre' => ['required', 'string', 'max:200'],
+            'tipo' => ['nullable', 'string', 'max:50'],
             'servicio_id' => ['nullable', 'integer', 'exists:servicios,id'],
-            'activo'      => ['boolean'],
+            'activo' => ['boolean'],
         ];
     }
 }

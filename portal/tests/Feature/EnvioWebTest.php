@@ -9,6 +9,7 @@ use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
+use App\Services\EstadoEnvioService;
 use App\Validacion\ValidadorArchivo;
 use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
@@ -29,8 +30,11 @@ class EnvioWebTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private Serie $serie;
 
     protected function setUp(): void
@@ -58,7 +62,7 @@ class EnvioWebTest extends TestCase
 
     private function excel(string $nombre = '123100A09.xlsx'): UploadedFile
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE A', 'A9' => 'Version 1.2'] as $c => $v) {
@@ -95,15 +99,15 @@ class EnvioWebTest extends TestCase
         $this->actingAs($this->encargado)
             ->post('/envios', [
                 'establecimiento_id' => $this->establecimiento->id,
-                'periodo'            => '2026-9',
+                'periodo' => '2026-9',
             ])
             ->assertRedirect();
 
         $this->assertDatabaseHas('envios', [
             'establecimiento_id' => $this->establecimiento->id,
-            'anio'               => 2026,
-            'mes'                => 9,
-            'estado'             => 'recibido',
+            'anio' => 2026,
+            'mes' => 9,
+            'estado' => 'recibido',
         ]);
     }
 
@@ -140,7 +144,7 @@ class EnvioWebTest extends TestCase
         $serieBS = Serie::create(['codigo' => 'BS', 'nombre' => 'SERIE BS', 'orden' => 2]);
 
         $this->establecimiento->series()->attach($serieBS->id, [
-            'obligatoria'   => true,
+            'obligatoria' => true,
             'vigente_hasta' => '2026-08-31',
         ]);
 
@@ -162,7 +166,7 @@ class EnvioWebTest extends TestCase
 
         // Vigente justo hasta el último día del período del envío (9/2026).
         $this->establecimiento->series()->attach($serieBS->id, [
-            'obligatoria'   => true,
+            'obligatoria' => true,
             'vigente_hasta' => '2026-09-30',
         ]);
 
@@ -181,7 +185,7 @@ class EnvioWebTest extends TestCase
         $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $this->serie->id,
-                'archivo'  => $this->excel(),
+                'archivo' => $this->excel(),
             ])
             ->assertRedirect(route('envios.show', $envio));
 
@@ -198,7 +202,7 @@ class EnvioWebTest extends TestCase
         $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $this->serie->id,
-                'archivo'  => UploadedFile::fake()->createWithContent('notas.xlsx', 'no soy un excel'),
+                'archivo' => UploadedFile::fake()->createWithContent('notas.xlsx', 'no soy un excel'),
             ])
             ->assertSessionHasErrors('archivo');
 
@@ -215,7 +219,7 @@ class EnvioWebTest extends TestCase
         $respuesta = $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $this->serie->id,
-                'archivo'  => $this->excel('999999A09.xlsx'),
+                'archivo' => $this->excel('999999A09.xlsx'),
             ]);
 
         $respuesta->assertSessionHasErrors('archivo');
@@ -249,7 +253,7 @@ class EnvioWebTest extends TestCase
         $respuesta = $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/archivos", [
                 'serie_id' => $this->serie->id,
-                'archivo'  => $this->excel(),
+                'archivo' => $this->excel(),
             ]);
 
         // Lo que fallaba: un 500. Ahora es un redirect con el error en sesión.
@@ -319,7 +323,7 @@ class EnvioWebTest extends TestCase
         $envio = app(EnvioService::class)->crear($this->establecimiento, 2026, 9, $this->encargado);
         app(EnvioService::class)->subirVersion($envio, $this->serie, $this->excel(), $this->encargado);
         app(EnvioService::class)->revalidar($envio);
-        app(\App\Services\EstadoEnvioService::class)->recalcular($envio->fresh());
+        app(EstadoEnvioService::class)->recalcular($envio->fresh());
 
         $this->actingAs($this->encargado)
             ->post("/envios/{$envio->id}/transicion", ['accion' => 'enviar'])

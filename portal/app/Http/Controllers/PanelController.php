@@ -15,9 +15,7 @@ use Illuminate\View\View;
  */
 class PanelController extends Controller
 {
-    public function __construct(private readonly PanelService $panel)
-    {
-    }
+    public function __construct(private readonly PanelService $panel) {}
 
     public function index(Request $request): View
     {

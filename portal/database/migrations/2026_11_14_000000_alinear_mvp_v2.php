@@ -32,7 +32,7 @@ return new class extends Migration
 
         foreach ([
             'envio_archivos' => 'envio_archivos_snapshot_id_foreign',
-            'plantillas'     => 'plantillas_snapshot_id_foreign',
+            'plantillas' => 'plantillas_snapshot_id_foreign',
         ] as $tabla => $claveForanea) {
             if (! Schema::hasColumn($tabla, 'snapshot_id')) {
                 continue;

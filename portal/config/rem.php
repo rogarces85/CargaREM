@@ -20,20 +20,20 @@ return [
     | se valida en código para que ambos entornos se comporten igual.
     */
     'archivos' => [
-        'max_kb'      => (int) env('REM_MAX_ARCHIVO_KB', 2048),
+        'max_kb' => (int) env('REM_MAX_ARCHIVO_KB', 2048),
         'extensiones' => ['xls', 'xlsx', 'xlsm'],
-        'disco'       => 'local',
-        'ruta'        => 'envios',
+        'disco' => 'local',
+        'ruta' => 'envios',
     ],
 
     /*
     | Presupuesto de validación (Constitución, principio 25).
     */
     'validacion' => [
-        'timeout_segundos'      => 90,
-        'memoria_mb'            => 512,
-        'concurrentes'          => 2,
-        'espera_lock_segundos'  => 10,
+        'timeout_segundos' => 90,
+        'memoria_mb' => 512,
+        'concurrentes' => 2,
+        'espera_lock_segundos' => 10,
     ],
 
     /*

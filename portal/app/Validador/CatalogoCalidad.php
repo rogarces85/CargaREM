@@ -27,8 +27,7 @@ final class CatalogoCalidad
         public readonly string $version,
         public readonly array $reglasPorHoja,
         public readonly string $ruta,
-    ) {
-    }
+    ) {}
 
     public static function desdeArchivo(?string $ruta = null): self
     {
@@ -36,7 +35,7 @@ final class CatalogoCalidad
 
         if (! is_readable($ruta)) {
             throw new \RuntimeException(
-                'No se encontró el archivo de reglas del Validador en ' . $ruta . '.'
+                'No se encontró el archivo de reglas del Validador en '.$ruta.'.'
             );
         }
 
@@ -130,7 +129,7 @@ final class CatalogoCalidad
      */
     private static function leerVersion(string $rutaReglas): string
     {
-        $manifiesto = dirname($rutaReglas) . DIRECTORY_SEPARATOR . 'catalogo-meta.json';
+        $manifiesto = dirname($rutaReglas).DIRECTORY_SEPARATOR.'catalogo-meta.json';
 
         if (! is_readable($manifiesto)) {
             return 'sin versión';

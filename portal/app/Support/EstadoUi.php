@@ -22,43 +22,43 @@ class EstadoUi
     /** Etiqueta y tono por valor de estado. */
     public const MAPA = [
         // Envío
-        'recibido'     => ['etiqueta' => 'Recibido', 'tono' => 'info'],
-        'validado'     => ['etiqueta' => 'Validado', 'tono' => 'info'],
-        'con_errores'  => ['etiqueta' => 'Con errores', 'tono' => 'danger'],
-        'en_revision'  => ['etiqueta' => 'En revisión', 'tono' => 'warn'],
-        'observado'    => ['etiqueta' => 'Observado', 'tono' => 'warn'],
-        'aprobado'     => ['etiqueta' => 'Aprobado', 'tono' => 'ok'],
+        'recibido' => ['etiqueta' => 'Recibido', 'tono' => 'info'],
+        'validado' => ['etiqueta' => 'Validado', 'tono' => 'info'],
+        'con_errores' => ['etiqueta' => 'Con errores', 'tono' => 'danger'],
+        'en_revision' => ['etiqueta' => 'En revisión', 'tono' => 'warn'],
+        'observado' => ['etiqueta' => 'Observado', 'tono' => 'warn'],
+        'aprobado' => ['etiqueta' => 'Aprobado', 'tono' => 'ok'],
 
         // Archivo
-        'subido'       => ['etiqueta' => 'Subido', 'tono' => 'info'],
-        'validando'    => ['etiqueta' => 'Validando', 'tono' => 'info'],
-        'valido'       => ['etiqueta' => 'Válido', 'tono' => 'ok'],
-        'reemplazado'  => ['etiqueta' => 'Reemplazado', 'tono' => 'idle'],
+        'subido' => ['etiqueta' => 'Subido', 'tono' => 'info'],
+        'validando' => ['etiqueta' => 'Validando', 'tono' => 'info'],
+        'valido' => ['etiqueta' => 'Válido', 'tono' => 'ok'],
+        'reemplazado' => ['etiqueta' => 'Reemplazado', 'tono' => 'idle'],
 
         // Completitud
-        'sin_envio'    => ['etiqueta' => 'Sin envío', 'tono' => 'idle'],
-        'sin_archivo'  => ['etiqueta' => 'Sin archivo', 'tono' => 'idle'],
-        'en_proceso'   => ['etiqueta' => 'En proceso', 'tono' => 'warn'],
-        'no_aplica'    => ['etiqueta' => 'No aplica', 'tono' => 'none'],
+        'sin_envio' => ['etiqueta' => 'Sin envío', 'tono' => 'idle'],
+        'sin_archivo' => ['etiqueta' => 'Sin archivo', 'tono' => 'idle'],
+        'en_proceso' => ['etiqueta' => 'En proceso', 'tono' => 'warn'],
+        'no_aplica' => ['etiqueta' => 'No aplica', 'tono' => 'none'],
 
         // Severidad de validación
-        'bloqueante'   => ['etiqueta' => 'Bloqueante', 'tono' => 'danger'],
+        'bloqueante' => ['etiqueta' => 'Bloqueante', 'tono' => 'danger'],
         'advertencia' => ['etiqueta' => 'Advertencia', 'tono' => 'warn'],
 
         // Período
-        'abierto'      => ['etiqueta' => 'Abierto', 'tono' => 'ok'],
-        'cerrado'      => ['etiqueta' => 'Cerrado', 'tono' => 'idle'],
+        'abierto' => ['etiqueta' => 'Abierto', 'tono' => 'ok'],
+        'cerrado' => ['etiqueta' => 'Cerrado', 'tono' => 'idle'],
 
         // Apertura de plazo (v3)
-        'pendiente'    => ['etiqueta' => 'Pendiente', 'tono' => 'warn'],
-        'aprobada'     => ['etiqueta' => 'Aprobada', 'tono' => 'ok'],
-        'rechazada'    => ['etiqueta' => 'Rechazada', 'tono' => 'danger'],
-        'anulada'      => ['etiqueta' => 'Anulada', 'tono' => 'idle'],
+        'pendiente' => ['etiqueta' => 'Pendiente', 'tono' => 'warn'],
+        'aprobada' => ['etiqueta' => 'Aprobada', 'tono' => 'ok'],
+        'rechazada' => ['etiqueta' => 'Rechazada', 'tono' => 'danger'],
+        'anulada' => ['etiqueta' => 'Anulada', 'tono' => 'idle'],
 
         // Validador (v3)
         'sin_hallazgos' => ['etiqueta' => 'Sin hallazgos', 'tono' => 'ok'],
         'con_hallazgos' => ['etiqueta' => 'Con hallazgos', 'tono' => 'warn'],
-        'fallido'       => ['etiqueta' => 'Fallido', 'tono' => 'danger'],
+        'fallido' => ['etiqueta' => 'Fallido', 'tono' => 'danger'],
     ];
 
     /**
@@ -76,7 +76,7 @@ class EstadoUi
 
         return self::MAPA[$valor] ?? [
             'etiqueta' => ucfirst(str_replace('_', ' ', $valor)),
-            'tono'     => 'idle',
+            'tono' => 'idle',
         ];
     }
 

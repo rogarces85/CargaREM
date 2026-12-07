@@ -21,8 +21,7 @@ class CompletitudController extends Controller
     public function __construct(
         private readonly CompletitudService $completitud,
         private readonly Alcance $alcance,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -40,12 +39,12 @@ class CompletitudController extends Controller
         );
 
         return view('completitud.index', [
-            'matriz'           => $matriz,
-            'anio'             => $anio,
-            'mes'              => $mes,
+            'matriz' => $matriz,
+            'anio' => $anio,
+            'mes' => $mes,
             'establecimientos' => $this->establecimientosDelAlcance($request),
-            'periodos'         => Periodo::orderByDesc('anio')->orderByDesc('mes')->limit(24)->get(),
-            'filtros'          => $request->only(['anio', 'mes', 'establecimiento_id']),
+            'periodos' => Periodo::orderByDesc('anio')->orderByDesc('mes')->limit(24)->get(),
+            'filtros' => $request->only(['anio', 'mes', 'establecimiento_id']),
         ]);
     }
 

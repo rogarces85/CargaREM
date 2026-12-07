@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Serie;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
 class SerieController extends CatalogoController
 {
-    protected string $modelo = \App\Models\Serie::class;
+    protected string $modelo = Serie::class;
+
     protected string $ruta = 'admin.series';
+
     protected string $titulo = 'Series';
 
     protected array $columnas = ['Código' => 'codigo', 'Nombre' => 'nombre', 'Orden' => 'orden', 'Activo' => 'activo'];
@@ -25,7 +28,7 @@ class SerieController extends CatalogoController
         return [
             'codigo' => ['required', 'string', 'max:5', Rule::unique('series', 'codigo')->ignore($registro?->getKey())],
             'nombre' => ['required', 'string', 'max:100'],
-            'orden'  => ['nullable', 'integer', 'min:0'],
+            'orden' => ['nullable', 'integer', 'min:0'],
             'activo' => ['boolean'],
         ];
     }

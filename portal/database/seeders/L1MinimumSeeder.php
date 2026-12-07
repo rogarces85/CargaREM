@@ -86,9 +86,9 @@ class L1MinimumSeeder extends Seeder
             $establecimientos[] = Establecimiento::firstOrCreate(
                 ['codigo' => $datos['codigo']],
                 [
-                    'nombre'      => $datos['nombre'],
-                    'comuna'      => $datos['comuna'],
-                    'activo'      => true,
+                    'nombre' => $datos['nombre'],
+                    'comuna' => $datos['comuna'],
+                    'activo' => true,
                     'servicio_id' => $servicio->id,
                 ]
             );
@@ -130,7 +130,7 @@ class L1MinimumSeeder extends Seeder
                     }
 
                     $establecimiento->series()->attach($serie->id, [
-                        'obligatoria'   => true,
+                        'obligatoria' => true,
                         // `null` y no una fecha: la regla es «rige desde
                         // siempre». El importador usa el mismo valor; antes
                         // había dos criterios para la misma noción y un período
@@ -149,7 +149,7 @@ class L1MinimumSeeder extends Seeder
      * Los usuarios de prueba pertenecen al Servicio sembrado: sin eso el
      * revisor no vería ningún envío.
      *
-     * @param list<Establecimiento> $establecimientos
+     * @param  list<Establecimiento>  $establecimientos
      */
     private function usuarios(array $establecimientos, Servicio $servicio): void
     {

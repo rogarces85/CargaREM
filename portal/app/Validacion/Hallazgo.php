@@ -19,8 +19,7 @@ final class Hallazgo
         public readonly ?string $celda = null,
         public readonly ?string $valor = null,
         public readonly ?string $regla = null,
-    ) {
-    }
+    ) {}
 
     public function esBloqueante(): bool
     {
@@ -32,14 +31,14 @@ final class Hallazgo
     {
         return [
             'envio_archivo_id' => $archivoId,
-            'etapa'            => $this->etapa,
-            'codigo'           => $this->codigo,
-            'severidad'        => $this->severidad,
-            'regla'            => $this->regla,
-            'mensaje'          => mb_substr($this->mensaje, 0, 500),
-            'hoja'             => $this->hoja,
-            'celda'            => $this->celda,
-            'valor'            => $this->valor !== null ? mb_substr($this->valor, 0, 255) : null,
+            'etapa' => $this->etapa,
+            'codigo' => $this->codigo,
+            'severidad' => $this->severidad,
+            'regla' => $this->regla,
+            'mensaje' => mb_substr($this->mensaje, 0, 500),
+            'hoja' => $this->hoja,
+            'celda' => $this->celda,
+            'valor' => $this->valor !== null ? mb_substr($this->valor, 0, 255) : null,
         ];
     }
 }

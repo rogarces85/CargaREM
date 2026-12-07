@@ -7,7 +7,6 @@ use App\Exceptions\EnvioInvalidoException;
 use App\Models\Envio;
 use App\Models\EnvioArchivo;
 use App\Models\User;
-use App\Services\Notificador;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,9 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 class EstadoEnvioService
 {
-    public function __construct(private readonly MatrizSeries $matriz)
-    {
-    }
+    public function __construct(private readonly MatrizSeries $matriz) {}
 
     /**
      * Transiciones que una persona puede ejecutar.
@@ -36,12 +33,12 @@ class EstadoEnvioService
      * anulación.
      */
     private const PERMITIDAS = [
-        Envio::RECIBIDO    => [Envio::EN_REVISION],
-        Envio::VALIDADO    => [Envio::EN_REVISION],
+        Envio::RECIBIDO => [Envio::EN_REVISION],
+        Envio::VALIDADO => [Envio::EN_REVISION],
         Envio::CON_ERRORES => [],
         Envio::EN_REVISION => [Envio::OBSERVADO, Envio::APROBADO],
-        Envio::OBSERVADO   => [Envio::RECIBIDO],
-        Envio::APROBADO    => [],
+        Envio::OBSERVADO => [Envio::RECIBIDO],
+        Envio::APROBADO => [],
     ];
 
     /**
@@ -65,7 +62,7 @@ class EstadoEnvioService
         // Cuenta archivos sin validar como pendientes, no como válidos: un
         // envío a medio validar no está validado.
         $sinValidar = $archivos->contains(
-            fn ($a) => ! in_array($a->estado, [\App\Models\EnvioArchivo::VALIDO, \App\Models\EnvioArchivo::CON_ERRORES], true)
+            fn ($a) => ! in_array($a->estado, [EnvioArchivo::VALIDO, EnvioArchivo::CON_ERRORES], true)
         );
 
         if ($sinValidar) {
@@ -73,7 +70,7 @@ class EstadoEnvioService
         }
 
         $hayBloqueantes = $envio->validaciones()->where('severidad', 'bloqueante')->exists()
-            || $archivos->contains(fn ($a) => $a->estado === \App\Models\EnvioArchivo::CON_ERRORES);
+            || $archivos->contains(fn ($a) => $a->estado === EnvioArchivo::CON_ERRORES);
 
         return $this->fijar(
             $envio,
@@ -113,8 +110,8 @@ class EstadoEnvioService
 
             match ($nuevo) {
                 Envio::EN_REVISION => $envio->fecha_revision = now(),
-                Envio::APROBADO    => $envio->fecha_aprobacion = now(),
-                default            => null,
+                Envio::APROBADO => $envio->fecha_aprobacion = now(),
+                default => null,
             };
 
             $envio->save();
@@ -127,14 +124,14 @@ class EstadoEnvioService
 
             $envio->transiciones()->create([
                 'estado_anterior' => $anterior,
-                'estado_nuevo'    => $nuevo,
-                'actor_id'        => $actor->id,
-                'motivo'          => $motivo,
+                'estado_nuevo' => $nuevo,
+                'actor_id' => $actor->id,
+                'motivo' => $motivo,
             ]);
 
             AuditoriaService::registrarSobre('envio.transicion', $envio, [
-                'de'     => $anterior,
-                'a'      => $nuevo,
+                'de' => $anterior,
+                'a' => $nuevo,
                 'motivo' => $motivo,
             ]);
 
@@ -157,9 +154,9 @@ class EstadoEnvioService
     {
         $evento = match ($nuevo) {
             Envio::EN_REVISION => 'enviado_a_revision',
-            Envio::OBSERVADO   => 'observado',
-            Envio::APROBADO    => 'aprobado',
-            default            => null,
+            Envio::OBSERVADO => 'observado',
+            Envio::APROBADO => 'aprobado',
+            default => null,
         };
 
         if ($evento === null) {
@@ -212,14 +209,14 @@ class EstadoEnvioService
 
             $envio->transiciones()->create([
                 'estado_anterior' => $anterior,
-                'estado_nuevo'    => Envio::OBSERVADO,
-                'actor_id'        => $actor->id,
-                'motivo'          => 'Reapertura: ' . $motivo,
+                'estado_nuevo' => Envio::OBSERVADO,
+                'actor_id' => $actor->id,
+                'motivo' => 'Reapertura: '.$motivo,
             ]);
 
             AuditoriaService::registrarSobre('envio.reabierto', $envio, [
-                'de'     => $anterior,
-                'a'      => Envio::OBSERVADO,
+                'de' => $anterior,
+                'a' => Envio::OBSERVADO,
                 'motivo' => $motivo,
             ]);
 
@@ -269,7 +266,7 @@ class EstadoEnvioService
         // haya regenerado.
         $bloqueantes = $envio->archivos()->where('es_vigente', true)
             ->where(function ($q) {
-                $q->where('estado', \App\Models\EnvioArchivo::CON_ERRORES)
+                $q->where('estado', EnvioArchivo::CON_ERRORES)
                     ->orWhereHas('validaciones', fn ($v) => $v->where('severidad', 'bloqueante'));
             })
             ->count()
@@ -320,9 +317,9 @@ class EstadoEnvioService
 
             $envio->transiciones()->create([
                 'estado_anterior' => $anterior,
-                'estado_nuevo'    => Envio::RECIBIDO,
-                'actor_id'        => $actor->id,
-                'motivo'          => $motivo,
+                'estado_nuevo' => Envio::RECIBIDO,
+                'actor_id' => $actor->id,
+                'motivo' => $motivo,
             ]);
 
             AuditoriaService::registrarSobre('envio.reenvio', $envio, ['de' => $anterior, 'a' => Envio::RECIBIDO]);
@@ -354,9 +351,9 @@ class EstadoEnvioService
 
             $envio->transiciones()->create([
                 'estado_anterior' => $anterior,
-                'estado_nuevo'    => $nuevo,
-                'actor_id'        => null,
-                'motivo'          => $motivo ?? 'Recalculado por el sistema.',
+                'estado_nuevo' => $nuevo,
+                'actor_id' => null,
+                'motivo' => $motivo ?? 'Recalculado por el sistema.',
             ]);
 
             AuditoriaService::registrarSobre('envio.recalculado', $envio, ['de' => $anterior, 'a' => $nuevo]);

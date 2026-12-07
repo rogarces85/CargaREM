@@ -28,8 +28,7 @@ class AsignacionController extends Controller
     public function __construct(
         private readonly Alcance $alcance,
         private readonly Avisar $avisar,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -46,9 +45,9 @@ class AsignacionController extends Controller
             ->get();
 
         return view('admin.asignaciones.index', [
-            'usuarios'         => $usuarios,
-            'rol'              => $roles,
-            'sinAsignacion'    => $usuarios->where('establecimientos_count', 0),
+            'usuarios' => $usuarios,
+            'rol' => $roles,
+            'sinAsignacion' => $usuarios->where('establecimientos_count', 0),
             'totalEstablecimientos' => Establecimiento::where('activo', true)->count(),
         ]);
     }
@@ -69,8 +68,8 @@ class AsignacionController extends Controller
             ->groupBy(fn (Establecimiento $e) => $e->comuna ?: 'Sin comuna');
 
         return view('admin.asignaciones.form', [
-            'usuario'          => $usuario,
-            'asignados'        => $asignados,
+            'usuario' => $usuario,
+            'asignados' => $asignados,
             'establecimientos' => $establecimientos,
         ]);
     }
@@ -80,7 +79,7 @@ class AsignacionController extends Controller
         abort_unless($usuario->hasAnyRole(['revisor', 'encargado']), 404);
 
         $datos = $request->validate([
-            'establecimientos'   => ['array'],
+            'establecimientos' => ['array'],
             'establecimientos.*' => ['integer', 'exists:establecimientos,id'],
         ], [
             'establecimientos.*.exists' => 'Uno de los establecimientos ya no existe en el catálogo.',
@@ -105,15 +104,15 @@ class AsignacionController extends Controller
         } elseif ($usuario->hasRole('revisor')) {
             $this->avisar->enviar([$usuario], 'asignacion', [
                 'usuario' => $usuario->name,
-                'establecimiento' => $cantidad . ' establecimiento(s)',
+                'establecimiento' => $cantidad.' establecimiento(s)',
                 'periodo' => 'reparto vigente',
                 'url' => route('revision.index'),
             ]);
         }
 
         $mensaje = $cantidad === 0
-            ? 'Asignación guardada, pero ' . $usuario->name . ' quedó sin establecimientos: no verá ningún dato.'
-            : 'Asignación guardada: ' . $cantidad . ' establecimiento(s).';
+            ? 'Asignación guardada, pero '.$usuario->name.' quedó sin establecimientos: no verá ningún dato.'
+            : 'Asignación guardada: '.$cantidad.' establecimiento(s).';
 
         return redirect()
             ->route('admin.asignaciones.index', ['rol' => $usuario->getRoleNames()->first()])

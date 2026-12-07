@@ -13,7 +13,6 @@ use App\Services\EnvioService;
 use App\Services\EstadoEnvioService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -25,8 +24,11 @@ class EstadoEnvioTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $encargado;
+
     private User $revisor;
+
     private EnvioArchivo $archivo;
 
     protected function setUp(): void
@@ -94,10 +96,10 @@ class EstadoEnvioTest extends TestCase
         $this->estados()->recalcular($this->envio);
 
         $this->assertDatabaseHas('envio_transiciones', [
-            'envio_id'        => $this->envio->id,
+            'envio_id' => $this->envio->id,
             'estado_anterior' => 'recibido',
-            'estado_nuevo'    => 'validado',
-            'actor_id'        => null,
+            'estado_nuevo' => 'validado',
+            'actor_id' => null,
         ]);
     }
 

@@ -106,7 +106,7 @@ class Carga extends Command
             $proceso = proc_open(
                 [$php, $artisan, 'rem:validar', $archivo],
                 [1 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w'],
-                 2 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w']],
+                    2 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w']],
                 $tubos,
                 base_path()
             );

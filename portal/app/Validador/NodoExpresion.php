@@ -27,6 +27,5 @@ final class NodoExpresion
         public readonly ?string $ref = null,
         public readonly ?string $desde = null,
         public readonly ?string $hasta = null,
-    ) {
-    }
+    ) {}
 }

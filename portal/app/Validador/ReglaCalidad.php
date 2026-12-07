@@ -24,7 +24,9 @@ final class ReglaCalidad
 
     /** Severidades del catálogo. */
     public const ERROR = 'ERROR';
+
     public const REVISAR = 'REVISAR';
+
     public const INDICADOR = 'INDICADOR';
 
     public const SEVERIDADES = [self::ERROR, self::REVISAR, self::INDICADOR];
@@ -59,8 +61,7 @@ final class ReglaCalidad
         public readonly bool $omitirSiCondicionNoCumple = false,
         public readonly bool $omitirSiSinActividad = false,
         public readonly ?string $correccion = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $datos
@@ -77,7 +78,7 @@ final class ReglaCalidad
 
         if (! in_array($tipo, self::TIPOS, true)) {
             throw new \RuntimeException(
-                "La regla {$id} declara un tipo desconocido: «{$tipo}». Admitidos: " . implode(', ', self::TIPOS) . '.'
+                "La regla {$id} declara un tipo desconocido: «{$tipo}». Admitidos: ".implode(', ', self::TIPOS).'.'
             );
         }
 
@@ -85,7 +86,7 @@ final class ReglaCalidad
 
         if (! in_array($severidad, self::SEVERIDADES, true)) {
             throw new \RuntimeException(
-                "La regla {$id} declara una severidad desconocida: «{$severidad}». Admitidas: " . implode(', ', self::SEVERIDADES) . '.'
+                "La regla {$id} declara una severidad desconocida: «{$severidad}». Admitidas: ".implode(', ', self::SEVERIDADES).'.'
             );
         }
 
@@ -93,7 +94,7 @@ final class ReglaCalidad
 
         if (! in_array($operador, self::OPERADORES, true)) {
             throw new \RuntimeException(
-                "La regla {$id} declara un operador desconocido: «{$operador}». Admitidos: " . implode(' ', self::OPERADORES) . '.'
+                "La regla {$id} declara un operador desconocido: «{$operador}». Admitidos: ".implode(' ', self::OPERADORES).'.'
             );
         }
 
@@ -121,8 +122,8 @@ final class ReglaCalidad
         if (isset($datos['condicion_previa']) && is_array($datos['condicion_previa'])) {
             $condicion = [
                 'expresion' => (string) ($datos['condicion_previa']['expresion'] ?? ''),
-                'operador'  => (string) ($datos['condicion_previa']['operador'] ?? '>'),
-                'valor'     => (float) ($datos['condicion_previa']['valor'] ?? 0),
+                'operador' => (string) ($datos['condicion_previa']['operador'] ?? '>'),
+                'valor' => (float) ($datos['condicion_previa']['valor'] ?? 0),
             ];
         }
 

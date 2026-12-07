@@ -19,11 +19,15 @@ class Apertura extends Model
     use HasFactory;
 
     public const PENDIENTE = 'pendiente';
+
     public const APROBADA = 'aprobada';
+
     public const RECHAZADA = 'rechazada';
+
     public const ANULADA = 'anulada';
 
     public const ORIGEN_SOLICITUD = 'solicitud';
+
     public const ORIGEN_ADMIN = 'admin';
 
     public const ESTADOS = [
@@ -43,9 +47,9 @@ class Apertura extends Model
     protected function casts(): array
     {
         return [
-            'anio'         => 'integer',
-            'mes'          => 'integer',
-            'resuelto_en'  => 'datetime',
+            'anio' => 'integer',
+            'mes' => 'integer',
+            'resuelto_en' => 'datetime',
             'vigente_hasta' => 'date',
         ];
     }

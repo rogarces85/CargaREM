@@ -26,8 +26,11 @@ class NotificacionTest extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private User $encargado;
+
     private User $revisor;
+
     private User $admin;
 
     protected function setUp(): void
@@ -142,7 +145,8 @@ class NotificacionTest extends TestCase
 
         // Notificador que explota: el estado igual tiene que cambiar.
         $this->app->bind(Notificador::class, function () {
-            return new class extends Notificador {
+            return new class extends Notificador
+            {
                 public function enviar(Envio $envio, string $evento, ?User $actor = null, array $extra = []): array
                 {
                     throw new \RuntimeException('la notificación falló');

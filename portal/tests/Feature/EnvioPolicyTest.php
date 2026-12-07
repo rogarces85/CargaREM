@@ -34,9 +34,9 @@ class EnvioPolicyTest extends TestCase
     {
         return Envio::create([
             'establecimiento_id' => $establecimiento->id,
-            'anio'               => 2026,
-            'mes'                => $mes,
-            'estado'             => Envio::RECIBIDO,
+            'anio' => 2026,
+            'mes' => $mes,
+            'estado' => Envio::RECIBIDO,
         ]);
     }
 
@@ -141,6 +141,7 @@ class EnvioPolicyTest extends TestCase
 
         $this->assertFalse($revisor->can('aprobar', $envio), 'recibido no se aprueba');
     }
+
     public function test_un_envio_no_se_borra(): void
     {
         $envio = $this->envio($this->establecimiento('A1'));

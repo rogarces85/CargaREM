@@ -14,6 +14,5 @@ final class ContextoEstablecimiento
     public function __construct(
         public readonly string $codigo,
         public readonly string $tipo,
-    ) {
-    }
+    ) {}
 }

@@ -26,10 +26,15 @@ class NotificacionSubidaTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private Envio $envio;
+
     private Serie $serieA;
+
     private Serie $serieBS;
 
     protected function setUp(): void

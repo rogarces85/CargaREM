@@ -27,8 +27,11 @@ class ValidadorV345Test extends TestCase
     use RefreshDatabase;
 
     private Envio $envio;
+
     private Serie $serie;
+
     private Establecimiento $establecimiento;
+
     private User $usuario;
 
     protected function setUp(): void
@@ -58,19 +61,19 @@ class ValidadorV345Test extends TestCase
     private function plantilla(string $version = '1.2', string $serieInterna = 'SERIE A1'): Plantilla
     {
         return Plantilla::create([
-            'anio'          => 2026,
-            'mes'           => 9,
-            'serie_id'      => $this->serie->id,
-            'serie_excel'   => 'SERIE A',
+            'anio' => 2026,
+            'mes' => 9,
+            'serie_id' => $this->serie->id,
+            'serie_excel' => 'SERIE A',
             'serie_interna' => $serieInterna,
-            'version'       => $version,
+            'version' => $version,
         ]);
     }
 
     /** @param array<string, string> $celdas */
     private function excel(array $celdas = [], array $hojasExtra = [], string $hojaPrincipal = 'NOMBRE'): string
     {
-        $libro = new Spreadsheet();
+        $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle($hojaPrincipal);
 
@@ -100,17 +103,17 @@ class ValidadorV345Test extends TestCase
         Storage::disk('local')->put($ruta, $contenido);
 
         return $this->envio->archivos()->create([
-            'serie_id'        => $this->serie->id,
-            'version'         => 9,
-            'es_vigente'      => true,
+            'serie_id' => $this->serie->id,
+            'version' => 9,
+            'es_vigente' => true,
             'nombre_original' => '123100A09.xlsx',
-            'ruta'            => $ruta,
-            'disco'           => 'local',
-            'sha256'          => hash('sha256', $contenido),
-            'tamano_bytes'    => strlen($contenido),
-            'mime'            => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'estado'          => EnvioArchivo::SUBIDO,
-            'subido_por'      => ($subidoPor ?? $this->usuario)->id,
+            'ruta' => $ruta,
+            'disco' => 'local',
+            'sha256' => hash('sha256', $contenido),
+            'tamano_bytes' => strlen($contenido),
+            'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'estado' => EnvioArchivo::SUBIDO,
+            'subido_por' => ($subidoPor ?? $this->usuario)->id,
         ]);
     }
 

@@ -21,8 +21,7 @@ class BloqueoValidacion
     public function __construct(
         private readonly ?int $slots = null,
         private readonly ?int $esperaSegundos = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Ejecuta la tarea ocupando uno de los huecos disponibles.

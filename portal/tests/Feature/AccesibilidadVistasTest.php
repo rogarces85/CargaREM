@@ -42,11 +42,17 @@ class AccesibilidadVistasTest extends TestCase
     use RefreshDatabase;
 
     private Establecimiento $establecimiento;
+
     private User $encargado;
+
     private User $revisor;
+
     private User $admin;
+
     private Serie $serieA;
+
     private Envio $envio;
+
     private ValidadorEjecucion $ejecucion;
 
     protected function setUp(): void
@@ -82,19 +88,19 @@ class AccesibilidadVistasTest extends TestCase
         // Una ejecución con un hallazgo: sin resultados la tabla del Validador
         // no se pinta y el contenedor enfocable no existiría en el HTML.
         $this->ejecucion = ValidadorEjecucion::create([
-            'usuario_id'      => $this->encargado->id,
+            'usuario_id' => $this->encargado->id,
             'nombre_original' => '123100A09.xlsx',
-            'ruta'            => 'validador/x.xlsx',
-            'sha256'          => str_repeat('a', 64),
-            'tamano_bytes'    => 10,
-            'reglas_version'  => '1.0',
-            'hallazgos'       => 1,
-            'bloqueantes'     => 0,
-            'advertencias'    => 0,
-            'duracion_ms'     => 10,
-            'estado'          => ValidadorEjecucion::CON_HALLAZGOS,
-            'resultado'       => [
-                'resumen'    => ['hallazgos' => 1],
+            'ruta' => 'validador/x.xlsx',
+            'sha256' => str_repeat('a', 64),
+            'tamano_bytes' => 10,
+            'reglas_version' => '1.0',
+            'hallazgos' => 1,
+            'bloqueantes' => 0,
+            'advertencias' => 0,
+            'duracion_ms' => 10,
+            'estado' => ValidadorEjecucion::CON_HALLAZGOS,
+            'resultado' => [
+                'resumen' => ['hallazgos' => 1],
                 'resultados' => [[
                     'regla' => 'A01', 'severidad' => 'ERROR', 'estado' => 'HALLAZGO',
                     'mensaje' => 'Falta la columna 12', 'hoja' => 'NOMBRE',
@@ -118,24 +124,24 @@ class AccesibilidadVistasTest extends TestCase
     private function paginas(): array
     {
         return [
-            'envios.index'            => [route('envios.index'), 'encargado'],
-            'envios.show'             => [route('envios.show', $this->envio), 'encargado'],
-            'panel'                   => [route('panel'), 'encargado'],
-            'revision.index'          => [route('revision.index'), 'revisor'],
-            'revision.reenvio'        => [route('revision.reenvio.form'), 'revisor'],
-            'completitud.index'       => [route('completitud.index'), 'encargado'],
-            'aperturas.index'         => [route('aperturas.index'), 'encargado'],
-            'notificaciones.index'    => [route('notificaciones.index'), 'encargado'],
-            'perfil.edit'             => [route('perfil.edit'), 'encargado'],
-            'validador.index'         => [route('validador.index'), 'encargado'],
-            'validador.show'          => [route('validador.show', $this->ejecucion), 'encargado'],
-            'admin.usuarios.index'    => [route('admin.usuarios.index'), 'admin'],
+            'envios.index' => [route('envios.index'), 'encargado'],
+            'envios.show' => [route('envios.show', $this->envio), 'encargado'],
+            'panel' => [route('panel'), 'encargado'],
+            'revision.index' => [route('revision.index'), 'revisor'],
+            'revision.reenvio' => [route('revision.reenvio.form'), 'revisor'],
+            'completitud.index' => [route('completitud.index'), 'encargado'],
+            'aperturas.index' => [route('aperturas.index'), 'encargado'],
+            'notificaciones.index' => [route('notificaciones.index'), 'encargado'],
+            'perfil.edit' => [route('perfil.edit'), 'encargado'],
+            'validador.index' => [route('validador.index'), 'encargado'],
+            'validador.show' => [route('validador.show', $this->ejecucion), 'encargado'],
+            'admin.usuarios.index' => [route('admin.usuarios.index'), 'admin'],
             'admin.establecimientos.index' => [route('admin.establecimientos.index'), 'admin'],
-            'admin.series.index'      => [route('admin.series.index'), 'admin'],
-            'admin.plantillas.index'  => [route('admin.plantillas.index'), 'admin'],
-            'admin.matriz.index'      => [route('admin.matriz.index'), 'admin'],
-            'admin.periodos.index'    => [route('admin.periodos.index'), 'admin'],
-            'admin.calendario.index'  => [route('admin.calendario.index'), 'admin'],
+            'admin.series.index' => [route('admin.series.index'), 'admin'],
+            'admin.plantillas.index' => [route('admin.plantillas.index'), 'admin'],
+            'admin.matriz.index' => [route('admin.matriz.index'), 'admin'],
+            'admin.periodos.index' => [route('admin.periodos.index'), 'admin'],
+            'admin.calendario.index' => [route('admin.calendario.index'), 'admin'],
             'admin.asignaciones.index' => [route('admin.asignaciones.index'), 'admin'],
         ];
     }

@@ -28,9 +28,7 @@ use Illuminate\View\View;
  */
 class PlantillaController extends Controller
 {
-    public function __construct(private readonly PlantillaService $plantillas)
-    {
-    }
+    public function __construct(private readonly PlantillaService $plantillas) {}
 
     public function index(Request $request): View
     {
@@ -49,11 +47,11 @@ class PlantillaController extends Controller
                 ->get();
 
         return view('admin.plantillas.index', [
-            'anio'    => $anio,
-            'series'  => $this->plantillas->segmentos($anio),
-            'filas'   => $filas,
+            'anio' => $anio,
+            'series' => $this->plantillas->segmentos($anio),
+            'filas' => $filas,
             'serieId' => $serieId,
-            'total'   => Plantilla::where('anio', $anio)->count(),
+            'total' => Plantilla::where('anio', $anio)->count(),
         ]);
     }
 
@@ -71,25 +69,25 @@ class PlantillaController extends Controller
         $plan = $this->plantillas->previsualizar($serie, $anio, $desdeMes);
 
         return view('admin.plantillas.cambiar', [
-            'anio'     => $anio,
-            'serie'    => $serie,
+            'anio' => $anio,
+            'serie' => $serie,
             'desdeMes' => $desdeMes,
-            'series'   => Serie::orderBy('orden')->orderBy('codigo')->get(),
-            'plan'     => $plan,
-            'hojas'    => old('hojas', $this->plantillas->hojasDe($anio, $serie->codigo.'1')),
+            'series' => Serie::orderBy('orden')->orderBy('codigo')->get(),
+            'plan' => $plan,
+            'hojas' => old('hojas', $this->plantillas->hojasDe($anio, $serie->codigo.'1')),
         ]);
     }
 
     public function aplicar(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'anio'          => ['required', 'integer', 'min:2000', 'max:2100'],
-            'serie_id'      => ['required', 'integer', 'exists:series,id'],
-            'desde_mes'     => ['required', 'integer', 'min:1', 'max:12'],
-            'serie_excel'   => ['required', 'string', 'max:60'],
+            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'serie_id' => ['required', 'integer', 'exists:series,id'],
+            'desde_mes' => ['required', 'integer', 'min:1', 'max:12'],
+            'serie_excel' => ['required', 'string', 'max:60'],
             'serie_interna' => ['required', 'string', 'max:60'],
-            'version'       => ['required', 'string', 'max:20'],
-            'hojas'         => ['nullable', 'string'],
+            'version' => ['required', 'string', 'max:20'],
+            'hojas' => ['nullable', 'string'],
         ], [
             'desde_mes.required' => 'Indique desde qué mes rige la versión.',
         ]);
@@ -97,10 +95,10 @@ class PlantillaController extends Controller
         $serie = Serie::findOrFail($datos['serie_id']);
 
         $resultado = $this->plantillas->cambiarVersion($serie, (int) $datos['anio'], (int) $datos['desde_mes'], [
-            'version'       => $datos['version'],
-            'serie_excel'   => $datos['serie_excel'],
+            'version' => $datos['version'],
+            'serie_excel' => $datos['serie_excel'],
             'serie_interna' => $datos['serie_interna'],
-            'hojas'         => $datos['hojas'] ?? '',
+            'hojas' => $datos['hojas'] ?? '',
         ]);
 
         $mensaje = "{$serie->codigo}: {$datos['version']} desde el mes {$datos['desde_mes']}. "
@@ -121,13 +119,13 @@ class PlantillaController extends Controller
         $anio = max(2000, min(2100, $request->integer('anio') ?: (int) now()->year));
 
         return view('admin.plantillas.form', [
-            'titulo'    => 'Nueva plantilla',
-            'plantilla' => new Plantilla(),
-            'accion'    => route('admin.plantillas.store'),
-            'metodo'    => 'POST',
-            'series'    => Serie::orderBy('codigo')->pluck('codigo', 'id')->all(),
-            'hojas'     => old('hojas', ''),
-            'anio'      => $anio,
+            'titulo' => 'Nueva plantilla',
+            'plantilla' => new Plantilla,
+            'accion' => route('admin.plantillas.store'),
+            'metodo' => 'POST',
+            'series' => Serie::orderBy('codigo')->pluck('codigo', 'id')->all(),
+            'hojas' => old('hojas', ''),
+            'anio' => $anio,
         ]);
     }
 
@@ -146,13 +144,13 @@ class PlantillaController extends Controller
     public function edit(Plantilla $plantilla): View
     {
         return view('admin.plantillas.form', [
-            'titulo'    => 'Editar plantilla',
+            'titulo' => 'Editar plantilla',
             'plantilla' => $plantilla,
-            'accion'    => route('admin.plantillas.update', $plantilla),
-            'metodo'    => 'PUT',
-            'series'    => Serie::orderBy('codigo')->pluck('codigo', 'id')->all(),
-            'hojas'     => old('hojas', $this->plantillas->hojasDe($plantilla->anio, $plantilla->serie_interna)),
-            'anio'      => $plantilla->anio,
+            'accion' => route('admin.plantillas.update', $plantilla),
+            'metodo' => 'PUT',
+            'series' => Serie::orderBy('codigo')->pluck('codigo', 'id')->all(),
+            'hojas' => old('hojas', $this->plantillas->hojasDe($plantilla->anio, $plantilla->serie_interna)),
+            'anio' => $plantilla->anio,
         ]);
     }
 
@@ -172,12 +170,12 @@ class PlantillaController extends Controller
     private function validar(Request $request, ?Plantilla $plantilla): array
     {
         return $request->validate([
-            'anio'          => ['required', 'integer', 'min:2000', 'max:2100'],
-            'mes'           => ['required', 'integer', 'min:1', 'max:12'],
-            'serie_id'      => ['required', 'integer', 'exists:series,id'],
-            'serie_excel'   => ['required', 'string', 'max:60'],
+            'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'mes' => ['required', 'integer', 'min:1', 'max:12'],
+            'serie_id' => ['required', 'integer', 'exists:series,id'],
+            'serie_excel' => ['required', 'string', 'max:60'],
             'serie_interna' => ['required', 'string', 'max:60'],
-            'version'       => [
+            'version' => [
                 'required', 'string', 'max:20',
                 Rule::unique('plantillas', 'version')
                     ->where('anio', $request->integer('anio'))
@@ -185,7 +183,7 @@ class PlantillaController extends Controller
                     ->where('serie_id', $request->integer('serie_id'))
                     ->ignore($plantilla?->getKey()),
             ],
-            'hojas'         => ['nullable', 'string'],
+            'hojas' => ['nullable', 'string'],
         ], [
             'version.unique' => 'Ya existe esa versión para el mismo año, mes y serie.',
         ]);
@@ -195,12 +193,12 @@ class PlantillaController extends Controller
     private function atributos(array $datos): array
     {
         return [
-            'anio'          => (int) $datos['anio'],
-            'mes'           => (int) $datos['mes'],
-            'serie_id'      => (int) $datos['serie_id'],
-            'serie_excel'   => $datos['serie_excel'],
+            'anio' => (int) $datos['anio'],
+            'mes' => (int) $datos['mes'],
+            'serie_id' => (int) $datos['serie_id'],
+            'serie_excel' => $datos['serie_excel'],
             'serie_interna' => $datos['serie_interna'],
-            'version'       => $datos['version'],
+            'version' => $datos['version'],
         ];
     }
 }

@@ -88,13 +88,13 @@ class PlantillaService
                 }
 
                 $actual = [
-                    'clave'         => $clave,
-                    'desde'         => $plantilla->mes,
-                    'hasta'         => $plantilla->mes,
-                    'version'       => $plantilla->version,
-                    'serie_excel'   => $plantilla->serie_excel,
+                    'clave' => $clave,
+                    'desde' => $plantilla->mes,
+                    'hasta' => $plantilla->mes,
+                    'version' => $plantilla->version,
+                    'serie_excel' => $plantilla->serie_excel,
                     'serie_interna' => $plantilla->serie_interna,
-                    'hojas'         => $this->contarHojas($anio, $plantilla->serie_interna),
+                    'hojas' => $this->contarHojas($anio, $plantilla->serie_interna),
                 ];
             }
 
@@ -119,8 +119,8 @@ class PlantillaService
             $sinPlantilla = array_values(array_diff(range(1, 12), $cubiertos));
 
             $resultado[$serieId] = [
-                'serie'             => $serie,
-                'tramos'            => $tramos,
+                'serie' => $serie,
+                'tramos' => $tramos,
                 'mesesSinPlantilla' => $sinPlantilla,
             ];
         }
@@ -131,8 +131,8 @@ class PlantillaService
         foreach ($todas as $serie) {
             if (! isset($resultado[$serie->id])) {
                 $resultado[$serie->id] = [
-                    'serie'             => $serie,
-                    'tramos'            => [],
+                    'serie' => $serie,
+                    'tramos' => [],
                     'mesesSinPlantilla' => range(1, 12),
                 ];
             }
@@ -172,7 +172,7 @@ class PlantillaService
             return $plan;
         }
 
-        DB::transaction(function () use ($serie, $anio, $desdeMes, $datos, $plan) {
+        DB::transaction(function () use ($serie, $anio, $datos, $plan) {
             foreach ($plan['meses'] as $mes) {
                 $plantilla = Plantilla::query()
                     ->where('anio', $anio)
@@ -183,18 +183,18 @@ class PlantillaService
 
                 if ($plantilla === null) {
                     $plantilla = Plantilla::create([
-                        'anio'          => $anio,
-                        'mes'           => $mes,
-                        'serie_id'      => $serie->id,
-                        'serie_excel'   => $datos['serie_excel'],
+                        'anio' => $anio,
+                        'mes' => $mes,
+                        'serie_id' => $serie->id,
+                        'serie_excel' => $datos['serie_excel'],
                         'serie_interna' => $datos['serie_interna'],
-                        'version'       => $datos['version'],
+                        'version' => $datos['version'],
                     ]);
                 } else {
                     $plantilla->update([
-                        'serie_excel'   => $datos['serie_excel'],
+                        'serie_excel' => $datos['serie_excel'],
                         'serie_interna' => $datos['serie_interna'],
-                        'version'       => $datos['version'],
+                        'version' => $datos['version'],
                     ]);
                 }
             }
@@ -266,10 +266,10 @@ class PlantillaService
                 ->count();
 
             return [
-                'crea'      => count($meses) - $creados,
+                'crea' => count($meses) - $creados,
                 'actualiza' => $creados,
-                'respeta'   => $respeta,
-                'meses'     => $meses,
+                'respeta' => $respeta,
+                'meses' => $meses,
             ];
         }
 
@@ -280,10 +280,10 @@ class PlantillaService
             ->count();
 
         return [
-            'crea'      => count($meses) - $existentes,
+            'crea' => count($meses) - $existentes,
             'actualiza' => $existentes,
-            'respeta'   => $respeta,
-            'meses'     => $meses,
+            'respeta' => $respeta,
+            'meses' => $meses,
         ];
     }
 
@@ -313,11 +313,11 @@ class PlantillaService
             }
 
             PlantillaHoja::create([
-                'anio'          => $anio,
+                'anio' => $anio,
                 'serie_interna' => $serieInterna,
-                'hoja'          => $hoja,
-                'rango'         => $rango !== '' ? $rango : null,
-                'obligatoria'   => true,
+                'hoja' => $hoja,
+                'rango' => $rango !== '' ? $rango : null,
+                'obligatoria' => true,
             ]);
         }
     }

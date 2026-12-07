@@ -8,8 +8,8 @@ use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
 use App\Models\User;
 use App\Models\ValidadorEjecucion;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use App\Support\EstadoUi;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Indicadores del panel (RF-048, D-048).
@@ -33,9 +33,7 @@ class PanelService
     /** Cuántos meses hacia atrás se muestran en las series de tiempo. */
     private const MESES = 12;
 
-    public function __construct(private readonly Alcance $alcance)
-    {
-    }
+    public function __construct(private readonly Alcance $alcance) {}
 
     /**
      * Todo lo que la vista necesita, según el rol.
@@ -77,9 +75,9 @@ class PanelService
 
         $tarjetas = [
             $this->tarjeta('file-up', 'Envíos del año', $this->delAnio(clone $base), 'info', 'en todos los períodos'),
-            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de ' . $total . ' envíos'),
+            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de '.$total.' envíos'),
             $this->tarjeta('clock', 'Fuera de plazo', $fuera, $fuera > 0 ? 'danger' : 'ok',
-                $aperturas > 0 ? $aperturas . ' con apertura autorizada' : 'sin excepciones'),
+                $aperturas > 0 ? $aperturas.' con apertura autorizada' : 'sin excepciones'),
             $this->tarjeta('chart-column', 'Subidas en 12 meses', array_sum($subidas['datos']), 'info', 'archivos guardados'),
         ];
 
@@ -105,10 +103,10 @@ class PanelService
         ];
 
         return [
-            'rol'     => 'encargado',
+            'rol' => 'encargado',
             'tarjetas' => $tarjetas,
             'graficos' => $graficos,
-            'avisos'  => $this->avisosDeAsignacion($usuario),
+            'avisos' => $this->avisosDeAsignacion($usuario),
         ];
     }
 
@@ -135,11 +133,11 @@ class PanelService
         $tarjetas = [
             $this->tarjeta('clipboard-check', 'Pendientes de revisión', $porEstado[Envio::EN_REVISION] ?? 0,
                 ($porEstado[Envio::EN_REVISION] ?? 0) > 0 ? 'warn' : 'ok', 'en sus establecimientos'),
-            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de ' . $total . ' envíos'),
+            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de '.$total.' envíos'),
             $this->tarjeta('triangle-exclamation-point', 'Observados', $porEstado[Envio::OBSERVADO] ?? 0, 'warn',
                 'esperando corrección'),
             $this->tarjeta('clock', 'Tiempo medio de revisión',
-                $horas !== null ? round((float) $horas) . ' h' : '—', 'info', 'desde que llega hasta que se revisa'),
+                $horas !== null ? round((float) $horas).' h' : '—', 'info', 'desde que llega hasta que se revisa'),
         ];
 
         $graficos = [
@@ -164,10 +162,10 @@ class PanelService
         ];
 
         return [
-            'rol'     => 'revisor',
+            'rol' => 'revisor',
             'tarjetas' => $tarjetas,
             'graficos' => $graficos,
-            'avisos'  => $this->avisosDeAsignacion($usuario),
+            'avisos' => $this->avisosDeAsignacion($usuario),
         ];
     }
 
@@ -187,9 +185,9 @@ class PanelService
 
         $tarjetas = [
             $this->tarjeta('building', 'Establecimientos activos', $establecimientos, 'info',
-                $sinRevisor . ' sin revisor asignado'),
+                $sinRevisor.' sin revisor asignado'),
             $this->tarjeta('file-up', 'Envíos del año', $this->delAnio(clone $base), 'info', 'en todos los períodos'),
-            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de ' . $total . ' envíos'),
+            $this->tarjeta('circle-check', 'Aprobados', $porEstado[Envio::APROBADO] ?? 0, 'ok', 'de '.$total.' envíos'),
             $this->tarjeta('clock', 'Fuera de plazo', $fuera, $fuera > 0 ? 'danger' : 'ok', 'marcados por el sistema'),
         ];
 
@@ -235,10 +233,10 @@ class PanelService
         }
 
         return [
-            'rol'     => 'admin',
+            'rol' => 'admin',
             'tarjetas' => $tarjetas,
             'graficos' => $graficos,
-            'avisos'  => $avisos,
+            'avisos' => $avisos,
         ];
     }
 
@@ -247,7 +245,7 @@ class PanelService
     /**
      * Envíos por estado, en el orden del flujo.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Envio>  $consulta
+     * @param  Builder<Envio>  $consulta
      * @return array<string, int>
      */
     private function porEstado($consulta): array
@@ -268,7 +266,7 @@ class PanelService
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Envio>  $consulta
+     * @param  Builder<Envio>  $consulta
      */
     private function delAnio($consulta): int
     {
@@ -308,8 +306,8 @@ class PanelService
 
         return [
             'etiquetas' => $etiquetas,
-            'datos'     => $datos,
-            'resumen'   => 'Total del período: ' . array_sum($datos) . ' archivo(s).',
+            'datos' => $datos,
+            'resumen' => 'Total del período: '.array_sum($datos).' archivo(s).',
         ];
     }
 
@@ -342,8 +340,8 @@ class PanelService
 
         return [
             'etiquetas' => array_keys($filas),
-            'datos'     => array_values($filas),
-            'resumen'   => $filas === []
+            'datos' => array_values($filas),
+            'resumen' => $filas === []
                 ? 'No hay establecimientos en su alcance.'
                 : collect($filas)->map(fn ($total, $comuna) => "{$comuna}: {$total}")->implode(', '),
         ];
@@ -384,13 +382,13 @@ class PanelService
         string $resumen,
     ): array {
         return [
-            'id'         => $id,
-            'titulo'     => $titulo,
-            'tipo'       => $tipo,
-            'series'     => $series,
+            'id' => $id,
+            'titulo' => $titulo,
+            'tipo' => $tipo,
+            'series' => $series,
             'categorias' => $categorias,
-            'valores'    => $valores,
-            'resumen'    => $resumen,
+            'valores' => $valores,
+            'resumen' => $resumen,
         ];
     }
 
@@ -401,7 +399,7 @@ class PanelService
 
         foreach ($mapa as $estado => $total) {
             if ($total > 0) {
-                $partes[] = \App\Support\EstadoUi::etiqueta($estado) . ': ' . $total;
+                $partes[] = EstadoUi::etiqueta($estado).': '.$total;
             }
         }
 
@@ -417,7 +415,7 @@ class PanelService
 
         return [
             'No tiene establecimientos asignados, así que su panel está vacío. '
-            . 'Pídale al administrador que le asigne al menos uno en Administración → Asignaciones.',
+            .'Pídale al administrador que le asigne al menos uno en Administración → Asignaciones.',
         ];
     }
 }
