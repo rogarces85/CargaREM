@@ -325,12 +325,6 @@ parameters:
 			path: app/Services/ParidadService.php
 
 		-
-			message: '#^Anonymous function has an unused use \$desdeMes\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Services/PlantillaService.php
-
-		-
 			message: '#^Method App\\Services\\PlantillaService\:\:segmentos\(\) should return array\<int, array\{serie\: App\\Models\\Serie\|null, tramos\: list\<array\{desde\: int, hasta\: int, version\: string, serie_excel\: string, serie_interna\: string, hojas\: int, vigenteHoy\: bool\}\>, mesesSinPlantilla\: list\<int\>\}\> but returns list\<array\{serie\: Illuminate\\Database\\Eloquent\\Model\|null, tramos\: list\<array\{clave\: non\-falsy\-string, desde\: int\<0, max\>, hasta\: int\<0, max\>, version\: string, serie_excel\: string, serie_interna\: string\|null, hojas\: int, vigenteHoy\: bool\}\>, mesesSinPlantilla\: list\<1\|2\|3\|4\|5\|6\|7\|8\|9\|10\|11\|12\>\}\>\.$#'
 			identifier: return.type
 			count: 1
