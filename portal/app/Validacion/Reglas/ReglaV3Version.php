@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Validacion\Reglas;
 
 use App\Excel\LectorCabecera;
+use App\Support\VersionPlantilla;
 use App\Validacion\ContextoValidacion;
 use App\Validacion\Hallazgo;
 use App\Validacion\ReglaValidacion;
@@ -45,7 +46,7 @@ final class ReglaV3Version implements ReglaValidacion
             return [];
         }
 
-        $declarada = $this->normalizar($cabecera->version);
+        $declarada = VersionPlantilla::normalizar($cabecera->version);
 
         if ($contexto->plantilla === null) {
             return [new Hallazgo(
@@ -55,7 +56,7 @@ final class ReglaV3Version implements ReglaValidacion
             )];
         }
 
-        $esperada = $this->normalizar($contexto->plantilla->version);
+        $esperada = VersionPlantilla::normalizar($contexto->plantilla->version);
 
         if ($declarada === null || $declarada !== $esperada) {
             return [new Hallazgo(
@@ -66,19 +67,5 @@ final class ReglaV3Version implements ReglaValidacion
         }
 
         return [];
-    }
-
-    /** "Versión 1.2: SERIE BS1" y "Version 1.2" normalizan a "1.2". */
-    private function normalizar(?string $valor): ?string
-    {
-        if ($valor === null || trim($valor) === '') {
-            return null;
-        }
-
-        if (preg_match('/(\d+(?:\.\d+)+)/', $valor, $m)) {
-            return $m[1];
-        }
-
-        return trim($valor);
     }
 }

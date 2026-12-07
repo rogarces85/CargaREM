@@ -6,6 +6,7 @@ namespace App\Validacion;
 
 use App\Models\EnvioArchivo;
 use App\Models\Plantilla;
+use App\Support\VersionPlantilla;
 use App\Validacion\Reglas\ReglaV0Archivo;
 use App\Validacion\Reglas\ReglaV10RegistroValido;
 use App\Validacion\Reglas\ReglaV11Completitud;
@@ -73,12 +74,7 @@ class ValidadorArchivo
 
         $ruta = Storage::disk($archivo->disco)->path($archivo->ruta);
 
-        $plantilla = Plantilla::query()
-            ->where('anio', $archivo->envio->anio)
-            ->where('mes', $archivo->envio->mes)
-            ->where('serie_id', $archivo->serie_id)
-            ->orderByDesc('id')
-            ->first();
+        $plantilla = $this->plantillaVigente($archivo);
 
         $contexto = new ContextoValidacion(
             envio: $archivo->envio,
@@ -130,6 +126,42 @@ class ValidadorArchivo
         ]);
 
         return $resultado;
+    }
+
+    /**
+     * La plantilla del período y serie: la de **mayor versión**, no la última
+     * creada.
+     *
+     * Antes esto era `orderByDesc('id')->first()`, y el id no dice nada sobre la
+     * versión. Con un catálogo limpio da igual —hay una fila por período—, pero
+     * hay dos casos en que no:
+     *
+     * 1. La base de producción trae tres períodos duplicados (2016-01 series 1
+     *    y 2, 2016-02 serie 2). En 2016-02 el id mayor corresponde a «Versión
+     *    1.0:» y ganaba sobre la «Versión 1.2:» real: V3 bloqueaba el archivo
+     *    correcto. Es un bug de hoy, sin sembrar nada.
+     * 2. Sembrar el catálogo de ejemplo del repositorio, cuya versión es «1»,
+     *    inserta filas nuevas —la clave única incluye la versión— y esas filas
+     *    tienen id mayor. Elegir por id las hacía ganar y bloqueaba todos los
+     *    archivos del período.
+     *
+     * Se ordena en PHP y no en SQL porque `version` es texto libre («Versión
+     * 1.2:»): `orderBy('version')` ordena alfabéticamente, donde «1.10» queda
+     * antes que «1.9». Las candidatas suelen ser una o dos, así que traerlas
+     * todas no cuesta nada.
+     */
+    private function plantillaVigente(EnvioArchivo $archivo): ?Plantilla
+    {
+        $candidatas = Plantilla::query()
+            ->where('anio', $archivo->envio->anio)
+            ->where('mes', $archivo->envio->mes)
+            ->where('serie_id', $archivo->serie_id)
+            ->get();
+
+        return $candidatas
+            ->sort(fn (Plantilla $a, Plantilla $b) => VersionPlantilla::comparar($b->version, $a->version)
+                ?: $b->id <=> $a->id) // empate de versión: la más nueva, como antes
+            ->first();
     }
 
     /**
