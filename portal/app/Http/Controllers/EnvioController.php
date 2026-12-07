@@ -11,6 +11,7 @@ use App\Exceptions\EnvioInvalidoException;
 use App\Exceptions\ValidacionOcupadaException;
 use App\Http\Requests\CrearEnvioRequest;
 use App\Http\Requests\SubirArchivoRequest;
+use App\Http\Requests\TransicionarEnvioRequest;
 use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Serie;
@@ -303,12 +304,9 @@ class EnvioController extends Controller
     /**
      * Cambia el estado del envío (enviar, observar, aprobar).
      */
-    public function transicion(Request $request, Envio $envio): RedirectResponse
+    public function transicion(TransicionarEnvioRequest $request, Envio $envio): RedirectResponse
     {
-        $datos = $request->validate([
-            'accion' => ['required', 'string', 'in:enviar,observar,aprobar'],
-            'motivo' => ['nullable', 'string', 'max:500'],
-        ]);
+        $datos = $request->validated();
 
         $destino = match ($datos['accion']) {
             'enviar' => Envio::EN_REVISION,
