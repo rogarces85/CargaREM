@@ -12,6 +12,7 @@ use App\Models\PlantillaHoja;
 use App\Models\Serie;
 use App\Models\Servicio;
 use App\Services\ImportadorCatalogo;
+use Database\Seeders\CatalogoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -113,6 +114,61 @@ class CatalogoSeederTest extends TestCase
     {
         $this->assertTrue($this->importador()->disponible($this->fixture));
         $this->assertFalse($this->importador()->disponible($this->fixture.DIRECTORY_SEPARATOR.'no-existe'));
+    }
+
+    /**
+     * La mina: `config/rem.php` cae en `database_path('data')` cuando
+     * `REM_CATALOGO_DIR` no está definido, y ese directorio trae un catálogo de
+     * mentira con `version = "1"`.
+     *
+     * Sembrarlo no reemplaza las 939 plantillas reales: la clave única incluye
+     * la versión, así que inserta 36 filas nuevas con id mayor. Y como el
+     * validador elegía por id, esas 36 ganaban y bloqueaban todos los archivos
+     * del período con ENV-014, reportando «36 plantillas» como si hubiera ido
+     * bien. El seeder debe negarse.
+     */
+    public function test_no_siembra_el_catalogo_de_ejemplo_del_repositorio(): void
+    {
+        $ejemplo = database_path('data');
+
+        // El guard no puede apoyarse en que falten los CSV: están todos.
+        $this->assertTrue(
+            $this->importador()->disponible($ejemplo),
+            'El catálogo de ejemplo del repositorio está completo: por eso la mina existe'
+        );
+
+        config(['rem.catalogo.ruta' => $ejemplo]);
+
+        $this->artisan('db:seed', ['--class' => CatalogoSeeder::class])
+            ->expectsOutputToContain('REM_CATALOGO_DIR no está definido')
+            ->assertSuccessful();
+
+        $this->assertSame(0, Plantilla::count(), 'El catálogo de ejemplo no puede sembrar plantillas');
+        $this->assertSame(0, Serie::count());
+        $this->assertSame(0, Establecimiento::count());
+        $this->assertSame(0, \DB::table('diccionario')->count());
+    }
+
+    public function test_reconoce_el_catalogo_de_ejemplo_por_su_ruta(): void
+    {
+        $this->assertTrue($this->importador()->usaCatalogoDeEjemplo(database_path('data')));
+        $this->assertTrue(
+            $this->importador()->usaCatalogoDeEjemplo(database_path('data').DIRECTORY_SEPARATOR),
+            'La misma ruta con separador final sigue siendo la misma ruta'
+        );
+        $this->assertFalse($this->importador()->usaCatalogoDeEjemplo($this->fixture));
+    }
+
+    /** El catálogo real se sigue sembrando igual: el guard no estorba. */
+    public function test_siembra_un_catalogo_real_sin_avisar(): void
+    {
+        config(['rem.catalogo.ruta' => $this->fixture]);
+
+        $this->artisan('db:seed', ['--class' => CatalogoSeeder::class])
+            ->expectsOutputToContain('Catálogo sembrado')
+            ->assertSuccessful();
+
+        $this->assertSame(2, Plantilla::count());
     }
 
     /**
