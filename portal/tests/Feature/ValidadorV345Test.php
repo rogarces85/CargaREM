@@ -43,7 +43,7 @@ class ValidadorV345Test extends TestCase
         Storage::fake('local');
 
         $this->establecimiento = Establecimiento::create([
-            'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'codigo' => '123100', 'nombre' => 'Hospital Base', 'id_comuna' => 10301,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -80,7 +80,12 @@ class ValidadorV345Test extends TestCase
         $hoja->setTitle($hojaPrincipal);
 
         $base = array_merge([
+            // Hoja NOMBRE completa: sin comuna, director y jefe, V2 bloquea
+            // con ENV-033/034/035 y las pruebas de V3–V5 medirían otra cosa.
+            'C2' => '1', 'D2' => '0', 'E2' => '3', 'F2' => '0', 'G2' => '1',
             'C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE A', 'A9' => 'Version 1.2',
+            'B11' => 'JULIO CESAR VARGAS GONZALEZ',
+            'B12' => 'FELIPE SEBASTIÁN MARTÍNEZ MATURANA',
         ], $celdas);
 
         foreach ($base as $celda => $valor) {

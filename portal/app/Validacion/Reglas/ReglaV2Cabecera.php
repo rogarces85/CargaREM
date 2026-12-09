@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Validacion\Reglas;
 
 use App\Excel\LectorCabecera;
+use App\Models\Establecimiento;
+use App\Support\Texto;
 use App\Validacion\ContextoValidacion;
 use App\Validacion\Hallazgo;
 use App\Validacion\ReglaValidacion;
@@ -12,11 +14,20 @@ use App\Validacion\Severidad;
 use Throwable;
 
 /**
- * V2 — la cabecera interna del archivo (ENV-009 a ENV-013).
+ * V2 — la cabecera interna del archivo (ENV-009 a ENV-013, ENV-033 a ENV-037).
  *
  * Detecta qué declara el Excel sobre sí mismo y lo compara con el envío. Un
  * archivo puede llamarse «123100A09.xlsx» y decir por dentro que es de otro
  * establecimiento: el nombre es una promesa, la cabecera es el dato.
+ *
+ * Desde la revisión de la hoja NOMBRE se exigen además tres datos que la
+ * plantilla trae escritos a mano y que nadie completaba antes: el código de
+ * comuna (C2:G2), el director o directora (B11) y el jefe o jefa de
+ * estadísticas (B12). Sin ellos el archivo no identifica a quién responde por
+ * la información, así que bloquean la carga.
+ *
+ * La comuna, además, se compara contra `id_comuna` del catálogo: un archivo
+ * del establecimiento correcto puede declarar la comuna de otro.
  */
 final class ReglaV2Cabecera implements ReglaValidacion
 {
@@ -83,6 +94,74 @@ final class ReglaV2Cabecera implements ReglaValidacion
             );
         }
 
+        // --- Campos obligatorios de la hoja NOMBRE -------------------------------
+
+        $faltantes = [];
+
+        if (Texto::sinContenido($cabecera->comuna)) {
+            $faltantes[] = ['ENV-033', 'R-V2-06', 'la comuna del establecimiento, en las celdas C2:G2'];
+        }
+
+        if (Texto::sinContenido($cabecera->director)) {
+            $faltantes[] = ['ENV-034', 'R-V2-07', 'el nombre del director o directora, en la celda B11'];
+        }
+
+        if (Texto::sinContenido($cabecera->jefe)) {
+            $faltantes[] = ['ENV-035', 'R-V2-08', 'el nombre del jefe o jefa de estadísticas, en la celda B12'];
+        }
+
+        foreach ($faltantes as [$codigo, $regla, $faltante]) {
+            $hallazgos[] = new Hallazgo(
+                'V2', $codigo, Severidad::BLOQUEANTE,
+                "Falta {$faltante} de la hoja NOMBRE. Es un dato obligatorio: identifica al establecimiento y a quien responde por la información estadística. Complete la celda y vuelva a subir el archivo.",
+                $cabecera->hoja, null, null, $regla
+            );
+        }
+
+        // --- La comuna declarada contra la del catálogo --------------------------
+
+        if (! Texto::sinContenido($cabecera->comuna)) {
+            $esperada = $this->comunaDelCatalogo($contexto);
+
+            if ($esperada === null) {
+                // Sin comuna en el catálogo no hay contra qué comparar: se
+                // avisa, pero no se bloquea un archivo por un hueco del
+                // catálogo y no del archivo.
+                $hallazgos[] = new Hallazgo(
+                    'V2', 'ENV-037', Severidad::ADVERTENCIA,
+                    "El catálogo no tiene comuna declarada para este establecimiento: no se pudo verificar la del archivo ({$cabecera->comuna}). Avise al administrador para que complete el establecimiento en el catálogo.",
+                    $cabecera->hoja, null, (string) $cabecera->comuna, 'R-V2-10'
+                );
+            } elseif ((int) $cabecera->comuna !== $esperada) {
+                $hallazgos[] = new Hallazgo(
+                    'V2', 'ENV-036', Severidad::BLOQUEANTE,
+                    "La comuna del archivo ({$cabecera->comuna}) no corresponde a la del establecimiento en el catálogo ({$esperada}). Revise las celdas C2:G2 de la hoja NOMBRE y corrija el código de comuna.",
+                    $cabecera->hoja, null, (string) $cabecera->comuna, 'R-V2-09'
+                );
+            }
+        }
+
         return $hallazgos;
+    }
+
+    /**
+     * El código de comuna que el catálogo declara para el establecimiento.
+     *
+     * `id_comuna` es la columna fiable: la migración de comunas la pobló desde
+     * el catálogo del Minsal, mientras que el texto `comuna` todavía tiene
+     * filas desalineadas. Devuelve `null` cuando el establecimiento no la
+     * declara, que es el caso de una fila del catálogo sin ese dato.
+     */
+    private function comunaDelCatalogo(ContextoValidacion $contexto): ?int
+    {
+        $establecimiento = $contexto->envio->establecimiento;
+
+        if (! $establecimiento instanceof Establecimiento) {
+            return null;
+        }
+
+        $id = $establecimiento->getAttribute('id_comuna');
+
+        return $id === null || $id === '' ? null : (int) $id;
     }
 }

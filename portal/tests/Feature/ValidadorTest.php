@@ -42,7 +42,7 @@ class ValidadorTest extends TestCase
         Storage::fake('local');
 
         $this->establecimiento = Establecimiento::create([
-            'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'codigo' => '123100', 'nombre' => 'Hospital Base', 'id_comuna' => 10301,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -79,11 +79,20 @@ class ValidadorTest extends TestCase
         $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
-        $hoja->setCellValue('C3', '123100');
-        $hoja->setCellValue('C6', '09');
-        $hoja->setCellValue('B7', '2026');
-        $hoja->setCellValue('B17', 'SERIE A');
-        $hoja->setCellValue('A9', 'Version 1.2');
+        // Hoja NOMBRE completa: sin comuna, director y jefe, V2 bloquea con
+        // ENV-033/034/035 y el archivo «correcto» dejaría de serlo.
+        foreach ([
+            'C2' => '1', 'D2' => '0', 'E2' => '3', 'F2' => '0', 'G2' => '1',
+            'C3' => '123100',
+            'C6' => '09',
+            'B7' => '2026',
+            'B17' => 'SERIE A',
+            'A9' => 'Version 1.2',
+            'B11' => 'JULIO CESAR VARGAS GONZALEZ',
+            'B12' => 'FELIPE SEBASTIÁN MARTÍNEZ MATURANA',
+        ] as $celda => $valor) {
+            $hoja->setCellValue($celda, $valor);
+        }
 
         $ruta = tempnam(sys_get_temp_dir(), 'rem').'.xlsx';
         (new Xlsx($libro))->save($ruta);

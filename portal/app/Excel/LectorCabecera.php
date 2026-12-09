@@ -16,6 +16,15 @@ use Throwable;
  * en `plantilla_cabecera`, esas mandan: el Minsal cambia de plantilla y la
  * lectura no debe quedar clavada en el código.
  *
+ * De la hoja "NOMBRE" se leen ocho datos: establecimiento (C3:H3, el código),
+ * mes (C6:D6), año (B7), serie (B17), versión (A9), comuna (C2:G2, también el
+ * código), director o directora (B11) y jefe o jefa de estadísticas (B12). Los
+ * tres últimos son obligatorios para cargar el archivo: los valida V2.
+ *
+ * Los códigos que la plantilla parte en una celda por dígito se limpian con
+ * `codigo()`: un espacio duro invisible no debe convertir un código correcto en
+ * un falso hallazgo.
+ *
  * El lector abre el archivo con `setReadDataOnly(true)`: no interesan formatos
  * ni estilos, y sin eso un archivo de 2 MB puede consumir cientos.
  */
@@ -28,6 +37,9 @@ class LectorCabecera
         'anio' => ['hoja' => 'NOMBRE', 'celdas' => ['B7'], 'concatenar' => false],
         'serie' => ['hoja' => 'NOMBRE', 'celdas' => ['B17'], 'concatenar' => false],
         'version' => ['hoja' => 'NOMBRE', 'celdas' => ['A9'], 'concatenar' => false],
+        'comuna' => ['hoja' => 'NOMBRE', 'celdas' => ['C2', 'D2', 'E2', 'F2', 'G2'], 'concatenar' => true],
+        'director' => ['hoja' => 'NOMBRE', 'celdas' => ['B11'], 'concatenar' => false],
+        'jefe' => ['hoja' => 'NOMBRE', 'celdas' => ['B12'], 'concatenar' => false],
     ];
 
     private const MESES = [
@@ -48,16 +60,26 @@ class LectorCabecera
             $hoja = $libro->getSheetByName($hojaNombre) ?? $libro->getSheet(0);
 
             if ($hoja === null) {
-                return new CabeceraArchivo(null, null, null, null, null, $hojaNombre);
+                return new CabeceraArchivo(
+                    establecimiento: null,
+                    anio: null,
+                    mes: null,
+                    serie: null,
+                    version: null,
+                    hoja: $hojaNombre,
+                );
             }
 
             return new CabeceraArchivo(
-                establecimiento: $this->texto($this->leerCampo($hoja, $mapa['establecimiento'])),
+                establecimiento: $this->codigo($this->leerCampo($hoja, $mapa['establecimiento'])),
                 anio: $this->entero($this->leerCampo($hoja, $mapa['anio'])),
                 mes: $this->mes($this->leerCampo($hoja, $mapa['mes'])),
                 serie: $this->serie($this->leerCampo($hoja, $mapa['serie'])),
                 version: $this->texto($this->leerCampo($hoja, $mapa['version'])),
                 hoja: $hoja->getTitle(),
+                comuna: $this->codigo($this->leerCampo($hoja, $mapa['comuna'])),
+                director: $this->texto($this->leerCampo($hoja, $mapa['director'])),
+                jefe: $this->texto($this->leerCampo($hoja, $mapa['jefe'])),
             );
         } finally {
             $libro->disconnectWorksheets();
@@ -129,6 +151,33 @@ class LectorCabecera
     private function texto(string $valor): ?string
     {
         return $valor === '' ? null : $valor;
+    }
+
+    /**
+     * Un código que la plantilla reparte dígito a dígito (establecimiento,
+     * comuna): se dejan solo los dígitos.
+     *
+     * Las celdas llegan con caracteres invisibles pegados del formato original
+     * —espacio duro (NBSP), espacio fino—, y `trim()` no los quita: no son
+     * espacios ASCII. Sin limpiarlos, «10301» escrito con un NBSP no coincide
+     * con el 10301 del catálogo y el archivo queda bloqueado sin que el usuario
+     * pueda ver por qué. Es el mismo criterio que aplica `Validador\HojaNombre`
+     * con la comuna y el establecimiento de la portada.
+     *
+     * Si de la celda no sale ningún dígito se devuelve el texto tal cual: así
+     * la comparación puede fallar con el mensaje concreto —«el código del
+     * archivo es "12X100"»— en lugar de degradar a «no se pudo identificar la
+     * cabecera».
+     */
+    private function codigo(string $valor): ?string
+    {
+        if ($valor === '') {
+            return null;
+        }
+
+        $digitos = (string) preg_replace('/\D/', '', $valor);
+
+        return $digitos === '' ? $valor : $digitos;
     }
 
     private function entero(string $valor): ?int

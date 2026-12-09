@@ -50,7 +50,7 @@ class FlujoCompletoTest extends TestCase
         Storage::fake('local');
 
         $this->establecimiento = Establecimiento::create([
-            'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'codigo' => '123100', 'nombre' => 'Hospital Base', 'id_comuna' => 10301,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -88,11 +88,20 @@ class FlujoCompletoTest extends TestCase
         $libro = new Spreadsheet;
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
+        // Hoja NOMBRE completa: sin comuna, director y jefe, V2 bloquea con
+        // ENV-033/034/035 y el flujo no llegaría a «validado».
+        $hoja->setCellValue('C2', '1');
+        $hoja->setCellValue('D2', '0');
+        $hoja->setCellValue('E2', '3');
+        $hoja->setCellValue('F2', '0');
+        $hoja->setCellValue('G2', '1');
         $hoja->setCellValue('C3', '123100');
         $hoja->setCellValue('C6', '09');
         $hoja->setCellValue('B7', '2026');
         $hoja->setCellValue('B17', 'SERIE '.$serie);
         $hoja->setCellValue('A9', 'Version 1.2');
+        $hoja->setCellValue('B11', 'JULIO CESAR VARGAS GONZALEZ');
+        $hoja->setCellValue('B12', 'FELIPE SEBASTIÁN MARTÍNEZ MATURANA');
         $hoja->setCellValue('Z99', $marca); // cambia el hash entre versiones
 
         $tmp = tempnam(sys_get_temp_dir(), 'ft01').'.xlsx';
