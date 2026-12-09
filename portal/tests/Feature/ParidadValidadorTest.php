@@ -111,13 +111,30 @@ class ParidadValidadorTest extends TestCase
         return ['total' => $total, 'aciertos' => $aciertos, 'fallos' => $fallos];
     }
 
+    /**
+     * Informa de dónde se esperaban las pruebas y se omite si no están.
+     *
+     * No puede afirmar que existan: son datos de la Unidad que no se versionan
+     * y en CI no existen por definición. Afirmarlo convertía esta prueba en la
+     * única roja de la suite en GitHub Actions mientras las otras tres del
+     * mismo archivo se omitían, contradiciendo el contrato de la clase.
+     */
     public function test_los_archivos_de_prueba_del_escritorio_estan_disponibles(): void
     {
-        $this->assertTrue(
-            $this->disponible(),
-            'No se encontraron los archivos de prueba del Validador de escritorio en '.$this->basePruebas()
-            .'. Definir VALIDADOR_ESCRITORIO si están en otra ruta.',
+        if (! $this->disponible()) {
+            $this->markTestSkipped(
+                'No se encontraron los archivos de prueba del Validador de escritorio en '.$this->basePruebas()
+                .'. Definir VALIDADOR_ESCRITORIO si están en otra ruta.',
+            );
+        }
+
+        $indice = json_decode(
+            (string) file_get_contents($this->basePruebas().DIRECTORY_SEPARATOR.'indice.json'),
+            true
         );
+
+        $this->assertIsArray($indice['filas'] ?? null, 'indice.json no trae la clave «filas»');
+        $this->assertNotEmpty($indice['filas'], 'indice.json no trae comparaciones');
     }
 
     /**
