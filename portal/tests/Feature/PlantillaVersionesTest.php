@@ -408,6 +408,187 @@ class PlantillaVersionesTest extends TestCase
         $this->assertCount(12, $grupo['mesesSinPlantilla']);
     }
 
+    // ─── Rejilla de versión por mes ───────────────────────────────────────
+
+    /**
+     * La rejilla dice qué versión rige cada mes concreto.
+     *
+     * La tabla de tramos ya lo dice por rango, pero con dos versiones en el año
+     * un mes con la versión equivocada no se veía sin abrir las filas. Cada
+     * celda lleva la versión escrita: el color agrupa, no informa solo.
+     *
+     * Prueba de utilidad: con `versionesPorMes()` devolviendo siempre la
+     * versión del primer mes con fila, falla la aserción de junio («no dice
+     * que jun usa la 1.3»).
+     */
+    public function test_la_rejilla_muestra_la_version_de_cada_mes(): void
+    {
+        foreach (range(1, 5) as $mes) {
+            $this->plantilla($this->serieA, $mes, 'Version 1.1');
+        }
+        foreach (range(6, 12) as $mes) {
+            $this->plantilla($this->serieA, $mes, 'Version 1.3');
+        }
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.index', ['anio' => 2026]))
+            ->assertOk()
+            ->getContent();
+
+        // Las dos versiones, cada una en sus meses. Se mira la etiqueta de la
+        // celda, que es lo que anuncia el lector de pantalla y no depende del
+        // formato del HTML intermedio.
+        $this->assertStringContainsString('Versión por mes', $html, 'No se pinta la rejilla');
+
+        foreach (['ene', 'feb', 'mar', 'abr', 'may'] as $mes) {
+            $this->assertStringContainsString($mes.': versión Version 1.1', $html,
+                "La rejilla no dice que {$mes} usa la 1.1.");
+        }
+
+        foreach (['jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] as $mes) {
+            $this->assertStringContainsString($mes.': versión Version 1.3', $html,
+                "La rejilla no dice que {$mes} usa la 1.3.");
+        }
+
+        // Y el texto de la versión está en la celda, no solo en un `title`.
+        $this->assertMatchesRegularExpression('/>\s*Version 1\.1\s*</', $html,
+            'La versión no es texto visible de la celda.');
+    }
+
+    /**
+     * Un mes sin plantilla no puede quedar en blanco: la celda lo dice.
+     *
+     * En blanco es ambiguo —¿no hay versión, o no cargó la página?— y el color
+     * tampoco basta. Se busca el texto explícito y su etiqueta accesible.
+     *
+     * Prueba de utilidad: al vaciar el contenido de la celda del hueco —dejando
+     * el `aria-label`—, la aserción del contenido falla con «la celda de
+     * febrero está vacía». Las dos primeras aserciones siguen pasando: el
+     * `aria-label` nombra el hueco, pero eso no basta para quien mira.
+     */
+    public function test_la_rejilla_marca_los_meses_sin_plantilla(): void
+    {
+        // Enero y marzo sí; febrero no.
+        $this->plantilla($this->serieA, 1, 'Version 1.1');
+        $this->plantilla($this->serieA, 3, 'Version 1.1');
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.index', ['anio' => 2026]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('feb: sin plantilla', $html,
+            'La rejilla no dice que febrero no tiene plantilla.');
+        $this->assertStringContainsString('ene: versión Version 1.1', $html);
+        $this->assertStringNotContainsString('mar: sin plantilla', $html);
+
+        // Y la celda no queda en blanco: el `aria-label` no basta, quien mira
+        // la pantalla tiene que leer algo. Se mira el CONTENIDO de la celda,
+        // no sus atributos.
+        preg_match('/<td[^>]*aria-label="feb: sin plantilla"[^>]*>(.*?)<\/td>/s', $html, $celda);
+
+        $contenido = $celda[1] ?? '';
+
+        $this->assertTrue(
+            str_contains($contenido, '—') || str_contains($contenido, 'sin plantilla'),
+            'La celda de febrero está vacía: el hueco no se lee.',
+        );
+    }
+
+    /**
+     * Con dos filas en el mismo mes, la rejilla muestra la de id mayor.
+     *
+     * Es el criterio de `ValidadorArchivo::plantillaVigente()`: la más reciente
+     * por id, la última que tocó el administrador. Antes el validador tomaba la
+     * versión más alta y eso bloqueaba archivos correctos; si la pantalla usara
+     * otro criterio, mostraría una versión y se validaría contra otra.
+     *
+     * Se crea primero la versión «más alta» para que un criterio por versión
+     * dé un resultado distinto al criterio por id: así el test distingue los
+     * dos y no pasa por casualidad.
+     *
+     * Prueba de utilidad: al desempatar por `version` en vez de por `id` en
+     * `versionesPorMes()`, este test falla mostrando `sep: versión Version 9.9`.
+     */
+    public function test_la_rejilla_usa_el_mismo_criterio_que_el_validador_con_duplicados(): void
+    {
+        // La versión más alta tiene el id MENOR: la creó primero.
+        $this->plantilla($this->serieA, 9, 'Version 9.9');
+        $reciente = $this->plantilla($this->serieA, 9, 'Version 1.4');
+
+        $this->assertGreaterThan(
+            Plantilla::where('mes', 9)->where('version', 'Version 9.9')->value('id'),
+            $reciente->id,
+            'El montaje del test exige que la versión baja tenga el id mayor.',
+        );
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.index', ['anio' => 2026]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('sep: versión Version 1.4', $html,
+            'La rejilla no usa la fila más reciente (id mayor) como el validador.');
+        $this->assertStringNotContainsString('sep: versión Version 9.9', $html);
+
+        // Y el empate se marca: hay que poder resolverlo desde esta pantalla.
+        $this->assertStringContainsString('Más de una fila en', $html,
+            'La rejilla no avisa de que el mes tiene dos filas.');
+        $this->assertStringContainsString('hay más de una fila y se muestra la más reciente', $html);
+    }
+
+    /**
+     * La rejilla cumple el contrato de accesibilidad de las tablas del portal.
+     *
+     * Una tabla de 13 columnas que se desplaza necesita las tres cosas a la
+     * vez: un nombre que diga qué muestra (`caption`), encabezados asociados a
+     * sus celdas (`scope`) y un contenedor enfocable que se anuncie como
+     * región, o las columnas de la derecha son inalcanzables sin ratón
+     * (WCAG 1.3.1 / 2.1.1 / 4.1.1).
+     *
+     * Prueba de utilidad: al quitar `tabindex="0"` del contenedor, falla la
+     * aserción de la región; al quitar `scope="row"` del encabezado «Versión»,
+     * falla la de encabezados.
+     */
+    public function test_la_rejilla_es_una_region_enfocable_con_caption_y_scope(): void
+    {
+        $this->plantilla($this->serieA, 1, 'Version 1.1');
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.index', ['anio' => 2026]))
+            ->assertOk()
+            ->getContent();
+
+        // El contenedor: región con nombre y enfocable, como ui/table.
+        $this->assertMatchesRegularExpression(
+            '/<div[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="Versión por mes de la serie A en 2026"/',
+            $html,
+            'El contenedor de la rejilla no es una región enfocable con nombre.',
+        );
+
+        // El caption existe y nombra la serie y el año.
+        $this->assertMatchesRegularExpression(
+            '/<caption class="sr-only">\s*Versión por mes de la serie A en el año 2026\s*<\/caption>/',
+            $html,
+            'La rejilla no tiene caption con la serie y el año.',
+        );
+
+        // Cabecera de meses por columna y «Versión» por fila.
+        foreach (['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] as $mes) {
+            $this->assertMatchesRegularExpression(
+                '/<th scope="col"[^>]*>\s*'.$mes.'\s*<\/th>/',
+                $html,
+                "La columna de {$mes} no es un encabezado de columna.",
+            );
+        }
+
+        $this->assertMatchesRegularExpression(
+            '/<th scope="row"[^>]*>\s*Versión\s*<\/th>/',
+            $html,
+            'La fila «Versión» no tiene encabezado de fila.',
+        );
+    }
+
     // ─── Pantalla ────────────────────────────────────────────────────────
 
     public function test_la_linea_de_tiempo_muestra_los_tramos(): void

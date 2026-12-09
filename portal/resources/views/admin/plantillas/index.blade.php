@@ -117,6 +117,110 @@
                             </tbody>
                         </table>
                     </div>
+
+                    {{--
+                        Rejilla de versión por mes.
+
+                        La tabla de tramos dice qué rango cubre cada versión; la
+                        rejilla dice **qué versión rige cada mes concreto**. Con
+                        una serie que cambia a mitad de año, un mes con la versión
+                        equivocada o un hueco entre tramos solo se veían abriendo
+                        las filas de la serie.
+
+                        Solo desde `sm`: a 390 px trece columnas no se leen aunque
+                        se puedan desplazar, y en móvil lo que hace falta es el
+                        resumen por rango, que es la tabla de arriba. Aquí la
+                        rejilla es una herramienta de inspección de escritorio.
+
+                        `meses` llega calculado de `PlantillaService::segmentos()`:
+                        la vista no decide qué versión gana, y menos con filas
+                        duplicadas. El desempate es el del validador (la fila más
+                        reciente por id), y los meses empatados se marcan con un
+                        asterisco y con el texto del `aria-label`.
+                    --}}
+                    <div class="hidden border-t border-border px-5 py-4 sm:block">
+                        <p class="mb-2 text-xs font-medium text-muted-foreground">Versión por mes</p>
+
+                        <div class="overflow-x-auto rounded-lg border border-border"
+                             tabindex="0"
+                             role="region"
+                             aria-label="Versión por mes de la serie {{ $grupo['serie']?->codigo }} en {{ $anio }}">
+                            <table class="tabla tabla-compacta">
+                                <caption class="sr-only">
+                                    Versión por mes de la serie {{ $grupo['serie']?->codigo }} en el año {{ $anio }}
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Mes</th>
+                                        @foreach ($nombresMes as $nombre)
+                                            <th scope="col" class="text-center">{{ $nombre }}</th>
+                                        @endforeach
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @php
+                                        // Banda alterna por grupo de versión: el color
+                                        // separa visualmente los tramos, pero cada celda
+                                        // lleva la versión escrita, así que quien no
+                                        // distinga colores lee lo mismo.
+                                        $banda = 0;
+                                        $anterior = null;
+                                    @endphp
+                                    <tr>
+                                        <th scope="row" class="whitespace-nowrap">Versión</th>
+
+                                        @foreach ($nombresMes as $mes => $nombre)
+                                            @php
+                                                $version = $grupo['meses'][$mes] ?? null;
+                                                $duplicado = in_array($mes, $grupo['mesesDuplicados'], true);
+
+                                                if ($version !== null && $version !== $anterior) {
+                                                    $banda++;
+                                                }
+
+                                                $anterior = $version;
+
+                                                $clase = $version === null
+                                                    ? 'bg-status-warn/10 text-status-warn-fg'
+                                                    : ($banda % 2 === 1 ? 'bg-muted/60 text-foreground' : 'text-foreground');
+
+                                                // El `aria-label` es la celda leída entera: un lector
+                                                // no puede quedarse con «—» y adivinar qué significa.
+                                                if ($version === null) {
+                                                    $etiqueta = $nombre.': sin plantilla';
+                                                } elseif ($duplicado) {
+                                                    $etiqueta = $nombre.': versión '.$version.'; hay más de una fila y se muestra la más reciente';
+                                                } else {
+                                                    $etiqueta = $nombre.': versión '.$version;
+                                                }
+                                            @endphp
+
+                                            <td class="text-center font-mono text-xs tabular {{ $clase }}"
+                                                aria-label="{{ $etiqueta }}">
+                                                @if ($version === null)
+                                                    <span aria-hidden="true">—</span>
+                                                    <span class="sr-only">sin plantilla</span>
+                                                @else
+                                                    {{ $version }}@if ($duplicado)<span aria-hidden="true">*</span>@endif
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if ($grupo['mesesDuplicados'] !== [])
+                            <p class="mt-2 text-xs text-status-warn-fg">
+                                <span aria-hidden="true">*</span>
+                                Más de una fila en
+                                @foreach ($grupo['mesesDuplicados'] as $mesDuplicado)
+                                    <span class="tabular">{{ $nombresMes[$mesDuplicado] ?? $mesDuplicado }}</span>@if (! $loop->last), @endif
+                                @endforeach
+                                : se muestra la más reciente, igual que el validador.
+                            </p>
+                        @endif
+                    </div>
                 @endif
 
                 @if ($grupo['mesesSinPlantilla'] !== [])
