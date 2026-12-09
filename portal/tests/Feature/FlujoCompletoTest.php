@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
+use App\Models\Plantilla;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
@@ -67,6 +68,19 @@ class FlujoCompletoTest extends TestCase
         // La matriz exige las dos series: sin ambas, el envío no está completo.
         $this->establecimiento->series()->attach($this->serieA->id, ['obligatoria' => true]);
         $this->establecimiento->series()->attach($this->serieBS->id, ['obligatoria' => true]);
+
+        // Catálogo del período: desde que ENV-014 bloquea en el alcance
+        // gestionado, un envío de 2026 sin plantilla corta la cadena en V3 y
+        // este flujo no llegaría a «validado». El objeto de la prueba es el
+        // recorrido completo, no la falta de catálogo.
+        Plantilla::create([
+            'anio' => 2026, 'mes' => 9, 'serie_id' => $this->serieA->id,
+            'serie_excel' => 'SERIE A', 'serie_interna' => 'SERIE A1', 'version' => '1.2',
+        ]);
+        Plantilla::create([
+            'anio' => 2026, 'mes' => 9, 'serie_id' => $this->serieBS->id,
+            'serie_excel' => 'SERIE BS', 'serie_interna' => 'SERIE BS1', 'version' => '1.2',
+        ]);
     }
 
     private function excel(string $serie, string $marca = 'A'): UploadedFile

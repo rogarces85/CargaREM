@@ -52,6 +52,7 @@ class EnvioArchivo extends Model
         return $query->whereHas('envio', fn (Builder $envio) => $envio->forUser($usuario));
     }
 
+    /** @return BelongsTo<Envio, $this> */
     public function envio(): BelongsTo
     {
         return $this->belongsTo(Envio::class);

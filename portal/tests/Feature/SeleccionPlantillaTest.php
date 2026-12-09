@@ -15,27 +15,25 @@ use App\Services\EnvioService;
 use App\Validacion\ValidadorArchivo;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
 
 /**
- * Qué plantilla se elige cuando un período tiene más de una.
+ * Qué plantilla se elige cuando un período tiene más de una fila.
  *
- * La selección era `orderByDesc('id')->first()`: la última fila creada. El id
- * no dice nada sobre la versión, y hay dos escenarios reales donde elegir por
- * id escoge la plantilla equivocada:
+ * La pantalla de tramos es la fuente de verdad y escribe **una fila por mes**:
+ * lo que el administrador declaró para ese mes es lo que vale. Antes se elegía
+ * la versión más alta del período, y eso ignoraba lo declarado en cuanto hubiera
+ * dos filas —una importación vieja, un alta manual—: con «Versión 1.2:» y
+ * «Versión 1.0:» del mismo mes, siempre ganaba la 1.2 aunque el admin hubiera
+ * dejado ese mes en 1.0, y V3 bloqueaba archivos correctos.
  *
- * - Producción trae tres períodos duplicados (2016-01 series 1 y 2, 2016-02
- *   serie 2). En 2016-02 el id mayor es «Versión 1.0:» y le gana a la «Versión
- *   1.2:» que corresponde: V3 bloquea el archivo correcto. Es un bug de hoy.
- * - Sembrar el catálogo de ejemplo del repositorio inserta filas con versión
- *   «1» —la clave única incluye la versión, no reemplaza— y, con selección por
- *   id, esas filas ganan sobre las reales.
- *
- * La plantilla que manda es la de **mayor versión**, comparada como número y no
- * como texto.
+ * El criterio nuevo: si hay una sola candidata, esa; si hay varias, la más
+ * reciente por `id` (la que el admin tocó último) y una advertencia en el log,
+ * porque es una configuración ambigua.
  */
 class SeleccionPlantillaTest extends TestCase
 {
@@ -126,25 +124,49 @@ class SeleccionPlantillaTest extends TestCase
     }
 
     /**
-     * El caso de producción: la plantilla 1.2 es la buena, pero la 1.0 se creó
-     * después y tiene id mayor. Elegir por id bloquea un archivo que está bien.
+     * Hay una sola fila para el período: es esa, sin dudas ni avisos.
+     *
+     * Es el caso normal en 2025-2026 (120 períodos, 120 plantillas), y el que
+     * más veces corre en producción.
      */
-    public function test_se_elige_la_plantilla_de_mayor_version_no_la_de_mayor_id(): void
+    public function test_con_una_sola_plantilla_se_usa_esa(): void
     {
-        $buena = $this->plantilla('Versión 1.2:');
-        $vieja = $this->plantilla('Versión 1.0:');
+        $this->plantilla('Versión 1.0:');
+
+        $this->assertSame(
+            [],
+            $this->codigos($this->archivo('Version 1.0')),
+            'La única plantilla del período es la 1.0: el archivo que la declara no puede disparar ENV-014'
+        );
+    }
+
+    /**
+     * El período tiene dos filas —una importación vieja, un alta manual— y el
+     * administrador dejó declarada la 1.0 (la más reciente).
+     *
+     * **Este test falla con el criterio anterior**: elegir por versión tomaba
+     * la 1.2 y bloqueaba un archivo que declara lo que el admin declaró.
+     */
+    public function test_con_dos_plantillas_del_mismo_periodo_gana_la_mas_reciente(): void
+    {
+        Log::spy();
+
+        $primera = $this->plantilla('Versión 1.2:');
+        $segunda = $this->plantilla('Versión 1.0:');
 
         $this->assertGreaterThan(
-            $buena->id,
-            $vieja->id,
-            'El escenario exige que la 1.0 tenga el id mayor: por eso la selección vieja fallaba'
+            $primera->id,
+            $segunda->id,
+            'El escenario exige que la 1.0 sea la fila más reciente: es la que el admin tocó último'
         );
 
         $this->assertSame(
             [],
-            $this->codigos($this->archivo()),
-            'El archivo declara 1.2 y la plantilla de 1.2 existe: no puede dispararse ENV-014'
+            $this->codigos($this->archivo('Version 1.0')),
+            'Gana la fila del período, no la versión más alta: el archivo declara 1.0 y esa es la declarada'
         );
+
+        Log::shouldHaveReceived('warning')->once();
     }
 
     /**
@@ -160,22 +182,6 @@ class SeleccionPlantillaTest extends TestCase
             ['ENV-014'],
             $this->codigos($this->archivo('Version 1.2')),
             '«1» y «1.2» son versiones distintas: el bloqueo es correcto, y es lo que hay que evitar'
-        );
-    }
-
-    /**
-     * La versión no se ordena como texto: con `orderBy('version')` la 1.9
-     * quedaría después de la 1.10, y es al revés.
-     */
-    public function test_la_version_se_compara_como_numero_no_como_texto(): void
-    {
-        $this->plantilla('Versión 1.10:');
-        $this->plantilla('Versión 1.9:');
-
-        $this->assertSame(
-            [],
-            $this->codigos($this->archivo('Version 1.10')),
-            'La 1.10 es mayor que la 1.9 aunque alfabéticamente vaya antes'
         );
     }
 }

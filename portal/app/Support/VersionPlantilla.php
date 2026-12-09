@@ -13,10 +13,14 @@ namespace App\Support;
  * ordena alfabéticamente, donde «1.10» va antes que «1.9».
  *
  * **Este es el único normalizador.** Antes vivía privado en `ReglaV3Version`;
- * ahora lo usan la regla (para comparar el archivo con su plantilla) y el
- * validador (para elegir la plantilla del período). Si hubiera dos, en la
- * primera versión nueva del formato dirían cosas distintas y la plantilla
- * elegida no sería la que V3 espera.
+ * hoy lo usa la regla para comparar lo que el archivo declara con lo que el
+ * catálogo espera. Si hubiera dos, en la primera versión nueva del formato
+ * dirían cosas distintas y V3 bloquearía archivos correctos.
+ *
+ * `comparar()` **no tiene llamadas en producción desde que la plantilla se
+ * elige por período y no por versión** (ver `ValidadorArchivo`). Se conserva
+ * porque es la pieza que evita reescribir la comparación numérica a mano —y su
+ * prueba fija el criterio—, pero hoy solo la usan los tests.
  */
 final class VersionPlantilla
 {

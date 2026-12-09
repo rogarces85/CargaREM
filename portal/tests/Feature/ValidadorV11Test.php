@@ -8,6 +8,7 @@ use App\Models\Envio;
 use App\Models\EnvioArchivo;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
+use App\Models\Plantilla;
 use App\Models\PlantillaHoja;
 use App\Models\Serie;
 use App\Models\User;
@@ -63,6 +64,23 @@ class ValidadorV11Test extends TestCase
         $this->establecimiento->series()->attach($this->serieBS->id, ['obligatoria' => true]);
 
         PlantillaHoja::create(['anio' => 2026, 'serie_interna' => 'SERIE A1', 'hoja' => 'NOMBRE', 'obligatoria' => true]);
+
+        /*
+         * El catálogo tiene plantilla para las dos series del período.
+         *
+         * Hace falta desde que ENV-014 bloquea dentro del alcance gestionado:
+         * sin plantilla, V3 corta la cadena y V11 —que es el objeto de esta
+         * prueba— nunca corre. La prueba fija la completitud, no la falta de
+         * catálogo.
+         */
+        foreach ([$this->serieA, $this->serieBS] as $serie) {
+            Plantilla::create([
+                'anio' => 2026, 'mes' => 9, 'serie_id' => $serie->id,
+                'serie_excel' => 'SERIE '.$serie->codigo,
+                'serie_interna' => $serie->is($this->serieA) ? 'SERIE A1' : 'SERIE BS1',
+                'version' => '1.2',
+            ]);
+        }
 
         $this->envio = app(EnvioService::class)->crear($this->establecimiento, 2026, 9, $this->usuario);
     }

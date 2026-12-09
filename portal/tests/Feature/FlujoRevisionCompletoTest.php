@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
+use App\Models\Plantilla;
 use App\Models\Serie;
 use App\Models\User;
 use App\Notifications\EnvioNotificacion;
@@ -70,6 +71,19 @@ class FlujoRevisionCompletoTest extends TestCase
 
         $this->establecimiento->series()->attach($this->serieA->id, ['obligatoria' => true]);
         $this->establecimiento->series()->attach($this->serieBS->id, ['obligatoria' => true]);
+
+        // Catálogo del período: desde que ENV-014 bloquea en el alcance
+        // gestionado, un envío de 2026 sin plantilla corta la cadena en V3 y el
+        // ciclo no llegaría a «validado» ni a aprobarse. El objeto de la prueba
+        // es el recorrido por HTTP, no la falta de catálogo.
+        foreach ([$this->serieA, $this->serieBS] as $serie) {
+            Plantilla::create([
+                'anio' => 2026, 'mes' => 9, 'serie_id' => $serie->id,
+                'serie_excel' => 'SERIE '.$serie->codigo,
+                'serie_interna' => $serie->is($this->serieA) ? 'SERIE A1' : 'SERIE BS1',
+                'version' => '1.2',
+            ]);
+        }
     }
 
     private function excel(string $serie, string $marca = 'A'): UploadedFile

@@ -6,7 +6,6 @@ namespace App\Validacion;
 
 use App\Models\EnvioArchivo;
 use App\Models\Plantilla;
-use App\Support\VersionPlantilla;
 use App\Validacion\Reglas\ReglaV0Archivo;
 use App\Validacion\Reglas\ReglaV10RegistroValido;
 use App\Validacion\Reglas\ReglaV11Completitud;
@@ -19,6 +18,7 @@ use App\Validacion\Reglas\ReglaV6Datos;
 use App\Validacion\Reglas\ReglaV7TipoDato;
 use App\Validacion\Reglas\ReglaV9Duplicados;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -129,26 +129,24 @@ class ValidadorArchivo
     }
 
     /**
-     * La plantilla del período y serie: la de **mayor versión**, no la última
-     * creada.
+     * La plantilla del período y serie: la que el administrador declaró para
+     * ese mes.
      *
-     * Antes esto era `orderByDesc('id')->first()`, y el id no dice nada sobre la
-     * versión. Con un catálogo limpio da igual —hay una fila por período—, pero
-     * hay dos casos en que no:
+     * La pantalla de tramos es la fuente de verdad y escribe **una fila por
+     * mes**: lo que el admin declara es lo que vale. Antes se elegía la versión
+     * más alta del período, y eso tenía dos problemas:
      *
-     * 1. La base de producción trae tres períodos duplicados (2016-01 series 1
-     *    y 2, 2016-02 serie 2). En 2016-02 el id mayor corresponde a «Versión
-     *    1.0:» y ganaba sobre la «Versión 1.2:» real: V3 bloqueaba el archivo
-     *    correcto. Es un bug de hoy, sin sembrar nada.
+     * 1. En un período con duplicados —una importación vieja, un alta manual—
+     *    ignoraba lo declarado: ganaba la 1.2 aunque el admin hubiera dejado
+     *    ese mes en 1.0, y V3 bloqueaba archivos correctos.
      * 2. Sembrar el catálogo de ejemplo del repositorio, cuya versión es «1»,
-     *    inserta filas nuevas —la clave única incluye la versión— y esas filas
-     *    tienen id mayor. Elegir por id las hacía ganar y bloqueaba todos los
-     *    archivos del período.
+     *    insertaba filas nuevas —la clave única incluye la versión— que con
+     *    criterio de «versión más alta» no ganaban, pero el criterio seguía
+     *    siendo frágil.
      *
-     * Se ordena en PHP y no en SQL porque `version` es texto libre («Versión
-     * 1.2:»): `orderBy('version')` ordena alfabéticamente, donde «1.10» queda
-     * antes que «1.9». Las candidatas suelen ser una o dos, así que traerlas
-     * todas no cuesta nada.
+     * Si aun así hay más de una candidata, se toma la más reciente por `id` (la
+     * que el admin tocó último) y se deja constancia: el período tiene
+     * configuración ambigua y hay que resolverla en la pantalla de plantillas.
      */
     private function plantillaVigente(EnvioArchivo $archivo): ?Plantilla
     {
@@ -158,10 +156,20 @@ class ValidadorArchivo
             ->where('serie_id', $archivo->serie_id)
             ->get();
 
-        return $candidatas
-            ->sort(fn (Plantilla $a, Plantilla $b) => VersionPlantilla::comparar($b->version, $a->version)
-                ?: $b->id <=> $a->id) // empate de versión: la más nueva, como antes
-            ->first();
+        if ($candidatas->isEmpty()) {
+            return null;
+        }
+
+        if ($candidatas->count() > 1) {
+            Log::warning('El período tiene más de una plantilla: se usa la más reciente.', [
+                'anio' => $archivo->envio->anio,
+                'mes' => $archivo->envio->mes,
+                'serie_id' => $archivo->serie_id,
+                'versiones' => $candidatas->pluck('version')->all(),
+            ]);
+        }
+
+        return $candidatas->sortByDesc('id')->first();
     }
 
     /**

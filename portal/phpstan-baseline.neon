@@ -475,24 +475,6 @@ parameters:
 			path: app/Validacion/Reglas/ReglaV4Pertenencia.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$anio\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Validacion/ValidadorArchivo.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mes\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Validacion/ValidadorArchivo.php
-
-		-
-			message: '#^Parameter \$envio of class App\\Validacion\\ContextoValidacion constructor expects App\\Models\\Envio, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Validacion/ValidadorArchivo.php
-
-		-
 			message: '#^Parameter \$serie of class App\\Validacion\\ContextoValidacion constructor expects App\\Models\\Serie, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
