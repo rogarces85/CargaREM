@@ -179,7 +179,10 @@ class PlantillaService
      * Aplica una versión en un tramo de meses y devuelve qué hizo.
      *
      * `$hastaMes` ausente aplica hasta diciembre, que es el comportamiento
-     * histórico.
+     * histórico. El conteo de `crea` y `actualiza` se lleva **durante** la
+     * escritura: recalcularlo después de escribir contaba como existentes las
+     * filas que la propia operación acababa de crear y el administrador veía
+     * «0 creadas» aunque hubiera creado doce.
      *
      * @param  array{version: string, serie_excel: string, serie_interna: string, hojas: string}  $datos
      * @return array{crea: int, actualiza: int, respeta: list<int>, meses: list<int>}
@@ -197,7 +200,10 @@ class PlantillaService
             return $plan;
         }
 
-        DB::transaction(function () use ($serie, $anio, $datos, $plan) {
+        $creados = 0;
+        $actualizados = 0;
+
+        DB::transaction(function () use ($serie, $anio, $datos, $plan, &$creados, &$actualizados) {
             foreach ($plan['meses'] as $mes) {
                 $existente = Plantilla::query()
                     ->where('anio', $anio)
@@ -215,6 +221,7 @@ class PlantillaService
                         'serie_interna' => $datos['serie_interna'],
                         'version' => $datos['version'],
                     ]);
+                    $creados++;
 
                     continue;
                 }
@@ -224,14 +231,18 @@ class PlantillaService
                     'serie_interna' => $datos['serie_interna'],
                     'version' => $datos['version'],
                 ]);
+                $actualizados++;
             }
 
             $this->sincronizarHojas($anio, $datos['serie_interna'], (string) ($datos['hojas'] ?? ''));
         });
 
-        // Recalcular el plan tras escribir: el conteo se hace sobre lo pedido,
-        // no sobre lo que ya había, para que el aviso sea el del usuario.
-        return $this->planificar($serie, $anio, $desdeMes, $datos, $hastaMes);
+        return [
+            'crea' => $creados,
+            'actualiza' => $actualizados,
+            'respeta' => $plan['respeta'],
+            'meses' => $plan['meses'],
+        ];
     }
 
     /**

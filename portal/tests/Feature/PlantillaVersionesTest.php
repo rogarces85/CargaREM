@@ -242,6 +242,41 @@ class PlantillaVersionesTest extends TestCase
         $this->assertSame(0, Plantilla::count());
     }
 
+    /**
+     * Este test congela el arreglo del contador.
+     *
+     * `cambiarVersion()` recalculaba el conteo **después** de escribir, así que
+     * contaba como «ya existentes» las filas que acababa de crear y el
+     * administrador veía «0 creadas» tras crear cuatro. Con el segundo POST se
+     * comprueba el otro lado: lo que ahora sí existe se informa como
+     * actualizado.
+     *
+     * Prueba de utilidad: al devolver el conteo al cálculo posterior a la
+     * escritura (`planificar(..., soloConteo: true)`), la primera aserción
+     * falla con «Se crearon 0».
+     */
+    public function test_el_flash_informa_cuantas_filas_se_crearon(): void
+    {
+        $primera = $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos(['desde_mes' => 9, 'version' => 'Version 1.3']));
+
+        $mensaje = (string) $primera->getSession()->get('ok');
+
+        $this->assertStringContainsString('Se crearon 4 fila(s)', $mensaje,
+            'Un año vacío debe informar las cuatro filas creadas, no cero.');
+        $this->assertStringContainsString('se actualizaron 0', $mensaje);
+
+        // La misma operación, otra vez: ya no crea nada, actualiza las cuatro.
+        $segunda = $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos(['desde_mes' => 9, 'version' => 'Version 1.3']));
+
+        $mensaje = (string) $segunda->getSession()->get('ok');
+
+        $this->assertStringContainsString('Se crearon 0 fila(s)', $mensaje);
+        $this->assertStringContainsString('se actualizaron 4', $mensaje);
+        $this->assertSame(4, Plantilla::where('anio', 2026)->count(), 'Aplicar dos veces no duplica filas.');
+    }
+
     // ─── Previsualización ────────────────────────────────────────────────
 
     public function test_la_previsualizacion_cuenta_lo_que_falta_sin_escribir(): void
