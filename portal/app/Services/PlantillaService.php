@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Plantilla;
 use App\Models\PlantillaHoja;
 use App\Models\Serie;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,6 +42,14 @@ class PlantillaService
      * mismas hojas. Lo que no existe no se inventa: los meses sin plantilla
      * aparecen como un hueco entre tramos.
      *
+     * Además de los tramos, cada grupo trae **qué versión rige cada mes** en
+     * `meses` (1..12 → versión o `null`). Es el mismo dato, pero por mes y no
+     * por rango: sirve para ver de un vistazo un hueco o un mes que quedó con
+     * una versión inesperada. Cuando un mes tiene más de una fila se elige la
+     * de **id mayor**, que es exactamente el criterio de
+     * `ValidadorArchivo::plantillaVigente()`: la pantalla y el validador no
+     * pueden contestar cosas distintas sobre el mismo mes.
+     *
      * @return array<int, array{
      *     serie: Serie|null,
      *     tramos: list<array{
@@ -52,6 +61,8 @@ class PlantillaService
      *         hojas: int,
      *         vigenteHoy: bool
      *     }>,
+     *     meses: array<int, string|null>,
+     *     mesesDuplicados: list<int>,
      *     mesesSinPlantilla: list<int>
      * }>
      */
@@ -70,9 +81,12 @@ class PlantillaService
         $resultado = [];
 
         foreach ($porSerie as $serieId => $filas) {
-            $serie = $filas->first()->serie;
+            /** @var Collection<int, Plantilla> $filas */
+            /** @var Serie|null $serie */
+            $serie = $filas->first()?->serie;
             $tramos = [];
             $actual = null;
+            $claveActual = null;
 
             foreach ($filas->sortBy('mes') as $plantilla) {
                 $clave = $plantilla->version.'|'.$plantilla->serie_excel.'|'.$plantilla->serie_interna;
@@ -80,7 +94,7 @@ class PlantillaService
                 // Un tramo continúa si es el mes siguiente y la versión no cambió.
                 $continua = $actual !== null
                     && $plantilla->mes === $actual['hasta'] + 1
-                    && $clave === $actual['clave'];
+                    && $clave === $claveActual;
 
                 if ($continua) {
                     $actual['hasta'] = $plantilla->mes;
@@ -92,14 +106,15 @@ class PlantillaService
                     $tramos[] = $actual;
                 }
 
+                $claveActual = $clave;
+
                 $actual = [
-                    'clave' => $clave,
                     'desde' => $plantilla->mes,
                     'hasta' => $plantilla->mes,
                     'version' => $plantilla->version,
                     'serie_excel' => $plantilla->serie_excel,
-                    'serie_interna' => $plantilla->serie_interna,
-                    'hojas' => $this->contarHojas($anio, $plantilla->serie_interna),
+                    'serie_interna' => (string) $plantilla->serie_interna,
+                    'hojas' => $this->contarHojas($anio, (string) $plantilla->serie_interna),
                 ];
             }
 
@@ -112,7 +127,7 @@ class PlantillaService
             $mesActual = (int) now()->month;
             $anioActual = (int) now()->year;
 
-            $tramos = array_map(function (array $tramo) use ($anio, $mesActual, $anioActual) {
+            $tramos = array_map(function (array $tramo) use ($anio, $mesActual, $anioActual): array {
                 $tramo['vigenteHoy'] = $anio === $anioActual
                     && $tramo['desde'] <= $mesActual
                     && $tramo['hasta'] >= $mesActual;
@@ -123,9 +138,13 @@ class PlantillaService
             $cubiertos = $plantillas->where('serie_id', $serieId)->pluck('mes')->map(fn ($m) => (int) $m)->all();
             $sinPlantilla = array_values(array_diff(range(1, 12), $cubiertos));
 
+            [$meses, $duplicados] = $this->versionesPorMes($filas);
+
             $resultado[$serieId] = [
                 'serie' => $serie,
                 'tramos' => $tramos,
+                'meses' => $meses,
+                'mesesDuplicados' => $duplicados,
                 'mesesSinPlantilla' => $sinPlantilla,
             ];
         }
@@ -138,6 +157,8 @@ class PlantillaService
                 $resultado[$serie->id] = [
                     'serie' => $serie,
                     'tramos' => [],
+                    'meses' => array_fill_keys(range(1, 12), null),
+                    'mesesDuplicados' => [],
                     'mesesSinPlantilla' => range(1, 12),
                 ];
             }
@@ -363,6 +384,54 @@ class PlantillaService
             ->get()
             ->map(fn (PlantillaHoja $h) => $h->hoja.($h->rango ? '|'.$h->rango : ''))
             ->implode("\n");
+    }
+
+    /**
+     * La versión que rige cada mes de una serie, y los meses con más de una fila.
+     *
+     * Sale siempre con las doce claves 1..12 y `null` donde no hay plantilla,
+     * para que quien lo pinte no tenga que adivinar qué meses faltan: el hueco
+     * es tan dato como la versión.
+     *
+     * El desempate por `id` no es arbitrario. `plantillaVigente()` del validador
+     * resuelve un período duplicado igual —la fila más reciente, la última que
+     * tocó el administrador—, y la pantalla no puede decir una cosa y el
+     * validador aplicar otra. Los meses empatados se informan aparte para que
+     * la vista pueda marcarlos: elegir en silencio la que se va a validar es
+     * justo lo que deja pasar un error de configuración.
+     *
+     * @param  Collection<int, Plantilla>  $filas
+     * @return array{array<int, string|null>, list<int>}
+     */
+    private function versionesPorMes(Collection $filas): array
+    {
+        $meses = array_fill_keys(range(1, 12), null);
+        $duplicados = [];
+
+        /** @var array<int, Plantilla> $ganadoras */
+        $ganadoras = [];
+
+        foreach ($filas as $plantilla) {
+            $mes = (int) $plantilla->mes;
+            $previa = $ganadoras[$mes] ?? null;
+
+            if ($previa !== null) {
+                $duplicados[$mes] = $mes;
+            }
+
+            // La más reciente por id: el mismo desempate que el validador.
+            if ($previa === null || (int) $plantilla->id > (int) $previa->id) {
+                $ganadoras[$mes] = $plantilla;
+            }
+        }
+
+        foreach ($ganadoras as $mes => $plantilla) {
+            if ($mes >= 1 && $mes <= 12) {
+                $meses[$mes] = $plantilla->version;
+            }
+        }
+
+        return [$meses, array_values($duplicados)];
     }
 
     private function contarHojas(int $anio, string $serieInterna): int
