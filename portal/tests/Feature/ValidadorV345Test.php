@@ -98,13 +98,14 @@ class ValidadorV345Test extends TestCase
         return $ruta;
     }
 
-    private function archivo(string $rutaExcel, ?User $subidoPor = null): EnvioArchivo
+    private function archivo(string $rutaExcel, ?User $subidoPor = null, ?Envio $envio = null): EnvioArchivo
     {
+        $envio ??= $this->envio;
         $contenido = file_get_contents($rutaExcel);
         $ruta = 'envios/2026/09/123100/v9/'.uniqid('v345_', true).'.xlsx';
         Storage::disk('local')->put($ruta, $contenido);
 
-        return $this->envio->archivos()->create([
+        return $envio->archivos()->create([
             'serie_id' => $this->serie->id,
             'version' => 9,
             'es_vigente' => true,
@@ -140,16 +141,46 @@ class ValidadorV345Test extends TestCase
         $this->assertSame(['ENV-014'], $this->codigos($this->archivo($this->excel())));
     }
 
-    public function test_v3_avisa_si_el_catalogo_no_tiene_plantilla(): void
+    public function test_sin_plantilla_en_un_periodo_anterior_sigue_siendo_advertencia(): void
     {
-        $archivo = $this->archivo($this->excel());
+        // 2019 está por debajo de `rem.anio_minimo` (2025): el Servicio no se
+        // hace cargo de ese período, así que la carencia del catálogo se
+        // advierte y no se bloquea. El envío se crea directo porque el piso de
+        // `EnvioService::crear()` no deja pasar años anteriores.
+        $envio = Envio::create([
+            'establecimiento_id' => $this->establecimiento->id,
+            'anio' => 2019, 'mes' => 9, 'estado' => Envio::RECIBIDO,
+            'enviado_por' => $this->usuario->id,
+        ]);
+
+        $archivo = $this->archivo($this->excel(['B7' => '2019']), null, $envio);
 
         $resultado = app(ValidadorArchivo::class)->validar($archivo);
 
         // Sin plantilla, V3 y V5 avisan de que no pueden verificar. No bloquean.
         $this->assertSame(['ENV-014', 'ENV-016'], array_map(fn ($h) => $h->codigo, $resultado->hallazgos));
-        $this->assertSame('advertencia', $resultado->hallazgos[0]->severidad, 'Sin plantilla se advierte, no se bloquea');
+        $this->assertSame('advertencia', $resultado->hallazgos[0]->severidad, 'Fuera del alcance se advierte, no se bloquea');
         $this->assertTrue($resultado->esValido());
+        $this->assertSame(EnvioArchivo::VALIDO, $archivo->fresh()->estado);
+    }
+
+    /**
+     * Un período gestionado sin plantilla bloquea (ENV-014).
+     *
+     * Ningún mes desde `rem.anio_minimo` debe quedar sin versión declarada: la
+     * pantalla de plantillas permite cubrirlos todos, así que la falta es un
+     * fallo de configuración y no una carencia del Minsal. Antes solo advertía.
+     */
+    public function test_sin_plantilla_en_un_periodo_gestionado_es_bloqueante(): void
+    {
+        $archivo = $this->archivo($this->excel());
+
+        $resultado = app(ValidadorArchivo::class)->validar($archivo);
+
+        $this->assertSame(['ENV-014'], array_map(fn ($h) => $h->codigo, $resultado->hallazgos));
+        $this->assertSame('bloqueante', $resultado->hallazgos[0]->severidad, 'Sin plantilla en 2026 se bloquea');
+        $this->assertStringContainsString('avise al administrador', $resultado->hallazgos[0]->mensaje);
+        $this->assertSame(EnvioArchivo::CON_ERRORES, $archivo->fresh()->estado);
     }
 
     public function test_v4_bloquea_si_el_autor_ya_no_tiene_alcance(): void

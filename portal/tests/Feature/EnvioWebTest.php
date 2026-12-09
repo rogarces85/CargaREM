@@ -9,6 +9,7 @@ use App\Exceptions\ValidacionOcupadaException;
 use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
+use App\Models\Plantilla;
 use App\Models\Serie;
 use App\Models\User;
 use App\Services\EnvioService;
@@ -61,6 +62,20 @@ class EnvioWebTest extends TestCase
 
         $this->serie = Serie::create(['codigo' => 'A', 'nombre' => 'SERIE A']);
         $this->establecimiento->series()->attach($this->serie->id, ['obligatoria' => true]);
+
+        /*
+         * El período gestionado tiene plantilla.
+         *
+         * Desde que ENV-014 bloquea desde `rem.anio_minimo`, un envío de 2026
+         * sin plantilla deja el archivo en `con_errores` y ya no se puede
+         * enviar a revisión. Esta suite prueba el flujo HTTP, no la falta de
+         * catálogo (eso lo cubre ValidadorV345Test).
+         */
+        Plantilla::create([
+            'anio' => 2026, 'mes' => 9, 'serie_id' => $this->serie->id,
+            'serie_excel' => 'SERIE A', 'serie_interna' => 'SERIE A1',
+            'version' => '1.2',
+        ]);
     }
 
     private function excel(string $nombre = '123100A09.xlsx'): UploadedFile
