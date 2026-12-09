@@ -36,6 +36,9 @@ class ValidadorV610Test extends TestCase
 
     private User $usuario;
 
+    /** Versión del próximo archivo: `uq_archivo_version` es única por envío y serie. */
+    private int $version = 8;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -126,13 +129,17 @@ class ValidadorV610Test extends TestCase
         (new Xlsx($libro))->save($tmp);
         $libro->disconnectWorksheets();
 
+        // `uq_archivo_version` es única por envío y serie: una prueba que crea
+        // dos archivos necesita versiones distintas. Antes todas usaban la 9.
+        $version = ++$this->version;
+
         $contenido = file_get_contents($tmp);
-        $ruta = 'envios/2026/09/123100/v9/'.uniqid('v610_', true).'.xlsx';
+        $ruta = 'envios/2026/09/123100/v'.$version.'/'.uniqid('v610_', true).'.xlsx';
         Storage::disk('local')->put($ruta, $contenido);
 
         return $this->envio->archivos()->create([
             'serie_id' => $this->serie->id,
-            'version' => 9,
+            'version' => $version,
             'es_vigente' => true,
             'nombre_original' => '123100A09.xlsx',
             'ruta' => $ruta,
@@ -180,6 +187,71 @@ class ValidadorV610Test extends TestCase
         $this->assertSame(['ENV-020'], $this->codigos($this->archivo(['C5' => 'N/A', 'D5' => 2])));
     }
 
+    /**
+     * Una celda con solo espacios no está vacía: tiene basura invisible.
+     *
+     * Hasta ahora se descartaba en silencio, así que el archivo se validaba y
+     * el dato no contaba sin que nadie supiera por qué. Los archivos reales de
+     * la Unidad traen la H13 de los cinco con un único espacio.
+     */
+    public function test_v7_avisa_de_una_celda_con_solo_espacios(): void
+    {
+        $this->prestacion('01010100', 5);
+
+        $resultado = app(ValidadorArchivo::class)->validar($this->archivo(['C5' => '   ', 'D5' => 2]));
+
+        $this->assertSame(['ENV-038'], array_map(fn ($h) => $h->codigo, $resultado->hallazgos));
+
+        $hallazgo = $resultado->hallazgos[0];
+        $this->assertSame('advertencia', $hallazgo->severidad, 'Bloquear por cada celda sucia haría el archivo inutilizable');
+        $this->assertSame('C5', $hallazgo->celda);
+        $this->assertStringContainsString('solo espacios', $hallazgo->mensaje);
+        $this->assertStringContainsString('Bórrelos', $hallazgo->mensaje);
+    }
+
+    /** Vacío de verdad (`null` o cadena vacía) no es lo mismo que espacios. */
+    public function test_v7_no_avisa_de_una_celda_vacia(): void
+    {
+        $this->prestacion('01010100', 5);
+
+        $this->assertSame([], $this->codigos($this->archivo(['C5' => '', 'D5' => 2])));
+        $this->assertSame([], $this->codigos($this->archivo(['D5' => 2])));
+    }
+
+    /** Una celda normal no dispara el aviso: la regla no inventa hallazgos. */
+    public function test_v7_no_avisa_de_una_celda_normal(): void
+    {
+        $this->prestacion('01010100', 5);
+
+        $this->assertSame([], $this->codigos($this->archivo(['C5' => 7, 'D5' => 2])));
+    }
+
+    /**
+     * El aviso es acotado: un archivo con muchas celdas sucias no puede llenar
+     * el reporte con cientos de advertencias idénticas.
+     */
+    public function test_v7_acota_los_avisos_de_celdas_con_espacios(): void
+    {
+        $codigos = [];
+
+        for ($linea = 5; $linea < 12; $linea++) {
+            $this->prestacion('0101010'.$linea, $linea);
+            $codigos[] = $linea;
+        }
+
+        $valores = [];
+
+        foreach ($codigos as $linea) {
+            $valores["C{$linea}"] = ' ';
+        }
+
+        $resultado = app(ValidadorArchivo::class)->validar($this->archivo($valores));
+
+        $avisos = array_filter($resultado->hallazgos, fn ($h) => $h->codigo === 'ENV-038');
+
+        $this->assertCount(5, $avisos, 'El tope es 5 avisos por archivo');
+    }
+
     public function test_v7_avisa_decimales_donde_se_exigen_enteros(): void
     {
         $this->prestacion('01010100', 5);
@@ -214,8 +286,9 @@ class ValidadorV610Test extends TestCase
         $ruta = 'envios/2026/09/123100/v9/'.uniqid('bs_', true).'.xlsx';
         Storage::disk('local')->put($ruta, $contenido);
 
+        // Versión 1 a propósito: las pruebas de arriba usan 8 y 9.
         $archivo = $this->envio->archivos()->create([
-            'serie_id' => $this->serie->id, 'version' => 8, 'es_vigente' => true,
+            'serie_id' => $this->serie->id, 'version' => 1, 'es_vigente' => true,
             'nombre_original' => '123100BS09.xlsx', 'ruta' => $ruta, 'disco' => 'local',
             'sha256' => hash('sha256', $contenido), 'tamano_bytes' => strlen($contenido),
             'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

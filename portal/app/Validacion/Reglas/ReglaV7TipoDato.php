@@ -4,23 +4,32 @@ declare(strict_types=1);
 
 namespace App\Validacion\Reglas;
 
+use App\Support\Texto;
 use App\Validacion\ContextoValidacion;
 use App\Validacion\Hallazgo;
 use App\Validacion\ReglaValidacion;
 use App\Validacion\Severidad;
 
 /**
- * V7 — tipo y precisión del dato (ENV-020, ENV-021, ENV-031).
+ * V7 — tipo y precisión del dato (ENV-020, ENV-021, ENV-031, ENV-038).
  *
  * La regla de decimales viene del validador de escritorio: solo las hojas A09
  * y A21 y las series BS y D aceptan un decimal; el resto exige enteros.
  *
  * ENV-031: una celda con fórmula cuyo resultado no está calculado. El archivo
  * se generó sin recalcular, así que el valor real no está en el disco.
+ *
+ * ENV-038: una celda que solo tiene espacios. No está vacía —tiene basura
+ * invisible— y hasta ahora se descartaba en silencio: el dato no contaba y
+ * nadie sabía por qué. Es advertencia, no bloqueante: un archivo real puede
+ * traer decenas y bloquear por cada una lo haría inutilizable.
  */
 final class ReglaV7TipoDato implements ReglaValidacion
 {
     private const MAX_POR_CODIGO = 15;
+
+    /** Tope de avisos de celda con solo espacios por archivo. */
+    private const MAX_SOLO_ESPACIOS = 5;
 
     private const HOJAS_CON_DECIMAL = ['A09', 'A21'];
 
@@ -38,6 +47,7 @@ final class ReglaV7TipoDato implements ReglaValidacion
 
         $aceptaDecimal = $this->aceptaDecimal($contexto);
         $porCodigo = [];
+        $soloEspacios = 0;
 
         /*
          * El diccionario incluye columnas que no son datos: la del profesional
@@ -53,7 +63,23 @@ final class ReglaV7TipoDato implements ReglaValidacion
 
         foreach ($datos->registros as $registro) {
             foreach ($registro->valores as $valor) {
-                if (trim((string) $valor['valor']) === '') {
+                $crudo = (string) $valor['valor'];
+
+                if (Texto::sinContenido($crudo)) {
+                    /*
+                     * Celda con caracteres que no se ven: no está vacía, tiene
+                     * basura. Se avisa una vez por celda y se sigue como si
+                     * estuviera vacía, que es lo que el dato es.
+                     */
+                    if ($crudo !== '' && $soloEspacios < self::MAX_SOLO_ESPACIOS) {
+                        $hallazgos[] = new Hallazgo(
+                            'V7', 'ENV-038', Severidad::ADVERTENCIA,
+                            "La celda {$valor['celda']} contiene solo espacios. Bórrelos: no se ven, pero impiden que el dato cuente.",
+                            $registro->hoja, $valor['celda'], null, 'R-V7-04'
+                        );
+                        $soloEspacios++;
+                    }
+
                     continue;
                 }
 
@@ -106,6 +132,12 @@ final class ReglaV7TipoDato implements ReglaValidacion
      * etiqueta solo con evidencia suficiente: tres o más textos y ningún
      * número. Con una sola celda no se puede afirmar nada, así que se valida.
      *
+     * Aquí una celda con solo espacios **no** es evidencia de texto: al
+     * clasificar la columna se cuenta como vacía, igual que en el recorrido
+     * principal. Si contara, una columna de datos con una celda sucia podría
+     * pasar por etiqueta y sus valores dejarían de revisarse. El aviso al
+     * usuario se emite una sola vez, en `evaluar()`.
+     *
      * @return array<string, array<string, bool>>
      */
     private function columnasNumericas(ContextoValidacion $contexto): array
@@ -115,7 +147,7 @@ final class ReglaV7TipoDato implements ReglaValidacion
 
         foreach ($contexto->datos()->registros as $registro) {
             foreach ($registro->valores as $valor) {
-                $vacio = trim((string) $valor['valor']) === '';
+                $vacio = Texto::sinContenido((string) $valor['valor']);
 
                 if ($vacio) {
                     continue;
