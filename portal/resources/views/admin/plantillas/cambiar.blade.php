@@ -12,14 +12,14 @@
 
         <x-ui.page-header
             titulo="Cambiar versión"
-            subtitulo="Aplica una versión nueva desde un mes hasta diciembre, para una serie."
+            subtitulo="Aplica una versión nueva en un tramo de meses, para una serie."
             :migas="['Panel' => route('panel'), 'Plantillas' => route('admin.plantillas.index', ['anio' => $anio]), 'Cambiar versión' => null]"
         />
 
         <x-ui.alert tono="info">
             Es la operación de todos los días cuando la Unidad publica una planilla nueva: se elige
-            <strong>desde qué mes rige</strong> y el sistema rellena el resto del año. Los cambios
-            posteriores que ya existan no se pisan.
+            <strong>desde qué mes rige</strong> y, si el cambio no llega a fin de año,
+            <strong>hasta qué mes</strong>. Los cambios posteriores que ya existan no se pisan.
         </x-ui.alert>
 
         {{-- Previsualización: qué va a pasar, antes de confirmar. --}}
@@ -34,6 +34,15 @@
                 <div class="flex justify-between gap-3">
                     <dt class="text-muted-foreground">Desde</dt>
                     <dd class="text-end font-medium">{{ $nombresMes[$desdeMes] }} {{ $anio }}</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <dt class="text-muted-foreground">Hasta</dt>
+                    <dd class="text-end font-medium">
+                        {{ $nombresMes[$hastaMes ?? 12] }} {{ $anio }}
+                        @if ($hastaMes === null)
+                            <span class="text-muted-foreground">(hasta diciembre)</span>
+                        @endif
+                    </dd>
                 </div>
                 <div class="flex justify-between gap-3">
                     <dt class="text-muted-foreground">Meses a crear</dt>
@@ -95,6 +104,19 @@
                             </select>
                         </x-ui.field>
 
+                        <x-ui.field nombre="hasta_mes" etiqueta="Hasta el mes" :error="$errors->first('hasta_mes')"
+                                     ayuda="Si lo deja vacío, se aplica hasta diciembre.">
+                            <select name="hasta_mes" id="hasta_mes" class="select"
+                                    @if ($errors->has('hasta_mes')) aria-invalid="true" aria-describedby="hasta_mes-error" @endif>
+                                <option value="">Hasta diciembre</option>
+                                @foreach ($nombresMes as $numero => $nombre)
+                                    <option value="{{ $numero }}" @selected((string) old('hasta_mes', $hastaMes) === (string) $numero)>
+                                        {{ sprintf('%02d', $numero) }} · {{ $nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-ui.field>
+
                         <x-ui.field nombre="version" etiqueta="Versión" :error="$errors->first('version')" requerido
                                      ayuda="Tal como aparece en la portada, p. ej. «Versión 1.2: Febrero 2026».">
                             <input type="text" name="version" id="version" maxlength="20"
@@ -122,7 +144,7 @@
             <div class="flex items-center gap-2">
                 <button type="submit" class="btn btn-primary">
                     <x-ui.icon name="check" class="size-4" />
-                    Aplicar desde {{ $nombresMes[$desdeMes] }}
+                    Aplicar {{ $hastaMes === null ? 'desde '.$nombresMes[$desdeMes] : 'de '.$nombresMes[$desdeMes].' a '.$nombresMes[$hastaMes] }}
                 </button>
                 <a href="{{ route('admin.plantillas.index', ['anio' => $anio]) }}" class="btn btn-ghost">Cancelar</a>
             </div>

@@ -21,9 +21,11 @@ use Illuminate\Support\Facades\DB;
  *
  * - `segmentos()`: agrupa las filas existentes en tramos de meses
  *   consecutivos con la misma versión. Es la línea de tiempo que se muestra.
- * - `cambiarVersion()`: aplica un cambio desde un mes hasta diciembre en una
+ * - `cambiarVersion()`: aplica un cambio en un tramo de meses —desde uno
+ *   inicial hasta uno final opcional, diciembre si se omite— en una
  *   transacción, **sin pisar** un cambio posterior que ya exista. Así se puede
- *   decir «desde septiembre, versión 1.3» sin saber si en noviembre ya hay otra.
+ *   decir «desde septiembre, versión 1.3» sin saber si en noviembre ya hay
+ *   otra, o «de marzo a abril la 1.2» sin tocar mayo.
  *
  * El esquema no cambia: se siguen creando y actualizando filas de `plantillas`.
  * El validador toma la plantilla de **mayor versión** de cada período y serie
@@ -149,6 +151,11 @@ class PlantillaService
     /**
      * Previsualiza un cambio de versión sin escribir nada.
      *
+     * Se le pasa la versión que el formulario pide para que `respeta` tenga
+     * sentido: sin `$version` no hay contra qué comparar las filas que ya
+     * existen y el aviso de solapamiento nunca aparecería antes de aplicar.
+     * `$hastaMes` es opcional; `null` significa hasta diciembre.
+     *
      * @return array{
      *     crea: int,
      *     actualiza: int,
@@ -156,36 +163,57 @@ class PlantillaService
      *     meses: list<int>
      * }
      */
-    public function previsualizar(Serie $serie, int $anio, int $desdeMes): array
-    {
-        return $this->planificar($serie, $anio, $desdeMes, null);
+    public function previsualizar(
+        Serie $serie,
+        int $anio,
+        int $desdeMes,
+        ?int $hastaMes = null,
+        ?string $version = null,
+    ): array {
+        $datos = $version === null ? null : ['version' => $version];
+
+        return $this->planificar($serie, $anio, $desdeMes, $datos, $hastaMes);
     }
 
     /**
-     * Aplica una versión desde `desdeMes` hasta diciembre.
+     * Aplica una versión en un tramo de meses y devuelve qué hizo.
+     *
+     * `$hastaMes` ausente aplica hasta diciembre, que es el comportamiento
+     * histórico. El conteo de `crea` y `actualiza` se lleva **durante** la
+     * escritura: recalcularlo después de escribir contaba como existentes las
+     * filas que la propia operación acababa de crear y el administrador veía
+     * «0 creadas» aunque hubiera creado doce.
      *
      * @param  array{version: string, serie_excel: string, serie_interna: string, hojas: string}  $datos
      * @return array{crea: int, actualiza: int, respeta: list<int>, meses: list<int>}
      */
-    public function cambiarVersion(Serie $serie, int $anio, int $desdeMes, array $datos): array
-    {
-        $plan = $this->planificar($serie, $anio, $desdeMes, $datos);
+    public function cambiarVersion(
+        Serie $serie,
+        int $anio,
+        int $desdeMes,
+        array $datos,
+        ?int $hastaMes = null,
+    ): array {
+        $plan = $this->planificar($serie, $anio, $desdeMes, $datos, $hastaMes);
 
         if ($plan['meses'] === []) {
             return $plan;
         }
 
-        DB::transaction(function () use ($serie, $anio, $datos, $plan) {
+        $creados = 0;
+        $actualizados = 0;
+
+        DB::transaction(function () use ($serie, $anio, $datos, $plan, &$creados, &$actualizados) {
             foreach ($plan['meses'] as $mes) {
-                $plantilla = Plantilla::query()
+                $existente = Plantilla::query()
                     ->where('anio', $anio)
                     ->where('mes', $mes)
                     ->where('serie_id', $serie->id)
                     ->orderByDesc('id')
                     ->first();
 
-                if ($plantilla === null) {
-                    $plantilla = Plantilla::create([
+                if ($existente === null) {
+                    Plantilla::create([
                         'anio' => $anio,
                         'mes' => $mes,
                         'serie_id' => $serie->id,
@@ -193,26 +221,37 @@ class PlantillaService
                         'serie_interna' => $datos['serie_interna'],
                         'version' => $datos['version'],
                     ]);
-                } else {
-                    $plantilla->update([
-                        'serie_excel' => $datos['serie_excel'],
-                        'serie_interna' => $datos['serie_interna'],
-                        'version' => $datos['version'],
-                    ]);
+                    $creados++;
+
+                    continue;
                 }
+
+                $existente->update([
+                    'serie_excel' => $datos['serie_excel'],
+                    'serie_interna' => $datos['serie_interna'],
+                    'version' => $datos['version'],
+                ]);
+                $actualizados++;
             }
 
             $this->sincronizarHojas($anio, $datos['serie_interna'], (string) ($datos['hojas'] ?? ''));
         });
 
-        // Recalcular el plan tras escribir: el conteo se hace sobre lo pedido,
-        // no sobre lo que ya había, para que el aviso sea el del usuario.
-        return $this->planificar($serie, $anio, $desdeMes, $datos, soloConteo: true);
+        return [
+            'crea' => $creados,
+            'actualiza' => $actualizados,
+            'respeta' => $plan['respeta'],
+            'meses' => $plan['meses'],
+        ];
     }
 
     /**
      * Qué haría el cambio: cuántos meses crea, cuántos actualiza y cuáles
      * respeta porque ya tienen un cambio posterior.
+     *
+     * `$hastaMes` ausente significa hasta diciembre. Un rango invertido no es
+     * asunto de este método —el request ya lo valida—, pero se acota por si
+     * alguien llama al servicio desde un comando.
      *
      * @param  array<string, mixed>|null  $datos
      * @return array{crea: int, actualiza: int, respeta: list<int>, meses: list<int>}
@@ -222,9 +261,14 @@ class PlantillaService
         int $anio,
         int $desdeMes,
         ?array $datos,
-        bool $soloConteo = false,
+        ?int $hastaMes = null,
     ): array {
         $desdeMes = max(1, min(12, $desdeMes));
+
+        $hasta = $hastaMes ?? 12;
+        // Un rango inválido no es asunto del servicio (el request ya lo valida),
+        // pero se acota por si alguien llama desde un comando.
+        $hasta = max($desdeMes, min(12, $hasta));
 
         $versionPedida = $datos['version'] ?? null;
 
@@ -235,14 +279,14 @@ class PlantillaService
         $existentesEnRango = Plantilla::query()
             ->where('anio', $anio)
             ->where('serie_id', $serie->id)
-            ->whereIn('mes', range($desdeMes, 12))
+            ->whereIn('mes', range($desdeMes, $hasta))
             ->get()
             ->keyBy('mes');
 
         $meses = [];
         $respeta = [];
 
-        for ($mes = $desdeMes; $mes <= 12; $mes++) {
+        for ($mes = $desdeMes; $mes <= $hasta; $mes++) {
             $fila = $existentesEnRango->get($mes);
 
             // Un mes posterior con OTRA versión **que no se va a reemplazar**
@@ -259,21 +303,6 @@ class PlantillaService
             }
 
             $meses[] = $mes;
-        }
-
-        if ($soloConteo) {
-            $creados = Plantilla::query()
-                ->where('anio', $anio)
-                ->where('serie_id', $serie->id)
-                ->whereIn('mes', $meses)
-                ->count();
-
-            return [
-                'crea' => count($meses) - $creados,
-                'actualiza' => $creados,
-                'respeta' => $respeta,
-                'meses' => $meses,
-            ];
         }
 
         $existentes = Plantilla::query()

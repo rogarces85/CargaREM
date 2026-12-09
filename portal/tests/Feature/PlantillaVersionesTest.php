@@ -159,8 +159,122 @@ class PlantillaVersionesTest extends TestCase
         $mensaje = $respuesta->getSession()->get('ok');
 
         $this->assertStringContainsString('Version 1.3', $mensaje);
-        $this->assertStringContainsString('creado', $mensaje);
-        $this->assertStringContainsString('actualizado', $mensaje);
+        $this->assertStringContainsString('Se crearon', $mensaje);
+        $this->assertStringContainsString('se actualizaron', $mensaje);
+    }
+
+    // ─── El tramo con fin ────────────────────────────────────────────────
+
+    /**
+     * «De marzo a abril la v1.2» toca esos dos meses y nada más.
+     *
+     * Es lo que faltaba: antes, pedir marzo arrastraba el año entero hasta
+     * diciembre y mayo quedaba con la versión nueva aunque su versión anterior
+     * siguiera vigente.
+     */
+    public function test_un_tramo_con_fin_solo_toca_su_rango(): void
+    {
+        $this->plantilla($this->serieA, 5, 'Version 1.1');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos([
+                'desde_mes' => 3,
+                'hasta_mes' => 4,
+                'version' => 'Version 1.2',
+            ]))
+            ->assertRedirect(route('admin.plantillas.index', ['anio' => 2026]));
+
+        // Marzo y abril, y la de mayo que ya estaba: tres filas en total.
+        $this->assertSame(3, Plantilla::where('anio', 2026)->count());
+
+        foreach ([3, 4] as $mes) {
+            $this->assertDatabaseHas('plantillas', [
+                'anio' => 2026, 'mes' => $mes, 'serie_id' => $this->serieA->id, 'version' => 'Version 1.2',
+            ]);
+        }
+
+        $this->assertSame('Version 1.1', Plantilla::where('anio', 2026)->where('mes', 5)->first()->version,
+            'Mayo quedó fuera del tramo y conserva su versión anterior.');
+
+        // Ni junio ni nada después del fin del tramo.
+        $this->assertDatabaseMissing('plantillas', ['anio' => 2026, 'mes' => 6]);
+        $this->assertSame(2, Plantilla::where('anio', 2026)->where('version', 'Version 1.2')->count());
+    }
+
+    /** Un tramo de un solo mes: desde y hasta el mismo. */
+    public function test_un_tramo_de_un_solo_mes(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos([
+                'desde_mes' => 5,
+                'hasta_mes' => 5,
+                'version' => 'Version 1.2',
+            ]));
+
+        $this->assertSame(1, Plantilla::where('anio', 2026)->count());
+        $this->assertDatabaseHas('plantillas', ['anio' => 2026, 'mes' => 5, 'version' => 'Version 1.2']);
+        $this->assertDatabaseMissing('plantillas', ['anio' => 2026, 'mes' => 4]);
+        $this->assertDatabaseMissing('plantillas', ['anio' => 2026, 'mes' => 6]);
+    }
+
+    /** Sin `hasta_mes` el cambio llega a diciembre, como siempre. */
+    public function test_sin_hasta_mes_se_aplica_hasta_diciembre(): void
+    {
+        $datos = $this->datos(['desde_mes' => 9]);
+        unset($datos['hasta_mes']);
+
+        $this->actingAs($this->admin)->post(route('admin.plantillas.aplicar'), $datos);
+
+        $this->assertSame(4, Plantilla::where('anio', 2026)->count());
+        $this->assertSame('Version 1.3', Plantilla::where('anio', 2026)->where('mes', 12)->first()->version);
+    }
+
+    /** Un mes final anterior al inicial no es un tramo: se rechaza. */
+    public function test_hasta_mes_anterior_a_desde_mes_se_rechaza(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos([
+                'desde_mes' => 9,
+                'hasta_mes' => 4,
+            ]))
+            ->assertSessionHasErrors('hasta_mes');
+
+        $this->assertSame(0, Plantilla::count());
+    }
+
+    /**
+     * Este test congela el arreglo del contador.
+     *
+     * `cambiarVersion()` recalculaba el conteo **después** de escribir, así que
+     * contaba como «ya existentes» las filas que acababa de crear y el
+     * administrador veía «0 creadas» tras crear cuatro. Con el segundo POST se
+     * comprueba el otro lado: lo que ahora sí existe se informa como
+     * actualizado.
+     *
+     * Prueba de utilidad: al devolver el conteo al cálculo posterior a la
+     * escritura (`planificar(..., soloConteo: true)`), la primera aserción
+     * falla con «Se crearon 0».
+     */
+    public function test_el_flash_informa_cuantas_filas_se_crearon(): void
+    {
+        $primera = $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos(['desde_mes' => 9, 'version' => 'Version 1.3']));
+
+        $mensaje = (string) $primera->getSession()->get('ok');
+
+        $this->assertStringContainsString('Se crearon 4 fila(s)', $mensaje,
+            'Un año vacío debe informar las cuatro filas creadas, no cero.');
+        $this->assertStringContainsString('se actualizaron 0', $mensaje);
+
+        // La misma operación, otra vez: ya no crea nada, actualiza las cuatro.
+        $segunda = $this->actingAs($this->admin)
+            ->post(route('admin.plantillas.aplicar'), $this->datos(['desde_mes' => 9, 'version' => 'Version 1.3']));
+
+        $mensaje = (string) $segunda->getSession()->get('ok');
+
+        $this->assertStringContainsString('Se crearon 0 fila(s)', $mensaje);
+        $this->assertStringContainsString('se actualizaron 4', $mensaje);
+        $this->assertSame(4, Plantilla::where('anio', 2026)->count(), 'Aplicar dos veces no duplica filas.');
     }
 
     // ─── Previsualización ────────────────────────────────────────────────
@@ -176,6 +290,75 @@ class PlantillaVersionesTest extends TestCase
 
         // La previsualización no debe haber creado nada.
         $this->assertSame(2, Plantilla::where('anio', 2026)->count());
+    }
+
+    /**
+     * El aviso de solapamiento aparece **antes** de aplicar.
+     *
+     * `previsualizar()` pasaba `null` como datos a `planificar()`, así que no
+     * había versión pedida contra la cual comparar y `respeta` salía siempre
+     * vacío: el administrador se enteraba de que noviembre se respetaba
+     * después de confirmar, no en la pantalla que se lo advierte.
+     *
+     * Prueba de utilidad: al volver a llamar a `previsualizar()` sin la versión
+     * del formulario, la aserción del aviso falla.
+     */
+    public function test_la_previsualizacion_avisa_que_meses_se_van_a_respetar(): void
+    {
+        // Noviembre ya tiene otra versión, puesta a propósito.
+        $this->plantilla($this->serieA, 11, 'Version 2.0');
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.cambiar', [
+                'anio' => 2026,
+                'serie_id' => $this->serieA->id,
+                'desde_mes' => 9,
+                'version' => 'Version 1.3',
+            ]))
+            ->assertOk()
+            ->getContent();
+
+        // El aviso, y su contenido: noviembre. Se mira el bloque del aviso y no
+        // la página entera, porque todos los meses aparecen en los desplegables.
+        $this->assertMatchesRegularExpression(
+            '/Se respetan los cambios posteriores de:(.{0,400})/s',
+            $html,
+            'La previsualización no avisa de los meses que se respetan',
+        );
+
+        preg_match('/Se respetan los cambios posteriores de:(.{0,400})/s', $html, $bloque);
+
+        $this->assertStringContainsString('noviembre', $bloque[1] ?? '',
+            'El aviso no nombra el mes que se va a respetar.');
+
+        // Y sigue sin escribir nada.
+        $this->assertSame(1, Plantilla::where('anio', 2026)->count());
+    }
+
+    /** La previsualización también acota el tramo cuando se pide un fin. */
+    public function test_la_previsualizacion_respeta_el_fin_del_tramo(): void
+    {
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.plantillas.cambiar', [
+                'anio' => 2026,
+                'serie_id' => $this->serieA->id,
+                'desde_mes' => 3,
+                'hasta_mes' => 4,
+            ]))
+            ->assertOk()
+            ->assertSee('Hasta el mes')
+            ->getContent();
+
+        // El tramo que anuncia es marzo–abril, y los meses cubiertos son esos
+        // dos: mayo no aparece en la lista. Se acota al párrafo «Cubre:» porque
+        // los doce meses están en los desplegables del formulario.
+        preg_match('/Cubre:(.*?)<\/p>/s', $html, $cubre);
+
+        $this->assertNotSame('', $cubre[1] ?? '', 'La previsualización no lista los meses que cubre');
+
+        $this->assertStringContainsString('marzo', $cubre[1]);
+        $this->assertStringContainsString('abril', $cubre[1]);
+        $this->assertStringNotContainsString('mayo', $cubre[1], 'Mayo quedó fuera del tramo.');
     }
 
     // ─── Tramos ──────────────────────────────────────────────────────────

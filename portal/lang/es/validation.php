@@ -228,6 +228,7 @@ return [
         'fecha' => 'fecha',
         'fecha_limite' => 'fecha límite',
         'fecha_limite_manual' => 'fecha límite manual',
+        'hasta_mes' => 'mes final',
         'hojas' => 'hojas',
         'mes' => 'mes',
         'motivo' => 'motivo',
