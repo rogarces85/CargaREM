@@ -64,16 +64,32 @@ class PlantillaController extends Controller
         $serieId = $request->integer('serie_id') ?: Serie::orderBy('orden')->value('id');
         $desdeMes = max(1, min(12, $request->integer('desde_mes') ?: (int) now()->month));
 
+        // El mes final es opcional: vacío = hasta diciembre. Se acota igual que
+        // en el servicio para que el formulario no muestre un rango invertido
+        // mientras el admin lo está escribiendo.
+        $hastaMes = $request->filled('hasta_mes')
+            ? max($desdeMes, min(12, $request->integer('hasta_mes')))
+            : null;
+
         $serie = Serie::findOrFail($serieId);
 
         // La previsualización se calcula con lo que haya en el formulario, para
-        // que el admin vea el impacto antes de confirmar.
-        $plan = $this->plantillas->previsualizar($serie, $anio, $desdeMes);
+        // que el admin vea el impacto antes de confirmar. Se le pasa la versión
+        // pedida: sin ella no hay contra qué comparar y el aviso de
+        // solapamiento no podría aparecer aquí.
+        $plan = $this->plantillas->previsualizar(
+            $serie,
+            $anio,
+            $desdeMes,
+            $hastaMes,
+            $request->string('version')->toString() ?: null,
+        );
 
         return view('admin.plantillas.cambiar', [
             'anio' => $anio,
             'serie' => $serie,
             'desdeMes' => $desdeMes,
+            'hastaMes' => $hastaMes,
             'series' => Serie::orderBy('orden')->orderBy('codigo')->get(),
             'plan' => $plan,
             'hojas' => old('hojas', $this->plantillas->hojasDe($anio, $serie->codigo.'1')),
@@ -86,15 +102,22 @@ class PlantillaController extends Controller
 
         $serie = Serie::findOrFail($datos['serie_id']);
 
-        $resultado = $this->plantillas->cambiarVersion($serie, (int) $datos['anio'], (int) $datos['desde_mes'], [
+        $desdeMes = (int) $datos['desde_mes'];
+        $hastaMes = isset($datos['hasta_mes']) ? (int) $datos['hasta_mes'] : null;
+
+        $resultado = $this->plantillas->cambiarVersion($serie, (int) $datos['anio'], $desdeMes, [
             'version' => $datos['version'],
             'serie_excel' => $datos['serie_excel'],
             'serie_interna' => $datos['serie_interna'],
             'hojas' => $datos['hojas'] ?? '',
-        ]);
+        ], $hastaMes);
 
-        $mensaje = "{$serie->codigo}: {$datos['version']} desde el mes {$datos['desde_mes']}. "
-            ."{$resultado['crea']} mes(es) creado(s) y {$resultado['actualiza']} actualizado(s).";
+        $rango = $hastaMes === null
+            ? "desde el mes {$desdeMes} hasta diciembre"
+            : "del mes {$desdeMes} al mes {$hastaMes}";
+
+        $mensaje = "{$serie->codigo}: {$datos['version']} {$rango}. "
+            ."Se crearon {$resultado['crea']} fila(s) y se actualizaron {$resultado['actualiza']}.";
 
         if ($resultado['respeta'] !== []) {
             $mensaje .= ' Se respetaron los cambios posteriores de: '
