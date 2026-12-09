@@ -51,7 +51,7 @@ class FlujoRevisionCompletoTest extends TestCase
         Notification::fake();
 
         $this->establecimiento = Establecimiento::create([
-            'codigo' => '123100', 'nombre' => 'Hospital Base San José',
+            'codigo' => '123100', 'nombre' => 'Hospital Base San José', 'id_comuna' => 10301,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -92,8 +92,13 @@ class FlujoRevisionCompletoTest extends TestCase
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('NOMBRE');
         foreach ([
+            // Hoja NOMBRE completa: sin comuna, director y jefe, V2 bloquea
+            // con ENV-033/034/035 y el ciclo no llegaría a «validado».
+            'C2' => '1', 'D2' => '0', 'E2' => '3', 'F2' => '0', 'G2' => '1',
             'C3' => '123100', 'C6' => '09', 'B7' => '2026',
             'B17' => 'SERIE '.$serie, 'A9' => 'Version 1.2', 'Z99' => $marca,
+            'B11' => 'JULIO CESAR VARGAS GONZALEZ',
+            'B12' => 'FELIPE SEBASTIÁN MARTÍNEZ MATURANA',
         ] as $celda => $valor) {
             $hoja->setCellValue($celda, $valor);
         }

@@ -43,7 +43,7 @@ class ValidadorV610Test extends TestCase
         Storage::fake('local');
 
         $establecimiento = Establecimiento::create([
-            'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'codigo' => '123100', 'nombre' => 'Hospital Base', 'id_comuna' => 10301,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -88,13 +88,31 @@ class ValidadorV610Test extends TestCase
         ]);
     }
 
+    /**
+     * Cabecera de la hoja NOMBRE completa.
+     *
+     * Sin comuna, director y jefe, V2 bloquea con ENV-033/034/035 y ninguna
+     * prueba de V6–V10 llegaría a ejecutarse: la cadena se corta en V2.
+     *
+     * @return array<string, string>
+     */
+    private function cabecera(string $serie = 'SERIE A'): array
+    {
+        return [
+            'C2' => '1', 'D2' => '0', 'E2' => '3', 'F2' => '0', 'G2' => '1',
+            'C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => $serie, 'A9' => 'Version 1.2',
+            'B11' => 'JULIO CESAR VARGAS GONZALEZ',
+            'B12' => 'FELIPE SEBASTIÁN MARTÍNEZ MATURANA',
+        ];
+    }
+
     /** @param array<string, mixed> $valoresA01 celda => valor */
     private function archivo(array $valoresA01): EnvioArchivo
     {
         $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
-        foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE A', 'A9' => 'Version 1.2'] as $c => $v) {
+        foreach ($this->cabecera() as $c => $v) {
             $nombre->setCellValue($c, $v);
         }
 
@@ -178,7 +196,7 @@ class ValidadorV610Test extends TestCase
         $libro = new Spreadsheet;
         $nombre = $libro->getActiveSheet();
         $nombre->setTitle('NOMBRE');
-        foreach (['C3' => '123100', 'C6' => '09', 'B7' => '2026', 'B17' => 'SERIE BS', 'A9' => 'Version 1.2'] as $c => $v) {
+        foreach ($this->cabecera('SERIE BS') as $c => $v) {
             $nombre->setCellValue($c, $v);
         }
         $hoja = $libro->createSheet();
