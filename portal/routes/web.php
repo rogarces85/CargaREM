@@ -70,7 +70,39 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
     ->name('admin.')
     ->group(function () {
         Route::resource('servicios', ServicioController::class)->except(['show', 'destroy']);
-        Route::resource('establecimientos', EstablecimientoController::class)->except(['show', 'destroy']);
+
+        /*
+         * Los establecimientos cuelgan de su servicio: alta, edición y listado
+         * viven bajo la URL del servicio. El `servicio_id` no se elige en un
+         * formulario, se toma de aquí, así que un establecimiento no puede
+         * quedar cargado en un servicio y mirado desde otro. La misma pareja de
+         * rutas sirve para cualquier servicio, incluido uno nuevo.
+         *
+         * Se declaran a mano y no con `Route::resource` porque cada acción
+         * recibe además el servicio de la ruta, y el CRUD genérico de
+         * `CatalogoController` tiene otra firma (ni comprueba pertenencia).
+         * Los métodos genéricos están cerrados en el controlador: si alguien
+         * los cablea, fallan en vez de publicar un alta sin servicio. Los
+         * nombres son los mismos que habría generado el resource.
+         */
+        Route::get('servicios/{servicio}/establecimientos', [EstablecimientoController::class, 'indexDeServicio'])
+            ->name('servicios.establecimientos.index');
+        Route::get('servicios/{servicio}/establecimientos/create', [EstablecimientoController::class, 'crearEnServicio'])
+            ->name('servicios.establecimientos.create');
+        Route::post('servicios/{servicio}/establecimientos', [EstablecimientoController::class, 'guardarEnServicio'])
+            ->name('servicios.establecimientos.store');
+        Route::get('servicios/{servicio}/establecimientos/{establecimiento}/edit', [EstablecimientoController::class, 'editarEnServicio'])
+            ->name('servicios.establecimientos.edit');
+        // `PUT|PATCH`, como el resto de los resources: el formulario manda
+        // `PUT` vía `@method`, y quien envíe `PATCH` no recibe un 405.
+        Route::match(['put', 'patch'], 'servicios/{servicio}/establecimientos/{establecimiento}', [EstablecimientoController::class, 'actualizarEnServicio'])
+            ->name('servicios.establecimientos.update');
+
+        // Listado global de solo lectura: se conserva la URL y el nombre de
+        // siempre para marcadores y enlaces externos.
+        Route::get('establecimientos', [EstablecimientoController::class, 'global'])
+            ->name('establecimientos.index');
+
         Route::resource('series', SerieController::class)->except(['show', 'destroy']);
         Route::resource('periodos', PeriodoController::class)->except(['show', 'destroy']);
 

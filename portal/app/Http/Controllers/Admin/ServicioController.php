@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Servicio;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ServicioController extends CatalogoController
 {
@@ -24,6 +26,25 @@ class ServicioController extends CatalogoController
         ['name' => 'region', 'label' => 'Región'],
         ['name' => 'activo', 'label' => 'Activo', 'type' => 'checkbox'],
     ];
+
+    /**
+     * Listado de servicios con la cantidad de establecimientos de cada uno.
+     *
+     * El contador sale de `withCount`, no de una consulta por fila, y cada
+     * número es el enlace al listado de ese servicio. Es la puerta del módulo:
+     * se entra por el servicio y se trabaja dentro de él.
+     */
+    public function index(Request $request): View
+    {
+        $filas = Servicio::query()->withCount('establecimientos')->orderBy('id')->paginate(25);
+
+        return view('admin.servicios.index', [
+            'titulo' => $this->titulo,
+            'ruta' => $this->ruta,
+            'columnas' => $this->columnas,
+            'filas' => $filas,
+        ]);
+    }
 
     protected function reglas(?Model $registro): array
     {

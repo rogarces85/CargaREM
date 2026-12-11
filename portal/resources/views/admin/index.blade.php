@@ -10,7 +10,7 @@
             :migas="['Panel' => route('panel'), $titulo => null]"
         >
             <x-slot:acciones>
-                <a href="{{ route($ruta . '.create') }}" class="btn btn-primary">
+                <a href="{{ route($ruta . '.create', $parametros ?? []) }}" class="btn btn-primary">
                     <x-ui.icon name="plus" class="size-4" />
                     Nuevo
                 </a>
@@ -24,7 +24,7 @@
                 :texto="'Cree el primero con el botón «Nuevo».'"
             >
                 <x-slot:accion>
-                    <a href="{{ route($ruta . '.create') }}" class="btn btn-primary">
+                    <a href="{{ route($ruta . '.create', $parametros ?? []) }}" class="btn btn-primary">
                         <x-ui.icon name="plus" class="size-4" />
                         Nuevo
                     </a>
@@ -60,7 +60,7 @@
                             @endforeach
 
                             <td class="text-end">
-                                <a href="{{ route($ruta . '.edit', $fila) }}" class="btn btn-secondary btn-sm">
+                                <a href="{{ route($ruta . '.edit', [...($parametros ?? []), $fila]) }}" class="btn btn-secondary btn-sm">
                                     <x-ui.icon name="pencil" class="size-3.5" />
                                     Editar
                                 </a>

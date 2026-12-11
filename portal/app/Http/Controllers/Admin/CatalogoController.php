@@ -35,6 +35,17 @@ abstract class CatalogoController extends Controller
     /** @var list<array<string, mixed>> */
     protected array $campos = [];
 
+    /**
+     * Parámetros de ruta que acompañan a las URL de este catálogo.
+     *
+     * Un catálogo anidado —establecimientos dentro de un servicio— necesita el
+     * servicio para armar sus enlaces (alta, edición, vuelta al listado). El
+     * catálogo plano lo deja vacío y las vistas no cambian.
+     *
+     * @var list<Model>
+     */
+    protected array $parametrosDeRuta = [];
+
     /** @return array<string, mixed> */
     abstract protected function reglas(?Model $registro): array;
 
@@ -89,6 +100,7 @@ abstract class CatalogoController extends Controller
             'ruta' => $this->ruta,
             'columnas' => $this->columnas,
             'filas' => $filas,
+            'parametros' => $this->parametrosDeRuta,
         ]);
     }
 
@@ -137,6 +149,7 @@ abstract class CatalogoController extends Controller
             'registro' => $registro,
             'accion' => $accion,
             'metodo' => $metodo,
+            'parametros' => $this->parametrosDeRuta,
         ]);
     }
 
