@@ -146,7 +146,7 @@ class EnvioServiceTest extends TestCase
 
         $this->assertSame('123100A09.xlsx', $registro->nombre_original, 'El original se conserva como dato');
         $this->assertStringNotContainsString('123100A09', $registro->ruta, 'La ruta no usa el nombre del usuario');
-        $this->assertStringContainsString('envios/2026/09/123100/v1/', $registro->ruta);
+        $this->assertStringContainsString('envios/2026/09/A/123100/v1/', $registro->ruta);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $registro->sha256);
         $this->assertTrue($registro->es_vigente);
         Storage::disk('local')->assertExists($registro->ruta);

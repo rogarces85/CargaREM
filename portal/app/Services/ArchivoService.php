@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Exceptions\ArchivoRechazadoException;
 use App\Models\Envio;
 use App\Models\Serie;
+use App\Support\RutaArchivo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
@@ -40,12 +41,13 @@ class ArchivoService
         $extension = strtolower($archivo->getClientOriginalExtension());
         $contenido = file_get_contents($archivo->getRealPath());
 
-        $directorio = sprintf(
-            '%s/%d/%02d/%s/v%d',
-            config('rem.archivos.ruta'),
-            $envio->anio,
-            $envio->mes,
-            $envio->establecimiento->codigo,
+        // La forma del árbol vive en un solo lugar: `RutaArchivo`. La serie se
+        // conoce antes de escribir, así que entra en la ruta.
+        $directorio = RutaArchivo::directorio(
+            (int) $envio->anio,
+            (int) $envio->mes,
+            (string) $serie->codigo,
+            (string) $envio->establecimiento->codigo,
             $version
         );
 

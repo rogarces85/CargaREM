@@ -9,9 +9,11 @@ use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
+use App\Support\RutaArchivo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -48,6 +50,16 @@ class DemoSeeder extends Seeder
     public const ANIO = 2026;
 
     public const MES = 10;
+
+    /**
+     * Primer nivel del árbol de demostración.
+     *
+     * Va **antes** de la raíz real (`envios`), no en el lugar del año: la demo
+     * queda aislada (`demo/envios/...`) sin romper el patrón
+     * `{raiz}/{anio}/{mes}/{serie}/{establecimiento}/v{version}/{archivo}` ni
+     * mezclarse con los envíos de verdad. Retirarla es borrar `demo/`.
+     */
+    public const PREFIJO = 'demo';
 
     /**
      * Qué hacer con cada establecimiento.
@@ -133,7 +145,9 @@ class DemoSeeder extends Seeder
             ->pluck('id')
             ->all();
 
-        Storage::disk('local')->deleteDirectory('envios/demo');
+        // El árbol de demo cuelga de `demo/`, un nivel por encima de la raíz
+        // real: se borra entero y no se toca nada de los envíos de verdad.
+        Storage::disk((string) config('rem.archivos.disco'))->deleteDirectory(self::PREFIJO);
 
         if ($ids === []) {
             return;
@@ -255,9 +269,16 @@ class DemoSeeder extends Seeder
         $contenido = file_get_contents($temporal);
         $libro->disconnectWorksheets();
 
-        $ruta = sprintf('envios/demo/%d/%02d/%s/%s.xlsx', $envio->anio, $envio->mes, $envio->establecimiento->codigo, $serie->codigo);
+        $ruta = self::PREFIJO.'/'.RutaArchivo::archivo(
+            (int) $envio->anio,
+            (int) $envio->mes,
+            (string) $serie->codigo,
+            (string) $envio->establecimiento->codigo,
+            1,
+            Str::uuid()->toString().'.xlsx'
+        );
 
-        Storage::disk('local')->put($ruta, $contenido);
+        Storage::disk((string) config('rem.archivos.disco'))->put($ruta, $contenido);
         @unlink($temporal);
 
         $archivo = $envio->archivos()->create([
@@ -266,7 +287,7 @@ class DemoSeeder extends Seeder
             'es_vigente' => true,
             'nombre_original' => sprintf('%s%s%02d.xlsx', $envio->establecimiento->codigo, $serie->codigo, $envio->mes),
             'ruta' => $ruta,
-            'disco' => 'local',
+            'disco' => (string) config('rem.archivos.disco'),
             'sha256' => hash('sha256', $contenido),
             'tamano_bytes' => strlen($contenido),
             'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

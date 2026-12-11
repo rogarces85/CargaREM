@@ -8,6 +8,7 @@ use App\Models\Envio;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Serie;
+use App\Models\Servicio;
 use App\Models\User;
 use App\Models\ValidadorEjecucion;
 use App\Services\EnvioService;
@@ -53,6 +54,8 @@ class AccesibilidadVistasTest extends TestCase
 
     private Serie $serieA;
 
+    private Servicio $servicio;
+
     private Envio $envio;
 
     private ValidadorEjecucion $ejecucion;
@@ -66,6 +69,9 @@ class AccesibilidadVistasTest extends TestCase
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno',
         ]);
+        // El servicio es lo que hace montable el listado anidado de
+        // establecimientos (`admin.servicios.establecimientos.index`).
+        $this->servicio = Servicio::create(['codigo' => '23', 'nombre' => 'Servicio de Salud Osorno']);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
         $this->encargado = User::factory()->create(['activo' => true]);
@@ -138,6 +144,8 @@ class AccesibilidadVistasTest extends TestCase
             'validador.index' => [route('validador.index'), 'encargado'],
             'validador.show' => [route('validador.show', $this->ejecucion), 'encargado'],
             'admin.usuarios.index' => [route('admin.usuarios.index'), 'admin'],
+            'admin.servicios.index' => [route('admin.servicios.index'), 'admin'],
+            'admin.servicios.establecimientos.index' => [route('admin.servicios.establecimientos.index', $this->servicio), 'admin'],
             'admin.establecimientos.index' => [route('admin.establecimientos.index'), 'admin'],
             'admin.series.index' => [route('admin.series.index'), 'admin'],
             'admin.plantillas.index' => [route('admin.plantillas.index'), 'admin'],
@@ -229,13 +237,13 @@ class AccesibilidadVistasTest extends TestCase
     /**
      * Análisis estático: ningún Blade repite un id literal dentro del archivo.
      *
-     * Cubre las 57 vistas, incluidas las que el render no alcanza. Tres
+     * Cubre las 59 vistas, incluidas las que el render no alcanza. Tres
      * precisiones que evitan falsos positivos:
      *
      * - **Se recorre el árbol con `RecursiveDirectoryIterator`.** `glob()` con
-     *   `**` no baja de un nivel en este PHP: `VistasCompilanTest` cree
-     *   compilar todas las vistas y en realidad solo ve 24 de 57. Aquí se
-     *   cuentan las 57.
+     *   `**` no baja de un nivel en este PHP: la versión anterior de
+     *   `VistasCompilanTest` creía compilar todas las vistas y solo veía 24 de
+     *   las 59. Aquí se cuentan las 59.
      * - **La prop `id` de un componente no es un id del documento.** En
      *   `<x-ui.field nombre="anio" id="filtro-anio">` el `id` es un argumento
      *   que el componente usa para el `<label for>`; el id real lo escribe el
@@ -263,7 +271,7 @@ class AccesibilidadVistasTest extends TestCase
         $camposSinControl = [];
         $vistas = $this->vistasBlade();
 
-        $this->assertCount(57, $vistas, 'El árbol de vistas cambió: revise que el recorrido siga bajando de nivel');
+        $this->assertCount(59, $vistas, 'El árbol de vistas cambió: revise que el recorrido siga bajando de nivel');
 
         foreach ($vistas as $ruta) {
             $crudo = (string) file_get_contents($ruta);

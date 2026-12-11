@@ -118,11 +118,10 @@
             <div>
                 <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Administración</p>
                 <ul class="space-y-0.5">
+                    {{-- Servicios y establecimientos son un solo módulo: se entra por
+                         el servicio y sus establecimientos viven dentro (M1). --}}
                     <li>
-                        <x-ui.nav-link :href="route('admin.servicios.index')" icono="hospital" :activo="request()->routeIs('admin.servicios.*')">Servicios</x-ui.nav-link>
-                    </li>
-                    <li>
-                        <x-ui.nav-link :href="route('admin.establecimientos.index')" icono="building" :activo="request()->routeIs('admin.establecimientos.*')">Establecimientos</x-ui.nav-link>
+                        <x-ui.nav-link :href="route('admin.servicios.index')" icono="hospital" :activo="request()->routeIs('admin.servicios.*', 'admin.establecimientos.*')">Servicios y establecimientos</x-ui.nav-link>
                     </li>
                     <li>
                         <x-ui.nav-link :href="route('admin.series.index')" icono="list-ordered" :activo="request()->routeIs('admin.series.*')">Series</x-ui.nav-link>

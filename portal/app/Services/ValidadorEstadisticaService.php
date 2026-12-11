@@ -55,11 +55,14 @@ class ValidadorEstadisticaService
     {
         $inicio = microtime(true);
         $hash = hash_file('sha256', $archivo->getRealPath());
-        $ruta = $this->guardar($archivo, $hash);
+
+        // Un solo disco por ejecución: el mismo que escribe es el que lee.
+        $disco = (string) config('rem.archivos.disco');
+        $ruta = $this->guardar($archivo, $hash, $disco);
 
         try {
             $resultado = $this->bloqueo->conSlot(fn () => $this->validador->validar(
-                Storage::disk(config('rem.archivos.disco'))->path($ruta),
+                Storage::disk($disco)->path($ruta),
                 $archivo->getClientOriginalName(),
             ));
         } catch (ArchivoNoValidable $e) {
@@ -168,14 +171,20 @@ class ValidadorEstadisticaService
         $limite = now()->subDays(self::RETENCION_DIAS);
         $borrados = 0;
 
+        // Pendiente: `validador_ejecuciones` no guarda el disco con que se
+        // escribió cada archivo, así que aquí hay que suponerlo desde la
+        // configuración. La fila sí guarda la ruta. Para quitarlo del todo
+        // hace falta una columna `disco` (cambio de esquema, fuera de alcance).
+        $disco = (string) config('rem.archivos.disco');
+
         ValidadorEjecucion::query()
             ->where('created_at', '<', $limite)
             ->where('ruta', 'not like', '%#borrado%')
-            ->chunkById(200, function ($ejecuciones) use (&$borrados) {
+            ->chunkById(200, function ($ejecuciones) use (&$borrados, $disco) {
                 foreach ($ejecuciones as $ejecucion) {
                     try {
-                        if (Storage::disk(config('rem.archivos.disco'))->exists($ejecucion->ruta)) {
-                            Storage::disk(config('rem.archivos.disco'))->delete($ejecucion->ruta);
+                        if (Storage::disk($disco)->exists($ejecucion->ruta)) {
+                            Storage::disk($disco)->delete($ejecucion->ruta);
                         }
                     } catch (Throwable $e) {
                         Log::warning('No se pudo borrar el archivo del Validador.', [
@@ -254,7 +263,7 @@ class ValidadorEstadisticaService
     }
 
     /** Guarda el archivo en disco privado, con nombre generado. */
-    private function guardar(UploadedFile $archivo, string $hash): string
+    private function guardar(UploadedFile $archivo, string $hash, string $disco): string
     {
         $carpeta = sprintf('validador/%s/%s', now()->format('Y/m'), auth()->id() ?? 0);
 
@@ -262,6 +271,6 @@ class ValidadorEstadisticaService
         // fila, pero nunca se usa como ruta (Constitución, principio 19).
         $nombre = $hash.'.'.strtolower($archivo->getClientOriginalExtension());
 
-        return $archivo->storeAs($carpeta, $nombre, config('rem.archivos.disco'));
+        return $archivo->storeAs($carpeta, $nombre, $disco);
     }
 }

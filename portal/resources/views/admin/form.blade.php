@@ -7,7 +7,7 @@
 
         <x-ui.page-header
             :titulo="$titulo"
-            :migas="['Panel' => route('panel'), $ruta => route($ruta . '.index'), 'Editar' => null]"
+            :migas="['Panel' => route('panel'), $ruta => route($ruta . '.index', $parametros ?? []), 'Editar' => null]"
         />
 
         <form method="POST" action="{{ $accion }}" class="space-y-6">
@@ -79,7 +79,7 @@
                     <x-ui.icon name="check" class="size-4" />
                     Guardar
                 </button>
-                <a href="{{ route($ruta . '.index') }}" class="btn btn-ghost">Cancelar</a>
+                <a href="{{ route($ruta . '.index', $parametros ?? []) }}" class="btn btn-ghost">Cancelar</a>
             </div>
         </form>
 

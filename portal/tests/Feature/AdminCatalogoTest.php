@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Establecimiento;
 use App\Models\Periodo;
+use App\Models\Servicio;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,22 +95,29 @@ class AdminCatalogoTest extends TestCase
 
     public function test_valida_los_datos_del_establecimiento(): void
     {
+        $servicio = Servicio::create(['codigo' => '23', 'nombre' => 'Servicio de Salud Osorno']);
+
         $this->actingAs($this->admin())
-            ->post('/admin/establecimientos', ['codigo' => '', 'nombre' => ''])
+            ->post("/admin/servicios/{$servicio->id}/establecimientos", ['codigo' => '', 'nombre' => ''])
             ->assertSessionHasErrors(['codigo', 'nombre']);
     }
 
     public function test_el_admin_edita_un_establecimiento(): void
     {
-        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        $servicio = Servicio::create(['codigo' => '23', 'nombre' => 'Servicio de Salud Osorno']);
+        $establecimiento = Establecimiento::create([
+            'codigo' => '123100',
+            'nombre' => 'Hospital Base',
+            'servicio_id' => $servicio->id,
+        ]);
 
         $this->actingAs($this->admin())
-            ->put("/admin/establecimientos/{$establecimiento->id}", [
+            ->put("/admin/servicios/{$servicio->id}/establecimientos/{$establecimiento->id}", [
                 'codigo' => '123100',
                 'nombre' => 'Hospital Base San José',
                 'activo' => 1,
             ])
-            ->assertRedirect(route('admin.establecimientos.index'));
+            ->assertRedirect(route('admin.servicios.establecimientos.index', $servicio));
 
         $this->assertSame('Hospital Base San José', $establecimiento->fresh()->nombre);
     }

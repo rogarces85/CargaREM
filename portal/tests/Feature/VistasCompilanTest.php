@@ -19,7 +19,7 @@ use Tests\TestCase;
  * Se recorre el árbol con `RecursiveIteratorIterator`. La versión anterior
  * usaba `glob(resource_path('views/**\/*.blade.php'))`, y `glob()` **no
  * recursa**: el `**` se comporta como `*` y solo baja un nivel. Veía 24 de las
- * 57 vistas — las 33 restantes (componentes `ui/*`, `admin/*\/*`,
+ * 59 vistas — las 35 restantes (componentes `ui/*`, `admin/*\/*`,
  * `validador/detalle`, `vendor/pagination`) nunca se comprobaban.
  *
  * `assertCount` es la salvaguarda: si alguien vuelve a `glob()`, el número
@@ -31,7 +31,7 @@ class VistasCompilanTest extends TestCase
     {
         $vistas = $this->vistasBlade();
 
-        $this->assertCount(57, $vistas, 'El árbol de vistas cambió: revise que el recorrido siga bajando de nivel');
+        $this->assertCount(59, $vistas, 'El árbol de vistas cambió: revise que el recorrido siga bajando de nivel');
 
         $errores = [];
 

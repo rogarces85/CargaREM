@@ -52,11 +52,14 @@ class HealthController extends Controller
     private function checkStorage(): string
     {
         try {
+            // El disco del proyecto, no un literal: si mañana los archivos van
+            // a otro driver, la sonda sigue comprobando donde se escriben.
+            $disco = (string) config('rem.archivos.disco');
             $sonda = 'health/'.uniqid('probe_', true).'.txt';
 
-            Storage::disk('local')->put($sonda, 'ok');
-            $leido = Storage::disk('local')->get($sonda);
-            Storage::disk('local')->delete($sonda);
+            Storage::disk($disco)->put($sonda, 'ok');
+            $leido = Storage::disk($disco)->get($sonda);
+            Storage::disk($disco)->delete($sonda);
 
             return $leido === 'ok' ? 'ok' : 'fail';
         } catch (Throwable $e) {
