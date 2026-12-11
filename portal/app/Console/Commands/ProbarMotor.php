@@ -151,7 +151,7 @@ class ProbarMotor extends Command
             $this->line('Súbalo desde el navegador en: '.route('envios.index'));
         }
 
-        Storage::disk('local')->delete($ruta);
+        Storage::disk((string) config('rem.archivos.disco'))->delete($ruta);
 
         return self::SUCCESS;
     }
