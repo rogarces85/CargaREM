@@ -112,7 +112,7 @@ class UsuarioGestionCompletaTest extends TestCase
     public function test_la_ficha_muestra_rol_alcance_y_acciones(): void
     {
         $admin = $this->admin();
-        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $this->servicioBase()->id]);
         $usuario = $this->usuarioConRol('encargado', 'enc@ssosorno.cl');
         $usuario->establecimientos()->attach($establecimiento->id);
 

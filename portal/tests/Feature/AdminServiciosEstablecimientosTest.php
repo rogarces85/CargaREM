@@ -8,6 +8,7 @@ use App\Models\Establecimiento;
 use App\Models\Servicio;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -199,17 +200,21 @@ class AdminServiciosEstablecimientosTest extends TestCase
     public function test_el_listado_global_es_solo_lectura_y_muestra_el_servicio(): void
     {
         $servicio = $this->servicio('23', 'Servicio de Salud Osorno');
+        $otro = $this->servicio('24', 'Servicio de Salud Reloncaví');
 
         Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $servicio->id]);
-        // Sin servicio: sigue visible, es dato histórico y no se esconde.
-        Establecimiento::create(['codigo' => '999999', 'nombre' => 'Centro sin servicio']);
+        Establecimiento::create(['codigo' => '124100', 'nombre' => 'Hospital de Castro', 'servicio_id' => $otro->id]);
 
         $respuesta = $this->actingAs($this->admin())->get('/admin/establecimientos');
 
         $respuesta->assertOk()
             ->assertSee('Hospital Base')
-            ->assertSee('Centro sin servicio')
-            ->assertSee('Servicio de Salud Osorno');
+            ->assertSee('Hospital de Castro')
+            // Cada fila nombra su servicio: no hay filas sin él (la columna es
+            // NOT NULL) y la celda «Sin servicio» ya no existe en la vista.
+            ->assertSee('Servicio de Salud Osorno')
+            ->assertSee('Servicio de Salud Reloncaví')
+            ->assertDontSee('Sin servicio');
 
         // Sin alta ni edición desde aquí.
         $respuesta->assertDontSee('Nuevo');
@@ -222,15 +227,32 @@ class AdminServiciosEstablecimientosTest extends TestCase
     public function test_el_listado_global_filtra_por_servicio(): void
     {
         $servicio = $this->servicio('23', 'Servicio de Salud Osorno');
+        $otro = $this->servicio('24', 'Servicio de Salud Reloncaví');
 
         Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $servicio->id]);
-        Establecimiento::create(['codigo' => '999999', 'nombre' => 'Centro sin servicio']);
+        Establecimiento::create(['codigo' => '124100', 'nombre' => 'Hospital de Castro', 'servicio_id' => $otro->id]);
 
         $this->actingAs($this->admin())
             ->get("/admin/establecimientos?servicio={$servicio->id}")
             ->assertOk()
             ->assertSee('Hospital Base')
-            ->assertDontSee('Centro sin servicio')
+            ->assertDontSee('Hospital de Castro')
             ->assertSee(route('admin.servicios.establecimientos.index', $servicio), false);
+    }
+
+    /**
+     * `establecimientos.servicio_id` es NOT NULL desde
+     * `2026_12_11_000000_establecimientos_servicio_id_obligatorio`.
+     *
+     * El escenario «fila sin servicio» ya no existe: por eso el listado global
+     * se prueba con datos válidos y la restricción se prueba aquí, contra la
+     * base real. Si alguien revierte la migración a `nullable()`, esta prueba
+     * deja de lanzar y el test falla.
+     */
+    public function test_un_establecimiento_sin_servicio_no_se_puede_guardar(): void
+    {
+        $this->expectException(QueryException::class);
+
+        Establecimiento::create(['codigo' => '999999', 'nombre' => 'Centro sin servicio']);
     }
 }

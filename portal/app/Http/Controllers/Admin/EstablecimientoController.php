@@ -57,10 +57,12 @@ class EstablecimientoController extends CatalogoController
     /**
      * Reglas del formulario.
      *
-     * `servicio_id` ya no es opcional: el camino anidado lo exige y la petición
-     * lo toma de la ruta antes de validar (`GuardarEstablecimientoRequest`). El
-     * `exists` acotado al servicio de la URL se añade en
-     * `reglasDeLaPeticion()`, que es lo único que ve la ruta.
+     * `servicio_id` es obligatorio en los dos lados: el camino anidado lo exige
+     * y la petición lo toma de la ruta antes de validar
+     * (`GuardarEstablecimientoRequest`), y la columna es NOT NULL desde
+     * `2026_12_11_000000_establecimientos_servicio_id_obligatorio`. El `exists`
+     * acotado al servicio de la URL se añade en `reglasDeLaPeticion()`, que es
+     * lo único que ve la ruta.
      */
     protected function reglas(?Model $registro): array
     {
@@ -180,8 +182,9 @@ class EstablecimientoController extends CatalogoController
 
         $consulta = Establecimiento::query()->with('servicio');
 
-        // Sin filtro se ven también las filas sin servicio: son datos
-        // históricos y esconderlas haría creer que no existen.
+        // `servicio_id` es NOT NULL: no hay filas que esconder ni que mostrar
+        // aparte, así que sin filtro se ven todos y con filtro, los del
+        // servicio elegido.
         if ($servicioId !== null) {
             $consulta->where('servicio_id', $servicioId);
         }

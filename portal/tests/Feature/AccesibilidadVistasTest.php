@@ -66,12 +66,15 @@ class AccesibilidadVistasTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
         Storage::fake('local');
 
+        // El servicio va primero: el establecimiento lo necesita para existir
+        // (la columna es NOT NULL), y además es lo que hace montable el listado
+        // anidado de establecimientos (`admin.servicios.establecimientos.index`).
+        $this->servicio = $this->servicioBase();
+
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno',
+            'servicio_id' => $this->servicio->id,
         ]);
-        // El servicio es lo que hace montable el listado anidado de
-        // establecimientos (`admin.servicios.establecimientos.index`).
-        $this->servicio = Servicio::create(['codigo' => '23', 'nombre' => 'Servicio de Salud Osorno']);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
         $this->encargado = User::factory()->create(['activo' => true]);

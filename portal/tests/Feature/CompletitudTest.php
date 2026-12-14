@@ -56,9 +56,11 @@ class CompletitudTest extends TestCase
 
         $this->hosp1 = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         $this->hosp2 = Establecimiento::create([
             'codigo' => '123101', 'nombre' => 'Hospital de Río Negro',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
 
         foreach ([$this->hosp1, $this->hosp2] as $establecimiento) {
@@ -274,6 +276,7 @@ class CompletitudTest extends TestCase
         for ($i = 3; $i <= 30; $i++) {
             $establecimiento = Establecimiento::create([
                 'codigo' => '9000'.$i, 'nombre' => "Establecimiento {$i}",
+                'servicio_id' => $this->servicioBase()->id,
             ]);
 
             foreach ($series as $serie) {

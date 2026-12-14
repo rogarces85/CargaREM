@@ -11,6 +11,7 @@ use App\Models\Periodo;
 use App\Models\Plantilla;
 use App\Models\PlantillaHoja;
 use App\Models\Serie;
+use App\Models\Servicio;
 use App\Models\User;
 use App\Services\EnvioService;
 use App\Services\EstadoEnvioService;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use RuntimeException;
 
 /**
  * Genera un envío de prueba y lo valida, para poder ver el motor funcionando
@@ -167,9 +169,19 @@ class ProbarMotor extends Command
     {
         $codigo = (string) ($this->option('establecimiento') ?: '999999');
 
+        // `servicio_id` es obligatorio: un establecimiento sin servicio no se
+        // lista, no se asigna y ninguna regla de alcance lo alcanza.
+        $servicio = Servicio::query()
+            ->where('codigo', (string) config('rem.servicio.codigo'))
+            ->first()
+            ?? throw new RuntimeException(
+                'No existe el servicio con código MINSAL «'.config('rem.servicio.codigo')
+                .'». Siémbrelo antes de probar: php artisan db:seed --class=CatalogoSeeder'
+            );
+
         $establecimiento = Establecimiento::firstOrCreate(
             ['codigo' => $codigo],
-            ['nombre' => "Establecimiento de prueba {$codigo}", 'activo' => true]
+            ['nombre' => "Establecimiento de prueba {$codigo}", 'activo' => true, 'servicio_id' => $servicio->id]
         );
 
         if ($codigo === '999999') {

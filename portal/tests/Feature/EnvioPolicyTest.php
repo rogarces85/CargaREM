@@ -29,6 +29,7 @@ class EnvioPolicyTest extends TestCase
     {
         return Establecimiento::create([
             'codigo' => $codigo, 'nombre' => "Establecimiento {$codigo}",
+            'servicio_id' => $this->servicioBase()->id,
         ]);
     }
 

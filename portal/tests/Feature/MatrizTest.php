@@ -38,6 +38,7 @@ class MatrizTest extends TestCase
         return Establecimiento::create([
             'codigo' => '123100',
             'nombre' => 'Hospital Base',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
     }
 

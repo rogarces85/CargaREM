@@ -82,7 +82,8 @@ Route::middleware(['auth', 'permission:catalogos.gestionar'])
          * recibe además el servicio de la ruta, y el CRUD genérico de
          * `CatalogoController` tiene otra firma (ni comprueba pertenencia).
          * Los métodos genéricos están cerrados en el controlador: si alguien
-         * los cablea, fallan en vez de publicar un alta sin servicio. Los
+         * los cablea, fallan en vez de dar de alta un establecimiento fuera del
+         * servicio (la columna es NOT NULL, así que ni por SQL se puede). Los
          * nombres son los mismos que habría generado el resource.
          */
         Route::get('servicios/{servicio}/establecimientos', [EstablecimientoController::class, 'indexDeServicio'])

@@ -62,6 +62,8 @@ class ComunaEstablecimientosTest extends TestCase
             'comuna' => $comuna,
             'id_comuna' => $idComuna,
             'activo' => true,
+            // La columna es NOT NULL: la inserción cruda también tiene que cumplirla.
+            'servicio_id' => $this->servicioBase()->id,
         ]);
     }
 

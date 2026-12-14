@@ -47,6 +47,7 @@ class ValidadorV610Test extends TestCase
 
         $establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'id_comuna' => 10301,
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 

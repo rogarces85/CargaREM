@@ -251,7 +251,7 @@ class SeguridadTest extends TestCase
     {
         Storage::fake('local');
 
-        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $this->servicioBase()->id]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
         $encargado = User::factory()->create(['activo' => true]);

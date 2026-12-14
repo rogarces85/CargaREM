@@ -40,8 +40,9 @@ class AsignacionRevisoresTest extends TestCase
         $this->admin = User::factory()->create(['activo' => true]);
         $this->admin->assignRole('admin');
 
-        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno']);
-        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo']);
+        $servicio = $this->servicioBase();
+        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno', 'servicio_id' => $servicio->id]);
+        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo', 'servicio_id' => $servicio->id]);
 
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
     }
@@ -226,7 +227,7 @@ class AsignacionRevisoresTest extends TestCase
 
     public function test_la_pantalla_de_asignaciones_solo_lista_establecimientos_activos(): void
     {
-        Establecimiento::create(['codigo' => '999999', 'nombre' => 'Cerrado', 'comuna' => 'Osorno', 'activo' => false]);
+        Establecimiento::create(['codigo' => '999999', 'nombre' => 'Cerrado', 'comuna' => 'Osorno', 'activo' => false, 'servicio_id' => $this->servicioBase()->id]);
 
         $revisor = $this->revisor();
 

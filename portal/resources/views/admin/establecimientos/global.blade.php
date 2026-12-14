@@ -10,8 +10,9 @@
     (`admin.servicios.establecimientos.*`): aquí no hay botones que lleven a un
     formulario sin saber de qué servicio es el establecimiento.
 
-    Las filas sin servicio se muestran igual: son datos históricos y esconderlas
-    haría creer que no existen.
+    Las filas siempre tienen servicio: `establecimientos.servicio_id` es NOT NULL
+    (migración `2026_12_11_000000_establecimientos_servicio_id_obligatorio`), así
+    que aquí no hay un caso «sin servicio» que mostrar ni que esconder.
 --}}
 
 @section('contenido')
@@ -82,12 +83,9 @@
                             <td class="tabular">{{ $fila->codigo }}</td>
                             <td>{{ $fila->nombre }}</td>
                             <td>
-                                @if ($fila->servicio !== null)
-                                    <a href="{{ route('admin.servicios.establecimientos.index', $fila->servicio) }}"
-                                       class="transition-colors hover:text-foreground">{{ $fila->servicio->nombre }}</a>
-                                @else
-                                    <span class="text-muted-foreground">Sin servicio</span>
-                                @endif
+                                {{-- NOT NULL en la columna: `servicio` no puede ser null. --}}
+                                <a href="{{ route('admin.servicios.establecimientos.index', $fila->servicio) }}"
+                                   class="transition-colors hover:text-foreground">{{ $fila->servicio->nombre }}</a>
                             </td>
                             <td>{{ $fila->tipo ?? '—' }}</td>
                             <td>

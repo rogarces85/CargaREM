@@ -35,6 +35,7 @@ class MatrizSeriesTest extends TestCase
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100',
             'nombre' => 'Hospital Base',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
 
         foreach (['A' => 1, 'BS' => 2, 'BM' => 3] as $codigo => $orden) {

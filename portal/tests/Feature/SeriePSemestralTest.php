@@ -48,6 +48,7 @@ class SeriePSemestralTest extends TestCase
 
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
 
         $this->serieA = Serie::create(['codigo' => 'A', 'nombre' => 'SERIE A', 'orden' => 1]);

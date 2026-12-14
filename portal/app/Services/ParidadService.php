@@ -11,6 +11,7 @@ use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\Plantilla;
 use App\Models\Serie;
+use App\Models\Servicio;
 use App\Models\User;
 use App\Validacion\ResultadoValidacion;
 use App\Validacion\ValidadorArchivo;
@@ -51,9 +52,17 @@ class ParidadService
         $serie = Serie::where('codigo', strtoupper((string) $cabecera->serie))->first()
             ?? throw new \RuntimeException("La serie {$cabecera->serie} no está en el catálogo.");
 
+        // `servicio_id` es obligatorio en `establecimientos`: se resuelve por
+        // código MINSAL, que es lo único estable entre bases (el id no lo es).
+        $servicio = Servicio::where('codigo', (string) config('rem.servicio.codigo'))->first()
+            ?? throw new \RuntimeException(
+                'No existe el servicio con código MINSAL «'.config('rem.servicio.codigo')
+                .'». Siémbrelo antes de validar: php artisan db:seed --class=CatalogoSeeder'
+            );
+
         $establecimiento = Establecimiento::firstOrCreate(
             ['codigo' => (string) $cabecera->establecimiento],
-            ['nombre' => "Establecimiento {$cabecera->establecimiento}", 'activo' => true]
+            ['nombre' => "Establecimiento {$cabecera->establecimiento}", 'activo' => true, 'servicio_id' => $servicio->id]
         );
 
         // Solo la serie del archivo: la completitud no debe tapar el resultado.

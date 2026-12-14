@@ -42,8 +42,9 @@ final class ReglaV4Pertenencia implements ReglaValidacion
         }
 
         // Vale por pertenencia al Servicio de Salud o por asignación explícita.
+        // `$establecimiento->servicio_id` no se comprueba contra null porque la
+        // columna es NOT NULL: el cast a int ya no puede convertir un null en 0.
         $porServicio = $usuario->servicio_id !== null
-            && $establecimiento->servicio_id !== null
             && (int) $usuario->servicio_id === (int) $establecimiento->servicio_id;
 
         $porAsignacion = $usuario->establecimientos()

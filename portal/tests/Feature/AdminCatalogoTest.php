@@ -57,7 +57,7 @@ class AdminCatalogoTest extends TestCase
 
     public function test_el_admin_ve_el_listado(): void
     {
-        Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $this->servicioBase()->id]);
 
         $this->actingAs($this->admin())
             ->get('/admin/establecimientos')

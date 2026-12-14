@@ -47,6 +47,7 @@ class NotificacionSubidaTest extends TestCase
 
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -196,6 +197,7 @@ class NotificacionSubidaTest extends TestCase
     {
         $otroEstablecimiento = Establecimiento::create([
             'codigo' => '123999', 'nombre' => 'Otro', 'comuna' => 'Osorno',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
 
         $otroRevisor = User::factory()->create(['activo' => true]);

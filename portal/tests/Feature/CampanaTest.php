@@ -35,6 +35,7 @@ class CampanaTest extends TestCase
 
         $establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO, 'fecha_limite' => '2026-10-10']);
 

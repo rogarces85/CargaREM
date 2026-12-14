@@ -47,8 +47,8 @@ class AperturaFueraPlazoTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
         Storage::fake('local');
 
-        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno']);
-        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta', 'comuna' => 'San Pablo']);
+        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno', 'servicio_id' => $this->servicioBase()->id]);
+        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta', 'comuna' => 'San Pablo', 'servicio_id' => $this->servicioBase()->id]);
 
         // Período cerrado: es el escenario que la apertura existe para abrir.
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::CERRADO, 'fecha_limite' => '2026-10-07']);

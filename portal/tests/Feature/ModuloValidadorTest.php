@@ -166,7 +166,7 @@ class ModuloValidadorTest extends TestCase
 
     public function test_el_validador_no_toca_ninguna_tabla_del_flujo(): void
     {
-        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base']);
+        $establecimiento = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'servicio_id' => $this->servicioBase()->id]);
         Periodo::create(['anio' => 2026, 'mes' => 1, 'estado' => Periodo::ABIERTO]);
 
         Envio::create([

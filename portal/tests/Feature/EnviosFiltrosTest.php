@@ -38,8 +38,9 @@ class EnviosFiltrosTest extends TestCase
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
 
-        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno']);
-        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo']);
+        $servicio = $this->servicioBase();
+        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno', 'servicio_id' => $servicio->id]);
+        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo', 'servicio_id' => $servicio->id]);
 
         foreach ([2025, 2026] as $anio) {
             foreach ([1, 9] as $mes) {
@@ -210,6 +211,7 @@ class EnviosFiltrosTest extends TestCase
                 'codigo' => '9'.str_pad((string) $i, 5, '0', STR_PAD_LEFT),
                 'nombre' => "Establecimiento {$i}",
                 'comuna' => 'Osorno',
+                'servicio_id' => $this->servicioBase()->id,
             ]);
 
             // Sin asignación, el encargado no los vería y no habría segunda
@@ -243,7 +245,7 @@ class EnviosFiltrosTest extends TestCase
 
     public function test_el_encargado_no_ve_un_selector_con_establecimientos_ajenos(): void
     {
-        $ajeno = Establecimiento::create(['codigo' => '999999', 'nombre' => 'Ajeno', 'comuna' => 'Osorno']);
+        $ajeno = Establecimiento::create(['codigo' => '999999', 'nombre' => 'Ajeno', 'comuna' => 'Osorno', 'servicio_id' => $this->servicioBase()->id]);
 
         $this->actingAs($this->encargado)
             ->get('/envios')

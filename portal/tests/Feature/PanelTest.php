@@ -38,8 +38,9 @@ class PanelTest extends TestCase
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
 
-        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno']);
-        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo']);
+        $servicio = $this->servicioBase();
+        $this->hospital = Establecimiento::create(['codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno', 'servicio_id' => $servicio->id]);
+        $this->posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta San Pablo', 'comuna' => 'San Pablo', 'servicio_id' => $servicio->id]);
 
         Periodo::create(['anio' => (int) now()->year, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 

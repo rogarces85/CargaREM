@@ -50,6 +50,7 @@ class ReaperturaTest extends TestCase
 
         $this->establecimiento = Establecimiento::create([
             'codigo' => '123100', 'nombre' => 'Hospital Base', 'comuna' => 'Osorno',
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -267,7 +268,7 @@ class ReaperturaTest extends TestCase
 
     public function test_pedir_nueva_subida_a_todos_los_asignados_recorre_el_periodo(): void
     {
-        $posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta', 'comuna' => 'San Pablo']);
+        $posta = Establecimiento::create(['codigo' => '123105', 'nombre' => 'Posta', 'comuna' => 'San Pablo', 'servicio_id' => $this->servicioBase()->id]);
         $posta->series()->attach($this->serieA->id, ['obligatoria' => true]);
         $this->revisor->establecimientos()->attach($posta->id);
 
@@ -317,7 +318,7 @@ class ReaperturaTest extends TestCase
     {
         $envio = $this->enviado();
 
-        $ajeno = Establecimiento::create(['codigo' => '123999', 'nombre' => 'Ajeno', 'comuna' => 'Osorno']);
+        $ajeno = Establecimiento::create(['codigo' => '123999', 'nombre' => 'Ajeno', 'comuna' => 'Osorno', 'servicio_id' => $this->servicioBase()->id]);
         Envio::create([
             'establecimiento_id' => $ajeno->id, 'anio' => 2026, 'mes' => 9,
             'estado' => Envio::EN_REVISION, 'enviado_por' => $this->encargado->id,

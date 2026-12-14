@@ -91,6 +91,7 @@ class RendimientoTest extends TestCase
             'codigo' => '123100',
             'nombre' => 'Hospital '.self::CANARIO,
             'id_comuna' => 10301,
+            'servicio_id' => $this->servicioBase()->id,
         ]);
         Periodo::create(['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO]);
 
@@ -234,6 +235,7 @@ class RendimientoTest extends TestCase
             $establecimiento = Establecimiento::create([
                 'codigo' => '8000'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
                 'nombre' => "Establecimiento {$i}",
+                'servicio_id' => $this->servicioBase()->id,
             ]);
 
             $establecimiento->series()->attach($serie->id, ['obligatoria' => true]);
