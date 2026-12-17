@@ -31,6 +31,12 @@
              entorno heredado. -->
         <env name="DB_CONNECTION" value="mysql" force="true"/>
         <env name="DB_DATABASE" value="cargas_rem_test" force="true"/>
+        <!-- force="true" no cubre $_SERVER: Laravel lee de ahí las variables
+             exportadas en el entorno. Estas entradas pisan también $_SERVER
+             para que la suite nunca apunte a cargas_rem aunque se exporten. -->
+        <server name="APP_ENV" value="testing"/>
+        <server name="DB_CONNECTION" value="mysql"/>
+        <server name="DB_DATABASE" value="cargas_rem_test"/>
         <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
         <!-- <env name="DB_DATABASE" value=":memory:"/> -->
         <env name="MAIL_MAILER" value="array"/>
