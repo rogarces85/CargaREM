@@ -27,11 +27,11 @@ class HealthController extends Controller
 
         $ok = ! in_array('fail', $checks, true);
 
+        // Ruta pública: solo estado, checks y hora. No expone el entorno
+        // (APP_ENV) ni la versión exacta de Laravel.
         return response()->json([
             'status' => $ok ? 'ok' : 'degraded',
             'checks' => $checks,
-            'entorno' => app()->environment(),
-            'version' => app()->version(),
             'hora' => now()->toIso8601String(),
         ], $ok ? 200 : 503);
     }
