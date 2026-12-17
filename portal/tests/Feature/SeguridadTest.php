@@ -59,6 +59,25 @@ class SeguridadTest extends TestCase
         // No se permite cargar scripts de cualquier origen.
         $this->assertStringNotContainsString('script-src *', $csp);
         $this->assertStringNotContainsString('https:', explode(';', $csp)[0]);
+
+        // SEC-03: script-src admite solo el propio origen y el nonce de esta
+        // respuesta; nada de 'unsafe-inline'. style-src conserva la excepción
+        // hasta SEC-03b.
+        $this->assertMatchesRegularExpression(
+            "/script-src 'self' 'nonce-[A-Za-z0-9]{40}'(?:;|$)/",
+            $csp,
+            'script-src debe llevar el nonce de la respuesta'
+        );
+        $this->assertSame(
+            0,
+            preg_match("/script-src[^;]*'unsafe-inline'/", $csp),
+            "script-src no debe permitir 'unsafe-inline'"
+        );
+        $this->assertMatchesRegularExpression(
+            "/style-src [^;]*'unsafe-inline'/",
+            $csp,
+            "style-src conserva 'unsafe-inline' hasta SEC-03b"
+        );
     }
 
     public function test_hsts_solo_aparece_con_https(): void

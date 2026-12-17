@@ -237,7 +237,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // Preparan el diálogo antes de abrirlo: la acción del formulario y el
         // detalle dependen del envío de la fila, que el servidor ya renderizó.
         //

@@ -160,7 +160,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // El selector de envío se repite en dos alcances; se espejan para que el
         // servidor reciba siempre `envio_id`.
         (function () {

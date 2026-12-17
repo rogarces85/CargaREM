@@ -163,7 +163,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // El contador es informativo: la casilla es la fuente de verdad y el
         // formulario envía lo que esté marcado.
         (function () {

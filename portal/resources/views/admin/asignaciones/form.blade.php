@@ -110,7 +110,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // Selección en bloque y contador. La casilla de cada establecimiento es
         // la fuente de verdad; estos botones solo la marcan.
         (function () {
