@@ -38,6 +38,26 @@ class AuthTest extends TestCase
             ->assertSee('action="'.route('login.store').'"', false);
     }
 
+    /**
+     * GET /login y POST /login comparten la URL /login, así que el HTML no
+     * distingue route('login') de route('login.store'). Este test lee la
+     * plantilla: si el action vuelve a route('login'), la suite falla.
+     */
+    public function test_la_plantilla_de_acceso_usa_la_ruta_nombrada_del_post(): void
+    {
+        $plantilla = file_get_contents(resource_path('views/auth/login.blade.php'));
+
+        $this->assertIsString($plantilla);
+        $this->assertMatchesRegularExpression(
+            '/<form\b[^>]*\baction="\{\{\s*route\(\s*[\'"]login\.store[\'"]\s*\)\s*\}\}"/',
+            $plantilla
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/\baction="\{\{\s*route\(\s*[\'"]login[\'"]\s*\)\s*\}\}"/',
+            $plantilla
+        );
+    }
+
     public function test_un_usuario_activo_entra_y_va_al_panel(): void
     {
         $usuario = $this->usuario(['email' => 'encargado@ssosorno.cl']);
