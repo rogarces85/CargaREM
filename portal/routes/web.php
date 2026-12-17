@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\AperturaController;
 use App\Http\Controllers\ArchivoController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CompletitudController;
 use App\Http\Controllers\EnvioController;
 use App\Http\Controllers\HealthController;
@@ -28,10 +29,20 @@ use Illuminate\Support\Facades\Route;
 | Rutas web
 |--------------------------------------------------------------------------
 |
-| El portal M7 se sirve desde aquí. Las rutas de autenticación las registra
-| Fortify; las del dominio (envíos, revisión) llegan en F2 y F3.
+| El portal M7 se sirve desde aquí. Las rutas de autenticación (login y
+| logout) viven en este archivo; las del dominio (envíos, revisión) llegan
+| en F2 y F3.
 |
 */
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::get('/', function () {
     return auth()->check()
