@@ -6,27 +6,28 @@ use App\Models\Establecimiento;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 /**
  * Equipo REM: los cuatro revisores de la Unidad (RF-050, D-041).
  *
- * Solo para entornos que no son producción. En producción el administrador
- * crea las cuentas y reparte los establecimientos: este seeder no puede
- * inventar una contraseña que alguien vaya a usar de verdad.
+ * Solo para local/testing: fuera de esos entornos no crea usuarios. En
+ * producción el administrador crea las cuentas y reparte los establecimientos;
+ * este seeder no puede inventar una contraseña que alguien vaya a usar de
+ * verdad. La contraseña local sale de REM_DEMO_PASSWORD (rem.demo.password) y
+ * es obligatoria: si falta o está vacía, falla sin crear usuarios.
  *
  * Se siembra sin establecimientos a propósito. El reparto es una decisión de
  * la Unidad —qué comuna revisa cada uno— y ponerlo aquí sería inventarla. El
  * administrador lo hace en **Asignaciones**, y mientras tanto el portal avisa
  * de que faltan.
  *
- * Idempotente: correrlo dos veces no duplica ni pisa la contraseña de quien ya
- * la cambió.
+ * Idempotente: correrlo dos veces no duplica ni toca una cuenta existente
+ * (ni contraseña, ni activo, ni nombre, ni roles). Los roles solo se asignan
+ * a la cuenta que este seeder acaba de crear.
  */
 class EquipoRemSeeder extends Seeder
 {
-    /** Misma clave que los usuarios de prueba de L1. Solo local. */
-    public const CLAVE = 'Portal2026!';
-
     /**
      * Los cuatro integrantes, con el nombre tal como llegó.
      *
@@ -44,12 +45,15 @@ class EquipoRemSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->environment('production')) {
-            $this->command?->error('EquipoRemSeeder no corre en producción: cree las cuentas desde Usuarios.');
-            $this->command?->line('Integrantes a crear: '.collect(self::INTEGRANTES)->pluck('nombre')->implode(', '));
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('EquipoRemSeeder solo corre en local/testing: no se crean usuarios demo en '.app()->environment().'. Cree las cuentas desde Usuarios.');
 
             return;
         }
+
+        // Se valida antes de escribir nada: sin contraseña configurada no se
+        // crea ningún usuario.
+        $password = $this->passwordDemo();
 
         $servicioId = Establecimiento::whereNotNull('servicio_id')->value('servicio_id');
 
@@ -58,24 +62,40 @@ class EquipoRemSeeder extends Seeder
                 ['email' => $integrante['email']],
                 [
                     'name' => $integrante['nombre'],
-                    'password' => Hash::make(self::CLAVE),
+                    'password' => Hash::make($password),
                     'activo' => true,
                     'servicio_id' => $servicioId,
                 ]
             );
 
-            // El nombre se corrige si alguien lo arregló a mano: `firstOrCreate`
-            // con la misma clave no lo toca, y un nombre de la Unidad mal
-            // escrito se arregla solo con volver a sembrar.
-            if (! $usuario->wasRecentlyCreated) {
-                $usuario->update(['name' => $integrante['nombre']]);
+            // Una cuenta existente no se toca: el nombre, el rol y la contraseña
+            // que el administrador o la persona hayan fijado se conservan. Los
+            // roles solo se dan a la cuenta recién creada.
+            if ($usuario->wasRecentlyCreated) {
+                $usuario->syncRoles(['revisor']);
             }
-
-            $usuario->syncRoles(['revisor']);
 
             $this->command?->line("  {$integrante['nombre']} — {$integrante['email']}");
         }
 
         $this->command?->info('Equipo REM: '.count(self::INTEGRANTES).' integrantes. Asigne sus establecimientos en Administración → Asignaciones.');
+    }
+
+    /**
+     * Contraseña local de los usuarios demo, sin valor por defecto.
+     *
+     * @throws RuntimeException si REM_DEMO_PASSWORD no está definida o está vacía
+     */
+    private function passwordDemo(): string
+    {
+        $password = config('rem.demo.password');
+
+        if (! is_string($password) || trim($password) === '') {
+            throw new RuntimeException(
+                'Falta REM_DEMO_PASSWORD: defina una contraseña en el .env local (o en el entorno) antes de sembrar los usuarios demo.'
+            );
+        }
+
+        return $password;
     }
 }

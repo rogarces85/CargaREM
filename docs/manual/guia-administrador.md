@@ -1,7 +1,7 @@
 # Manual del administrador
 
 > Para quien mantiene el catálogo, el calendario y los usuarios.
-> Usuario de la demo: `admin@ssosorno.cl`, clave `Portal2026!`.
+> Usuario de la demo: `admin@ssosorno.cl`. Su clave es la definida en `REM_DEMO_PASSWORD` (portal/.env); no está publicada en el repositorio.
 >
 > Antes de empezar: si el portal no te abre, mira
 > [`levantar-el-servidor.md`](levantar-el-servidor.md).
@@ -108,7 +108,9 @@ Cada persona necesita:
 
 **Roles.** El que revisa se muestra como **Equipo REM**; su clave interna sigue
 siendo `revisor`. Los cuatro integrantes se crean con `php artisan db:seed
---class=EquipoRemSeeder` en local, o desde esta pantalla en producción.
+--class=EquipoRemSeeder` en local (exige `REM_DEMO_PASSWORD` en `portal/.env` y
+solo crea cuentas nuevas: no pisa contraseña, estado ni roles de una existente),
+o desde esta pantalla en producción.
 
 > **Sin asignación, la bandeja del revisor y la del encargado aparecen vacías** y a ti te
 > llega un aviso. Es el síntoma correcto: falta repartir, no es un fallo del sistema.

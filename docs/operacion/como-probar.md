@@ -105,14 +105,16 @@ Sin Apache, `iniciar.bat` levanta el servidor de desarrollo en
 abierta**: si se cierra, el servidor se detiene y la página deja de responder.
 Es la causa más común de «no me abre el login».
 
-| Usuario | Clave | Rol |
-|---|---|---|
-| `admin@ssosorno.cl` | `Portal2026!` | Administrador |
-| `revisor@ssosorno.cl` | `Portal2026!` | Revisor |
-| `encargado.hospital@ssosorno.cl` | `Portal2026!` | Encargado |
+| Usuario | Rol |
+|---|---|
+| `admin@ssosorno.cl` | Administrador |
+| `revisor@ssosorno.cl` | Revisor |
+| `encargado.hospital@ssosorno.cl` | Encargado |
 
-Son usuarios de desarrollo: el seeder los crea y están en el repositorio a
-propósito para poder probar. En cualquier entorno compartido se cambian.
+Son usuarios de desarrollo: el seeder los crea solo en local/testing. Su
+contraseña es la que defina en `REM_DEMO_PASSWORD` dentro de `portal/.env`; no
+está publicada en el repositorio ni tiene valor por defecto. Si la variable
+falta o está vacía, la siembra falla y no crea usuarios.
 
 Si preferís no usar Apache: `php artisan serve` y entrar por
 `http://127.0.0.1:8000`, dejando la terminal abierta.

@@ -103,8 +103,26 @@ set "USUARIOS="
 if exist "%TMPU%" set /p USUARIOS=<"%TMPU%"
 
 if "!USUARIOS!"=="0" (
+    rem La siembra demo exige REM_DEMO_PASSWORD. Se acepta definida en el
+    rem entorno o en el .env local; nunca se imprime su valor.
+    set "CLAVE_DEMO_OK=0"
+    if defined REM_DEMO_PASSWORD set "CLAVE_DEMO_OK=1"
+    if "!CLAVE_DEMO_OK!"=="0" (
+        findstr /b /r /c:"REM_DEMO_PASSWORD=." ".env" >nul 2>&1
+        if not errorlevel 1 set "CLAVE_DEMO_OK=1"
+    )
+    if "!CLAVE_DEMO_OK!"=="0" (
+        echo  [ERROR] Falta REM_DEMO_PASSWORD: defínala en portal\.env ^(o en el entorno^) antes de sembrar.
+        echo          No se imprimirá su valor. La siembra no se ejecutó.
+        goto :fin_error
+    )
+
     echo  [5/6] Sembrando roles, permisos y datos mínimos...
-    "%PHP%" artisan db:seed --force --quiet
+    "%PHP%" artisan db:seed --force
+    if errorlevel 1 (
+        echo  [ERROR] Falló la siembra de datos mínimos. Revise el mensaje anterior.
+        goto :fin_error
+    )
 ) else (
     echo  [5/6] Datos mínimos ya cargados ^(!USUARIOS! usuarios^).
 )
@@ -120,6 +138,10 @@ if "!FILAS!"=="0" (
         echo  [6/6] Sembrando el catálogo desde %SNAPSHOT%...
         set "REM_CATALOGO_DIR=%SNAPSHOT%"
         "%PHP%" artisan db:seed --class=CatalogoSeeder --force
+        if errorlevel 1 (
+            echo  [ERROR] Falló la siembra del catálogo. Revise el mensaje anterior.
+            goto :fin_error
+        )
     ) else (
         echo  [6/6] Sin catálogo cargado y sin CSV en %SNAPSHOT%
         echo        El portal abre, pero no podrá validar archivos.
@@ -146,7 +168,7 @@ if "!SALUD!"=="200" (
     echo   %URL_APACHE%/login
     echo.
     echo   Usuario: admin@ssosorno.cl
-    echo   Clave:   Portal2026  ^(con el signo de exclamacion al final^)
+    echo   Clave:   la definida en REM_DEMO_PASSWORD ^(no se muestra^)
     echo.
     echo   No hay que dejar ninguna ventana abierta: Apache corre como servicio.
     echo.
@@ -159,7 +181,7 @@ echo.
 echo   %URL%
 echo.
 echo   Usuario: admin@ssosorno.cl
-echo   Clave:   Portal2026  ^(con el signo de exclamacion al final^)
+echo   Clave:   la definida en REM_DEMO_PASSWORD ^(no se muestra^)
 echo.
 echo   IMPORTANTE: mientras use esta opcion, NO cierre esta ventana.
 echo   Si la cierra, el servidor se detiene y la pagina deja de responder.
@@ -178,7 +200,11 @@ goto :fin
 echo.
 echo  El arranque se detuvo. Corrija lo indicado y vuelva a ejecutar.
 echo.
+endlocal
+pause
+exit /b 1
 
 :fin
 endlocal
 pause
+exit /b 0

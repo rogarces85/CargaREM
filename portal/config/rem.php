@@ -13,6 +13,18 @@
 return [
 
     /*
+    | Contraseña de los usuarios demo (L1MinimumSeeder y EquipoRemSeeder).
+    |
+    | No tiene valor por defecto en el repositorio: se define en el .env
+    | local con REM_DEMO_PASSWORD. Los seeders solo corren en local/testing y
+    | fallan si la variable falta o está vacía. En producción no se siembran
+    | cuentas demo.
+    */
+    'demo' => [
+        'password' => env('REM_DEMO_PASSWORD'),
+    ],
+
+    /*
     | Archivos que el portal acepta.
     |
     | `max_kb` es una regla de negocio, no un reflejo de php.ini: el servidor

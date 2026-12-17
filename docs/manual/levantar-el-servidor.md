@@ -107,17 +107,20 @@ cambiar el `.env` para pasar de una a otra.
 
 ## 4. Entrar al sistema
 
-| Rol | Usuario | Clave |
-|---|---|---|
-| Administrador | `admin@ssosorno.cl` | `Portal2026!` |
-| Revisor | `revisor@ssosorno.cl` | `Portal2026!` |
-| Encargado — Hospital Base | `encargado.hospital@ssosorno.cl` | `Portal2026!` |
-| Encargado — Postas Rurales | `encargado.postas@ssosorno.cl` | `Portal2026!` |
+| Rol | Usuario |
+|---|---|
+| Administrador | `admin@ssosorno.cl` |
+| Revisor | `revisor@ssosorno.cl` |
+| Encargado — Hospital Base | `encargado.hospital@ssosorno.cl` |
+| Encargado — Postas Rurales | `encargado.postas@ssosorno.cl` |
 
-El signo de exclamación final forma parte de la clave.
+La contraseña de estos usuarios **no está publicada en el repositorio**: es la que
+defina en `REM_DEMO_PASSWORD`, dentro de `portal/.env`, antes de sembrar. No hay valor
+por defecto; si falta o está vacía, la siembra falla y no crea usuarios. `iniciar.bat`
+exige la variable y nunca imprime su valor.
 
-Son usuarios **de desarrollo**: los crea el seeder y están en el repositorio a propósito
-para poder probar. En cualquier entorno compartido se cambian.
+Son usuarios **de desarrollo**: los crea el seeder solo en local/testing. En cualquier
+entorno compartido se cambian.
 
 ---
 

@@ -42,6 +42,9 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Contraseña solo para los usuarios demo que siembra la suite en
+             cargas_rem_test. No es un secreto real ni se usa fuera de tests. -->
+        <env name="REM_DEMO_PASSWORD" value="clave-solo-para-pruebas-rem" force="true"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
     </php>
