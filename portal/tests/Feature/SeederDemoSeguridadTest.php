@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Establecimiento;
+use App\Models\Feriado;
 use App\Models\Periodo;
 use App\Models\Serie;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\EquipoRemSeeder;
+use Database\Seeders\FeriadosSeeder;
 use Database\Seeders\L1MinimumSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -226,6 +230,49 @@ class SeederDemoSeguridadTest extends TestCase
 
                 $this->assertSame(0, User::count(), "EquipoRemSeeder no debe crear usuarios en {$entorno}");
             }
+        } finally {
+            $this->app['env'] = 'testing';
+        }
+    }
+
+    /**
+     * El camino real de `db:seed` en producción: DatabaseSeeder completo,
+     * con REM_DEMO_PASSWORD presente en config (la suite la aporta), pero sin
+     * crear usuarios demo. Sí siembra lo que no es demo: roles/permisos y
+     * feriados. El catálogo se aísla a un directorio inexistente para que el
+     * test no dependa de lo que haya configurado en el .env local.
+     */
+    public function test_database_seeder_completo_en_production_no_crea_usuarios_demo(): void
+    {
+        config([
+            'rem.catalogo.ruta' => sys_get_temp_dir().DIRECTORY_SEPARATOR.'rem-catalogo-inexistente-'.bin2hex(random_bytes(8)),
+        ]);
+
+        $this->assertNotEmpty(config('rem.demo.password'), 'La contraseña demo de pruebas sigue disponible: el bloqueo es por entorno');
+
+        try {
+            $this->app['env'] = 'production';
+            $this->assertSame('production', app()->environment());
+
+            $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true])
+                ->assertExitCode(0);
+
+            $this->assertSame(0, User::count(), 'DatabaseSeeder en producción no debe crear ningún usuario demo');
+            $this->assertSame(0, User::whereIn('email', self::CUENTAS_L1)->count());
+            $this->assertSame(
+                0,
+                User::whereIn('email', array_column(EquipoRemSeeder::INTEGRANTES, 'email'))->count()
+            );
+            $this->assertSame(0, Establecimiento::count(), 'L1MinimumSeeder completo se omite en producción');
+
+            // DatabaseSeeder sí recorrió los seeders no demo.
+            $this->assertSame(count(RolePermissionSeeder::ROLES), Role::count());
+            $this->assertSame(count(RolePermissionSeeder::MATRIZ), Permission::count());
+            $this->assertSame(
+                array_sum(array_map('count', FeriadosSeeder::FERIADOS)),
+                Feriado::count(),
+                'FeriadosSeeder debe haberse ejecutado dentro del DatabaseSeeder completo'
+            );
         } finally {
             $this->app['env'] = 'testing';
         }
