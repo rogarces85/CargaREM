@@ -53,7 +53,7 @@ http://localhost/Cargas/portal/public/health
 Tiene que devolver esto:
 
 ```json
-{"status":"ok","checks":{"db":"ok","storage":"ok"},"entorno":"local","version":"12.72.0","hora":"..."}
+{"status":"ok","checks":{"db":"ok","storage":"ok"},"hora":"..."}
 ```
 
 Si dice `"db":"error"`, MySQL está apagado o las credenciales del `.env` no coinciden.

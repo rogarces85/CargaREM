@@ -82,7 +82,7 @@ curl -s https://<servidor>/health
 ```
 
 ```json
-{"status":"ok","checks":{"db":"ok","storage":"ok"},"entorno":"production","version":"12.72.0"}
+{"status":"ok","checks":{"db":"ok","storage":"ok"},"hora":"..."}
 ```
 
 Si responde 503, alguna comprobación falló. El detalle **no** se muestra al
