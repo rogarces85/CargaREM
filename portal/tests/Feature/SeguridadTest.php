@@ -14,7 +14,7 @@ use App\Rules\ZipSeguro;
 use App\Services\EnvioService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
@@ -72,7 +72,7 @@ class SeguridadTest extends TestCase
      * Ninguna ruta de escritura queda fuera de la protección CSRF.
      *
      * **Sin reflexión.** La versión anterior leía `middlewareGroups` del kernel
-     * con `ReflectionClass` y comprobaba que `ValidateCsrfToken` estuviera en
+     * con `ReflectionClass` y comprobaba que `PreventRequestForgery` estuviera en
      * el grupo `web`. Eso verificaba la configuración de Laravel, no el portal:
      * si esa línea desapareciera, fallarían muchísimas cosas más y este test
      * sería el último aviso útil. Además miraba cuatro rutas escritas a mano.
@@ -80,12 +80,12 @@ class SeguridadTest extends TestCase
      * Ahora se recorre **todo el router** y, para cada ruta que escribe
      * (POST/PUT/PATCH/DELETE), se pide al router el stack de middleware ya
      * resuelto —`gatherRouteMiddleware()`, API pública— y se exige que incluya
-     * `ValidateCsrfToken`. Eso es el middleware que va a correr de verdad:
+     * `PreventRequestForgery`. Eso es el middleware que va a correr de verdad:
      * cubre el grupo `web`, un `withoutMiddleware`, y cualquier ruta nueva que
      * alguien registre fuera del grupo.
      *
      * En `testing` Laravel omite la comprobación (`runningUnitTests()` en
-     * `VerifyCsrfToken`), así que no se puede provocar un 419 real. Lo que sí
+     * `PreventRequestForgery`), así que no se puede provocar un 419 real. Lo que sí
      * se verifica es que el middleware está en la cadena de cada ruta.
      *
      * **Excepción documentada:** `PUT /storage/{path}`
@@ -119,7 +119,7 @@ class SeguridadTest extends TestCase
 
             $middleware = $this->middlewareResuelto($ruta, $router);
 
-            if (! in_array(ValidateCsrfToken::class, $middleware, true)) {
+            if (! in_array(PreventRequestForgery::class, $middleware, true)) {
                 $sinProteccion[] = $ruta->uri().' ['.implode('|', $metodos).']';
             }
         }
@@ -158,7 +158,7 @@ class SeguridadTest extends TestCase
 
             $middleware = $this->middlewareResuelto($ruta, $router);
 
-            $this->assertContains(ValidateCsrfToken::class, $middleware, "La ruta {$nombre} no pasa por CSRF");
+            $this->assertContains(PreventRequestForgery::class, $middleware, "La ruta {$nombre} no pasa por CSRF");
         }
     }
 
@@ -376,8 +376,8 @@ class SeguridadTest extends TestCase
 
     public function test_el_login_limita_los_intentos(): void
     {
-        // Fortify aplica el límite por su propio controlador, no por middleware
-        // de ruta: se comprueba el comportamiento, no la configuración.
+        // El controlador de acceso aplica el límite, no un middleware de ruta:
+        // se comprueba el comportamiento, no la configuración.
         $usuario = User::factory()->create([
             'activo' => true,
             'email' => 'limite@ssosorno.cl',

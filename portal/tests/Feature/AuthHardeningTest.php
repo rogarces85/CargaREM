@@ -42,7 +42,7 @@ class AuthHardeningTest extends TestCase
 
         $respuesta = $this->post('/login', ['email' => $usuario->email, 'password' => 'mala']);
 
-        // Fortify responde 302 con un error de validación, igual que un fallo
+        // El login responde 302 con un error de validación, igual que un fallo
         // normal; lo que distingue el bloqueo es el mensaje.
         $errores = session('errors') ? session('errors')->get('email') : [];
         $texto = implode(' ', $errores);
