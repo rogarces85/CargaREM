@@ -206,7 +206,7 @@ class UsuarioController extends Controller
             ->back()
             ->with('ok', $usuario->activo
                 ? "{$usuario->name} puede volver a entrar."
-                : "{$usuario->name} quedó desactivado. Su historial se conserva.");
+                : "{$usuario->name} quedó desactivado. Su historial se conserva y su sesión abierta se cerrará en la siguiente petición.");
     }
 
     /**
@@ -230,7 +230,7 @@ class UsuarioController extends Controller
 
         return redirect()
             ->back()
-            ->with('ok', "Contraseña de {$usuario->name} actualizada. Sus sesiones abiertas no se cierran.");
+            ->with('ok', "Contraseña de {$usuario->name} actualizada. Sus sesiones abiertas en otros dispositivos se cerrarán en su siguiente petición.");
     }
 
     /** ¿Es el último administrador activo del sistema? */

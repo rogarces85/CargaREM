@@ -1,0 +1,330 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+/**
+ * SEC-02: la sesión y el «recordarme» no sobreviven a una desactivación ni a
+ * un cambio de contraseña; el cambio propio en Perfil sí conserva la sesión.
+ *
+ * Estas pruebas usan peticiones HTTP reales con el driver de sesión `file`
+ * sobre un directorio temporal de la prueba, cookies cifradas reales y un
+ * guard nuevo en cada petición. No usan `actingAs`: así se comprueba de verdad
+ * que la sesión anterior deja de autenticar en la siguiente petición.
+ * `SESSION_DRIVER` del proyecto no se modifica (phpunit.xml sigue con `array`
+ * para el resto de la suite; aquí se aísla el almacén en un directorio temporal).
+ */
+class SesionUsuarioSeguridadTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $directorioSesiones;
+
+    private string $nombreRecaller;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+
+        $this->directorioSesiones = sys_get_temp_dir().DIRECTORY_SEPARATOR.'rem-sesiones-test-'.bin2hex(random_bytes(8));
+
+        if (! mkdir($this->directorioSesiones, 0777, true) && ! is_dir($this->directorioSesiones)) {
+            $this->fail('No se pudo crear el directorio temporal de sesiones de la prueba.');
+        }
+
+        config([
+            'session.driver' => 'file',
+            'session.files' => $this->directorioSesiones,
+        ]);
+
+        $this->nombreRecaller = $this->app['auth']->guard('web')->getRecallerName();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        if (isset($this->directorioSesiones) && is_dir($this->directorioSesiones)) {
+            foreach ((array) glob($this->directorioSesiones.DIRECTORY_SEPARATOR.'*') as $archivo) {
+                if (is_file($archivo)) {
+                    @unlink($archivo);
+                }
+            }
+
+            @rmdir($this->directorioSesiones);
+        }
+    }
+
+    public function test_un_usuario_con_sesion_real_desactivado_es_expulsado_en_la_siguiente_peticion(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        $jarUsuario = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        // La sesión real funciona antes de desactivar: no es un actingAs de prueba.
+        $this->peticion('GET', '/panel', [], $jarUsuario)->assertOk();
+
+        $tokenAntes = (string) $usuario->fresh()->remember_token;
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+
+        $this->assertFalse($usuario->fresh()->activo);
+
+        $tokenDespues = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame($tokenAntes, $tokenDespues, 'Desactivar debe rotar remember_token');
+        $this->assertSame(60, strlen($tokenDespues), 'El token nuevo debe ser Str::random(60)');
+
+        $respuesta = $this->peticion('GET', '/panel', [], $jarUsuario);
+
+        $respuesta->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // La redirección conserva un error visible en el login, no falla en silencio.
+        $this->actualizarCookies($respuesta, $jarUsuario);
+        $this->peticion('GET', '/login', [], $jarUsuario)
+            ->assertOk()
+            ->assertSee('Su cuenta está desactivada');
+        $this->assertGuest();
+    }
+
+    public function test_alternar_activo_y_cambiar_password_rotan_remember_token(): void
+    {
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveInicialLarga123', 'encargado', true);
+
+        $inicial = (string) $usuario->remember_token;
+        $this->assertSame(60, strlen($inicial));
+
+        $usuario->update(['activo' => false]);
+        $trasDesactivar = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame($inicial, $trasDesactivar);
+        $this->assertSame(60, strlen($trasDesactivar));
+
+        $usuario->update(['activo' => true]);
+        $trasReactivar = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame($trasDesactivar, $trasReactivar);
+        $this->assertSame(60, strlen($trasReactivar));
+
+        $usuario->update(['password' => 'ClaveNuevaLarga456']);
+        $trasClave = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame($trasReactivar, $trasClave);
+        $this->assertSame(60, strlen($trasClave));
+        $this->assertTrue(Hash::check('ClaveNuevaLarga456', $usuario->fresh()->password));
+
+        // Un cambio que no toca contraseña ni estado no rota el token.
+        $usuario->update(['name' => 'Nombre distinto']);
+        $this->assertSame($trasClave, (string) $usuario->fresh()->remember_token);
+    }
+
+    public function test_al_resetear_la_clave_de_un_usuario_su_sesion_anterior_se_invalida(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        $jarUsuario = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        $this->peticion('GET', '/panel', [], $jarUsuario)->assertOk();
+
+        $tokenAntes = (string) $usuario->fresh()->remember_token;
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/clave", [
+            'password' => 'ClaveReseteadaLarga789',
+            'password_confirmation' => 'ClaveReseteadaLarga789',
+        ], $jarAdmin);
+
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+
+        $this->assertTrue(Hash::check('ClaveReseteadaLarga789', $usuario->fresh()->password));
+        $tokenDespues = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame($tokenAntes, $tokenDespues, 'Resetear la clave debe rotar remember_token');
+        $this->assertSame(60, strlen($tokenDespues));
+
+        $respuesta = $this->peticion('GET', '/panel', [], $jarUsuario);
+        $respuesta->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // El administrador que hizo el reset conserva su propia sesión y la
+        // ficha avisa que las sesiones del usuario se cerrarán.
+        $this->peticion('GET', '/admin/usuarios/'.$usuario->id, [], $jarAdmin)
+            ->assertOk()
+            ->assertSee('se cierran en su siguiente petición');
+        $this->assertAuthenticatedAs($admin->fresh());
+
+        // La contraseña nueva sí permite iniciar sesión.
+        $jarNuevo = $this->iniciarSesion($usuario->fresh(), 'ClaveReseteadaLarga789');
+        $this->peticion('GET', '/panel', [], $jarNuevo)->assertOk();
+    }
+
+    public function test_cambiar_la_propia_clave_en_perfil_conserva_la_sesion_actual_pero_invalida_las_otras(): void
+    {
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveInicialLarga123', 'encargado');
+
+        // Dos dispositivos con sesiones reales independientes del mismo usuario.
+        $jarActual = $this->iniciarSesion($usuario, 'ClaveInicialLarga123');
+        $jarOtro = $this->iniciarSesion($usuario, 'ClaveInicialLarga123');
+
+        $this->peticion('GET', '/panel', [], $jarActual)->assertOk();
+        $this->peticion('GET', '/panel', [], $jarOtro)->assertOk();
+
+        $tokenAntes = (string) $usuario->fresh()->remember_token;
+
+        $respuesta = $this->peticion('PUT', '/perfil', [
+            'name' => 'Encargado Prueba',
+            'actual' => 'ClaveInicialLarga123',
+            'password' => 'ClaveNuevaLarga456',
+            'password_confirmation' => 'ClaveNuevaLarga456',
+        ], $jarActual);
+
+        $respuesta->assertRedirect(route('perfil.edit'));
+        $this->actualizarCookies($respuesta, $jarActual);
+
+        $this->assertTrue(Hash::check('ClaveNuevaLarga456', $usuario->fresh()->password));
+        $this->assertNotSame($tokenAntes, (string) $usuario->fresh()->remember_token);
+
+        // El dispositivo que cambió la clave sigue autenticado en la siguiente petición.
+        $this->peticion('GET', '/perfil', [], $jarActual)
+            ->assertOk()
+            ->assertSee('encargado@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        // El otro dispositivo con la sesión anterior queda fuera en su siguiente petición.
+        $respuestaOtro = $this->peticion('GET', '/panel', [], $jarOtro);
+        $respuestaOtro->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_un_desactivado_no_puede_entrar_con_una_cookie_recordarme_antigua(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        $jarUsuario = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123', true);
+
+        $nombreSesion = (string) config('session.cookie');
+        $this->assertArrayHasKey($this->nombreRecaller, $jarUsuario, 'El login con «recordarme» debe emitir la cookie');
+
+        // Solo la cookie «recordarme»: se simula un navegador sin la cookie de sesión.
+        $soloRecorder = [$this->nombreRecaller => $jarUsuario[$this->nombreRecaller]];
+
+        $this->peticion('GET', '/panel', [], $soloRecorder)->assertOk();
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+        $this->assertFalse($usuario->fresh()->activo);
+
+        $respuesta = $this->peticion('GET', '/panel', [], $soloRecorder);
+        $respuesta->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // Aunque alguien saltara la rotación del token, EnsureUserIsActive
+        // vuelve a comprobar `puedeEntrar()` y tampoco deja entrar.
+        DB::table('users')->where('id', $usuario->id)->update(['activo' => false]);
+        $this->assertNotNull($usuario->fresh()->remember_token);
+
+        $respuestaDirecta = $this->peticion('GET', '/panel', [], $soloRecorder);
+        $respuestaDirecta->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    private function crearUsuario(string $email, string $password, string $rol, bool $activo = true): User
+    {
+        $usuario = User::factory()->create([
+            'name' => 'Usuario '.$rol,
+            'email' => $email,
+            'password' => Hash::make($password),
+            'activo' => $activo,
+            'remember_token' => Str::random(60),
+        ]);
+
+        $usuario->assignRole($rol);
+
+        return $usuario;
+    }
+
+    /**
+     * Cada llamada simula una petición nueva: guard sin usuario en memoria,
+     * almacén de sesión releído del disco y tarro de cookies limpio. Las
+     * cookies del cliente se pasan tal como las emitió la respuesta anterior.
+     *
+     * @param  array<string, mixed>  $datos
+     * @param  array<string, string>  $cookies
+     */
+    private function peticion(string $metodo, string $uri, array $datos = [], array $cookies = []): TestResponse
+    {
+        $this->app->forgetInstance('session.store');
+        $this->app['session']->forgetDrivers();
+        $this->app['auth']->forgetGuards();
+        // El Redirector es singleton y retiene el Store con el que se creó:
+        // en una petición real el contenedor es nuevo; aquí se imita olvidándolo.
+        $this->app->forgetInstance('redirect');
+        $this->app['cookie']->flushQueuedCookies();
+
+        return $this->call($metodo, $uri, $datos, $cookies, [], [], null);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function iniciarSesion(User $usuario, string $password, bool $recordar = false): array
+    {
+        $cookies = [];
+
+        $respuesta = $this->peticion('POST', '/login', [
+            'email' => $usuario->email,
+            'password' => $password,
+            'remember' => $recordar ? '1' : '0',
+        ]);
+
+        $respuesta->assertRedirect('/panel');
+        $this->actualizarCookies($respuesta, $cookies);
+
+        $this->assertArrayHasKey((string) config('session.cookie'), $cookies, 'El login debe emitir la cookie de sesión');
+
+        return $cookies;
+    }
+
+    /**
+     * Incorpora al tarro del cliente las cookies de sesión y «recordarme» que
+     * emitió la respuesta, y quita las que el servidor borró.
+     *
+     * @param  array<string, string>  $jar
+     */
+    private function actualizarCookies(TestResponse $respuesta, array &$jar): void
+    {
+        $nombres = [(string) config('session.cookie'), $this->nombreRecaller];
+
+        foreach ($respuesta->headers->getCookies() as $cookie) {
+            if (! in_array($cookie->getName(), $nombres, true)) {
+                continue;
+            }
+
+            $expirada = $cookie->getExpiresTime() !== 0 && $cookie->getExpiresTime() <= time();
+
+            if ($cookie->isCleared() || $expirada || $cookie->getValue() === null || $cookie->getValue() === '') {
+                unset($jar[$cookie->getName()]);
+            } else {
+                $jar[$cookie->getName()] = (string) $cookie->getValue();
+            }
+        }
+    }
+}

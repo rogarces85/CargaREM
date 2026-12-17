@@ -169,18 +169,25 @@ class UsuarioGestionCompletaTest extends TestCase
         $this->assertTrue($admin->fresh()->activo);
     }
 
-    /** No dejar el sistema sin administradores activos: se perdería el acceso. */
-    public function test_no_se_puede_desactivar_al_ultimo_admin_activo(): void
+    /**
+     * No dejar el sistema sin administradores activos: se perdería el acceso.
+     *
+     * Antes este caso se probaba actuando como un administrador ya
+     * desactivado, porque su sesión seguía viva (SEC-02). Ahora el middleware
+     * lo expulsa: la petición ni siquiera llega al controlador y el último
+     * administrador activo sigue siéndolo. La guarda de último admin del
+     * controlador permanece como defensa adicional.
+     */
+    public function test_un_admin_desactivado_no_puede_desactivar_al_ultimo_admin_activo(): void
     {
         $admin = $this->admin();
         $otroAdmin = $this->admin('admin2@ssosorno.cl');
         $otroAdmin->update(['activo' => false]);
 
-        // admin es el único administrador activo, pero no puede desactivarse a
-        // sí mismo; se prueba con el otro admin intentando desactivarlo.
         $this->actingAs($otroAdmin->fresh())
             ->post("/admin/usuarios/{$admin->id}/activar")
-            ->assertSessionHasErrors('activo');
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
 
         $this->assertTrue($admin->fresh()->activo);
     }
