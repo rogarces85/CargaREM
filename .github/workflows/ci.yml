@@ -1,9 +1,10 @@
 name: CI
 
-# Hito 0.4 del plan de mejora. Tres jobs independientes:
-#   phpstan -> análisis estático (Larastan nivel 5 + baseline)
-#   tests   -> la suite completa contra MySQL 8
-#   build   -> solo verifica que Vite compila
+# Hito 0.4 del plan de mejora. Cuatro jobs independientes:
+#   phpstan  -> análisis estático (Larastan nivel 5 + baseline)
+#   tests    -> la suite completa contra MySQL 8
+#   build    -> solo verifica que Vite compila
+#   humo-web -> SAPI web real con SESSION_DRIVER=file (aviso de FileSessionHandler)
 #
 # NO incluye Pint: hoy falla en 178 de 252 archivos. Se añade en R6, junto
 # con el formateo del código, para que el CI no nazca rojo.
@@ -13,9 +14,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'upgrade/**', 'fix/**', 'refactor/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'upgrade/**']
 
 defaults:
   run:
@@ -31,7 +32,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.6'
           extensions: mbstring, dom, fileinfo, gd, zip, intl, bcmath
           coverage: none
 
@@ -70,7 +71,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.6'
           extensions: mbstring, dom, fileinfo, gd, zip, intl, bcmath
           coverage: none
 
@@ -116,7 +117,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.6'
           coverage: none
 
       - uses: actions/setup-node@v4
@@ -132,3 +133,77 @@ jobs:
       # el despliegue es FTP y el servidor no tiene Node.
       - name: Compila con Vite
         run: npm run build
+
+  humo-web:
+    name: Humo web (sesión de archivo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cargas_rem_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, dom, fileinfo, gd, zip, intl, bcmath
+          coverage: none
+
+      - name: Prepara .env
+        run: cp .env.example .env
+
+      - name: Instala dependencias
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Genera la clave de la aplicación
+        run: php artisan key:generate
+
+      # La suite (phpunit.xml) usa SESSION_DRIVER=array y nunca carga
+      # FileSessionHandler. Aquí se prueba el SAPI web real con la sesión de
+      # archivos del .env: GET /login debe responder 200 con token CSRF y el
+      # log no debe contener el aviso de create_sid/FileSessionHandler.
+      - name: Levanta el portal y pide /login
+        env:
+          APP_URL: http://127.0.0.1:8000
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: cargas_rem_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          SESSION_DRIVER: file
+        run: |
+          set -euo pipefail
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &
+          SERVE_PID=$!
+          trap 'kill "$SERVE_PID" 2>/dev/null || true' EXIT
+
+          codigo=""
+          for _ in $(seq 1 30); do
+            codigo="$(curl -sS -o /tmp/login.html -w '%{http_code}' http://127.0.0.1:8000/login || true)"
+            if [ "$codigo" = "200" ]; then break; fi
+            sleep 1
+          done
+
+          echo "HTTP /login: ${codigo:-sin respuesta}"
+          [ "$codigo" = "200" ]
+          grep -q 'name="_token"' /tmp/login.html
+          echo "Token CSRF presente."
+
+          if grep -R -n -E 'FileSessionHandler|create_sid' storage/logs --include='*.log' 2>/dev/null \
+             || grep -n -E 'FileSessionHandler|create_sid' /tmp/serve.log 2>/dev/null; then
+            echo "ERROR: el SAPI web registró el aviso de FileSessionHandler/create_sid."
+            exit 1
+          fi
+          echo "Sin avisos de FileSessionHandler/create_sid."

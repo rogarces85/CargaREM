@@ -6,7 +6,7 @@
     <x-ui.card class="p-6">
         <p class="mb-5 text-sm text-muted-foreground">Ingrese con su cuenta del portal</p>
 
-        <form method="POST" action="{{ route('login') }}" novalidate class="space-y-4">
+        <form method="POST" action="{{ route('login.store') }}" novalidate class="space-y-4">
             @csrf
 
             <x-ui.field nombre="email" etiqueta="Correo" :error="$errors->first('email')" requerido>
