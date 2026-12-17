@@ -218,31 +218,54 @@ class SesionUsuarioSeguridadTest extends TestCase
         $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
         $jarUsuario = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123', true);
 
-        $nombreSesion = (string) config('session.cookie');
         $this->assertArrayHasKey($this->nombreRecaller, $jarUsuario, 'El login con «recordarme» debe emitir la cookie');
 
         // Solo la cookie «recordarme»: se simula un navegador sin la cookie de sesión.
         $soloRecorder = [$this->nombreRecaller => $jarUsuario[$this->nombreRecaller]];
 
+        // La cookie antigua autentica mientras la cuenta está activa: el token
+        // que lleva coincide con users.remember_token.
         $this->peticion('GET', '/panel', [], $soloRecorder)->assertOk();
         $this->assertAuthenticatedAs($usuario->fresh());
+
+        // Token viejo que transporta la cookie, capturado ANTES de desactivar.
+        $tokenViejo = (string) $usuario->fresh()->remember_token;
+        $this->assertNotSame('', $tokenViejo);
 
         $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
         $respuestaAdmin->assertRedirect();
         $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+
         $this->assertFalse($usuario->fresh()->activo);
+        $this->assertNotSame(
+            $tokenViejo,
+            (string) $usuario->fresh()->remember_token,
+            'La desactivación debe rotar remember_token'
+        );
+
+        /*
+         * Se restaura el token viejo directamente en la base, sin eventos
+         * Eloquent: la cookie «recordarme» vuelve a casar con
+         * users.remember_token (mismo id, mismo token y misma contraseña). Así
+         * el rechazo NO puede atribuirse a un token mismatch ni a la rotación:
+         * lo que impide entrar es EnsureUserIsActive al ver `activo = false`.
+         * Si esa guarda desapareciera, esta petición autenticaría de nuevo.
+         */
+        DB::table('users')->where('id', $usuario->id)->update(['remember_token' => $tokenViejo]);
+
+        $this->assertSame($tokenViejo, (string) $usuario->fresh()->remember_token);
+        $this->assertFalse($usuario->fresh()->activo, 'La cuenta sigue desactivada tras restaurar solo el token');
 
         $respuesta = $this->peticion('GET', '/panel', [], $soloRecorder);
         $respuesta->assertRedirect(route('login'));
         $this->assertGuest();
 
-        // Aunque alguien saltara la rotación del token, EnsureUserIsActive
-        // vuelve a comprobar `puedeEntrar()` y tampoco deja entrar.
-        DB::table('users')->where('id', $usuario->id)->update(['activo' => false]);
-        $this->assertNotNull($usuario->fresh()->remember_token);
-
-        $respuestaDirecta = $this->peticion('GET', '/panel', [], $soloRecorder);
-        $respuestaDirecta->assertRedirect(route('login'));
+        // El motivo es la cuenta desactivada (error de EnsureUserIsActive), no
+        // un simple «no autenticado» por cookie inválida.
+        $this->actualizarCookies($respuesta, $soloRecorder);
+        $this->peticion('GET', '/login', [], $soloRecorder)
+            ->assertOk()
+            ->assertSee('Su cuenta está desactivada');
         $this->assertGuest();
     }
 
