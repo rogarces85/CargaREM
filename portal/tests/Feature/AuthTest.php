@@ -31,6 +31,13 @@ class AuthTest extends TestCase
             ->assertSee('Ingrese con su cuenta del portal');
     }
 
+    public function test_el_formulario_de_acceso_apunta_al_post_de_login(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('action="'.route('login.store').'"', false);
+    }
+
     public function test_un_usuario_activo_entra_y_va_al_panel(): void
     {
         $usuario = $this->usuario(['email' => 'encargado@ssosorno.cl']);
