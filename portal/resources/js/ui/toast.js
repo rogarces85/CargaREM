@@ -15,10 +15,17 @@
  */
 let notyf = null;
 
+/*
+ * VIS-21: todos los tipos son descartables. El tiempo automático lo maneja
+ * `programarCierre`, no Notyf: su temporizador interno no se puede pausar ni
+ * consultar. Por eso cada aviso se abre con `duration: 0` y aquí se lleva la
+ * cuenta restante, que se detiene mientras el puntero está encima o el foco de
+ * teclado está dentro (el botón de cerrar es enfocable).
+ */
 const TYPES = {
-  success: { duration: 4500 },
+  success: { duration: 4500, dismissible: true },
   error: { duration: 8000, dismissible: true },
-  info: { duration: 5000 },
+  info: { duration: 5000, dismissible: true },
 };
 
 async function instance() {
@@ -31,12 +38,105 @@ async function instance() {
   notyf = new Notyf({
     duration: 4500,
     ripple: false,
-    dismissible: false,
+    dismissible: true,
     position: { x: 'right', y: 'top' },
     types: Object.entries(TYPES).map(([type, opciones]) => ({ type, ...opciones })),
   });
 
   return notyf;
+}
+
+function programarCierre(avisos, notificacion, nodo, duracion) {
+  if (!nodo) {
+    // Sin nodo no hay eventos de puntero ni foco que escuchar; al menos se
+    // conserva el cierre automático.
+    window.setTimeout(() => avisos.dismiss(notificacion), duracion);
+
+    return;
+  }
+
+  const botonCerrar = nodo.querySelector('.notyf__dismiss-btn');
+
+  if (botonCerrar) {
+    botonCerrar.setAttribute('type', 'button');
+    botonCerrar.setAttribute('aria-label', 'Cerrar aviso');
+  }
+
+  let restante = duracion;
+  let inicio = Date.now();
+  let temporizador = null;
+  let terminado = false;
+  let sobre = false;
+  let enfocado = false;
+
+  const cancelar = () => {
+    if (temporizador !== null) {
+      window.clearTimeout(temporizador);
+      temporizador = null;
+    }
+  };
+
+  const cerrar = () => {
+    cancelar();
+    terminado = true;
+
+    if (nodo.isConnected) {
+      avisos.dismiss(notificacion);
+    }
+  };
+
+  const pausar = () => {
+    if (terminado || temporizador === null) {
+      return;
+    }
+
+    cancelar();
+    restante = Math.max(0, restante - (Date.now() - inicio));
+  };
+
+  const reanudar = () => {
+    if (terminado || temporizador !== null || sobre || enfocado || !nodo.isConnected) {
+      return;
+    }
+
+    if (restante <= 0) {
+      cerrar();
+
+      return;
+    }
+
+    inicio = Date.now();
+    temporizador = window.setTimeout(cerrar, restante);
+  };
+
+  nodo.addEventListener('mouseenter', () => {
+    sobre = true;
+    pausar();
+  });
+
+  nodo.addEventListener('mouseleave', () => {
+    sobre = false;
+    reanudar();
+  });
+
+  nodo.addEventListener('focusin', () => {
+    enfocado = true;
+    pausar();
+  });
+
+  nodo.addEventListener('focusout', (evento) => {
+    if (!nodo.contains(evento.relatedTarget)) {
+      enfocado = false;
+      reanudar();
+    }
+  });
+
+  botonCerrar?.addEventListener('click', () => {
+    terminado = true;
+    cancelar();
+  });
+
+  temporizador = window.setTimeout(cerrar, restante);
 }
 
 /**
@@ -50,12 +150,15 @@ export async function toast(message, type = 'success') {
 
   try {
     const avisos = await instance();
+    const metodo = typeof avisos[type] === 'function' ? type : 'success';
+    const duracion = (TYPES[metodo] ?? TYPES.success).duration;
 
-    if (typeof avisos[type] === 'function') {
-      avisos[type](message);
-    } else {
-      avisos.success(message);
-    }
+    // `duration: 0` desactiva el setTimeout interno de Notyf; el nuestro es
+    // pausable. El nodo recién insertado es el último del contenedor.
+    const notificacion = avisos[metodo]({ message, duration: 0 });
+    const nodo = document.querySelector('.notyf .notyf__toast:last-child');
+
+    programarCierre(avisos, notificacion, nodo, duracion);
   } catch (error) {
     console.error('[avisos] no se pudo cargar Notyf', error);
   }
