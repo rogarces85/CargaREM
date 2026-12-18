@@ -73,7 +73,7 @@ class AuthHardeningTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $fixture = json_decode(file_get_contents(base_path('../tests/Parity/fixtures/rbac-matrix.json')), true);
+        $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/rbac-matrix.json')), true);
 
         $roles = [];
         foreach ($fixture['roles'] as $nombre) {
@@ -97,7 +97,7 @@ class AuthHardeningTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $fixture = json_decode(file_get_contents(base_path('../tests/Parity/fixtures/rbac-matrix.json')), true);
+        $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/rbac-matrix.json')), true);
         $nombresFixture = array_column($fixture['permissions'], 'name');
         $nombresSeeder = array_keys(RolePermissionSeeder::MATRIZ);
 

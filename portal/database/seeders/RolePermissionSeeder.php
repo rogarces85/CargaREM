@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 /**
  * Roles y permisos del portal (RF-013, principio 8).
  *
- * Fuente: SPECS.md §3.2 y tests/Parity/fixtures/rbac-matrix.json.
+ * Fuente: SPECS.md §3.2 y tests/Fixtures/rbac-matrix.json.
  *
  * La matriz se declara como dato y no como código repetido: así el test que
  * verifica la matriz puede leer exactamente lo mismo que se sembró.

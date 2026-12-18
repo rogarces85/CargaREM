@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Dominio\Alcance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -70,18 +71,11 @@ class Envio extends Model
      *
      * Antes el revisor veía todo su Servicio y, si no tenía Servicio declarado,
      * veía todo el portal. La v3 cambia el modelo: el alcance es la asignación
-     * explícita y la regla vive en `App\Dominio\Alcance`.
+     * explícita y esta consulta delega en `App\Dominio\Alcance`.
      */
     public function scopeForUser(Builder $query, User $usuario): Builder
     {
-        if ($usuario->hasRole('admin')) {
-            return $query;
-        }
-
-        return $query->whereIn(
-            'establecimiento_id',
-            $usuario->establecimientos()->select('establecimientos.id')
-        );
+        return app(Alcance::class)->aplicar($query, $usuario, 'establecimiento_id');
     }
 
     public function establecimiento(): BelongsTo

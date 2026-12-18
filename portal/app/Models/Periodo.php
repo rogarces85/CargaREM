@@ -67,11 +67,6 @@ class Periodo extends Model
         });
     }
 
-    public function estaAbierto(): bool
-    {
-        return $this->estado === self::ABIERTO;
-    }
-
     /** La fecha que corresponde al período según el calendario, aunque haya override. */
     public function fechaLimiteCalculada(): Carbon
     {

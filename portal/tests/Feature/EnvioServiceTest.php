@@ -238,6 +238,24 @@ class EnvioServiceTest extends TestCase
         }
     }
 
+    /**
+     * El administrador no necesita apertura en un período en revisión. La
+     * guarda por rol vive al entrar a `verificarCarga`, no se repite después.
+     */
+    public function test_el_administrador_crea_un_envio_en_un_periodo_en_revision_sin_apertura(): void
+    {
+        $this->periodo(Periodo::EN_REVISION);
+        $admin = User::factory()->create(['activo' => true]);
+        $admin->assignRole('admin');
+
+        $envio = $this->servicio()->crear($this->establecimiento, 2026, 9, $admin);
+
+        $this->assertSame(Envio::RECIBIDO, $envio->estado);
+        $this->assertSame($admin->id, $envio->enviado_por);
+        $this->assertNull($envio->apertura_id);
+        $this->assertDatabaseCount('aperturas', 0);
+    }
+
     public function test_rechaza_un_archivo_demasiado_grande(): void
     {
         $this->periodo();

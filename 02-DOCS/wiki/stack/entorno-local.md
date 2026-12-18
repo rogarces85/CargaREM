@@ -20,7 +20,7 @@ El portal se desarrolla y prueba en local; el código nuevo se traslada al servi
 | Entorno | Dónde | Stack | Qué se prueba |
 |---|---|---|---|
 | **Trabajo local** | `C:\xampp` (Windows) | PHP **8.6.0** · MariaDB **13.1.2** · Apache **2.4.58** · Laravel **13.48.0** (verificado el 2026-12-18) | Desarrollo, flujo completo y suite local |
-| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** (setup-php resolvió **8.6.1** al 2026-12-18) · MySQL **8** (servicio `mysql:8`) | Larastan/PHPStan, suite sin fixtures de paridad (661 tests, 2347 aserciones, 4 omitidos), build de Vite y humo web |
+| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** (setup-php resolvió **8.6.1** al 2026-12-18) · MySQL **8** (servicio `mysql:8`) | Larastan/PHPStan, suite sin fixtures de paridad (proyección tras H4: 662 tests, 2351 aserciones, 4 omitidos; pendiente de confirmar en el primer run), build de Vite y humo web |
 | **Producción** | `estadisticas.ssosorno.cl` | **Pendiente de confirmar con TI.** No se afirma versión de PHP, framework ni base de datos | Paridad y operación real, cuando TI confirme y se despliegue |
 
 **Por qué se trabaja así:** en local se itera en segundos y sin riesgo; el CI aporta la referencia automatizada contra MySQL 8. Producción está pendiente de confirmación: no se asume que corra PHP 8.6 ni Laravel 13. La confirmación de PHP 8.2 del 12-nov-2026 perteneció al canon anterior (C-015) y no cubre el stack nuevo.
@@ -161,7 +161,7 @@ El portal usa una base nueva y vacía, con el esquema del módulo M7. Los catál
 - Bases locales `cargas_rem` (trabajo) y `cargas_rem_test` (la suite la recrea).
 - **`REM_DEMO_PASSWORD`** en `portal/.env` local para sembrar usuarios demo: no hay valor por defecto ni fijo en el repositorio y no se imprime. Si falta o está vacía, la siembra demo falla y no crea usuarios; una cuenta existente no se modifica al resembrar.
 - **`iniciar.bat`** exige PHP 8.3 o superior y `REM_DEMO_PASSWORD` antes de sembrar; nunca imprime su valor.
-- **Verificación:** en local, con fixtures de paridad, `php artisan test` debe dar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures: **661 tests, 2347 aserciones y 4 omitidos**.
+- **Verificación:** en local, con fixtures de paridad, `php artisan test` debe dar **662 tests y 2358 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten; medido el 2026-12-18 tras H4). En CI, sin esos fixtures, se esperan **662 tests, 2351 aserciones y 4 omitidos** (proyección: 2358 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H4).
 
 Pasos detallados: [README de la raíz](../../../README.md) y [`docs/operacion/como-probar.md`](../../../docs/operacion/como-probar.md). El despliegue en producción está pendiente: ver [Despliegue pendiente](../../../README.md#despliegue-pendiente).
 

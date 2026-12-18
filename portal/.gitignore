@@ -8,6 +8,8 @@
 # Se regenera con `npm run build`; Vite vacía el directorio en cada corrida, así
 # que los hashes viejos no se acumulan.
 /public/hot
+# SQLite heredado sin uso; se retiró del control de versiones (H4/M3).
+/portal_m7
 /public/storage
 /storage/*.key
 /storage/pail
