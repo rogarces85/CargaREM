@@ -783,7 +783,24 @@ html.sidebar-collapsed {
   }
 }
 
-html.sidebar-collapsed [data-nav] a span,
+/*
+ * VIS-01: el texto de cada enlace del riel se oculta VISUALMENTE, no del árbol
+ * de accesibilidad. Antes era `display:none`, así que el enlace quedaba solo
+ * con un icono decorativo y sin nombre para lector de pantalla. Esta regla es
+ * la técnica `sr-only`: ocupa 1 px, se recorta y sigue en el nombre accesible.
+ */
+html.sidebar-collapsed [data-nav] a > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 html.sidebar-collapsed [data-brand-text],
 html.sidebar-collapsed [data-nav-group-label],
 html.sidebar-collapsed [data-nav-group-toggle] {

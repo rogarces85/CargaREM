@@ -618,7 +618,15 @@ class AccesibilidadVistasTest extends TestCase
         $html = $this->actingAs($this->encargado)->get(route('panel'))->assertOk()->getContent();
 
         $this->assertStringContainsString('aria-label="Portal REM — Estadística"', $html, 'La marca colapsada queda sin nombre');
-        $this->assertStringContainsString('aria-label="Panel"', $html, 'El enlace del riel no tiene nombre propio');
+        $this->assertStringNotContainsString('aria-label="Panel"', $html, 'El enlace del riel no debe duplicar su etiqueta visible en aria-label');
+
+        // El texto del enlace sigue en el HTML (nombre accesible por contenido).
+        $this->assertMatchesRegularExpression('/<a\b[^>]*href="'.preg_quote(route('panel'), '/').'"[^>]*>.*?<span>Panel<\/span>/s', $html);
+
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('html.sidebar-collapsed [data-nav] a > span', $css, 'El riel no conserva la regla sr-only para el texto de los enlaces');
+        $this->assertStringNotContainsString('html.sidebar-collapsed [data-nav] a span,', $css, 'El riel volvió a ocultar el texto con display:none');
+
         $this->assertStringNotContainsString('aria-label="Mi cuenta"', $html, 'La cuenta volvió a reemplazar el nombre visible');
         $this->assertStringContainsString('Mi cuenta: ', $html, 'La cuenta móvil no tiene nombre accesible');
         $this->assertStringContainsString($this->encargado->name, $html);
