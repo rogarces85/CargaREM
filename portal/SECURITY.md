@@ -4,7 +4,7 @@
 
 > Resumen vigente a esta fecha. Las secciones que siguen son el registro fechado de diciembre de 2026: se conservan como historia y sus menciones a Fortify, WebAuthn/passkeys y versiones anteriores son **históricas**.
 
-**Stack de trabajo:** PHP 8.6.0 (Composer exige `^8.3`), Laravel 13.48.0, MariaDB 13.1.2 en local, MySQL 8 en CI, Tailwind CSS 4.3.5, Vite 6.4.6, PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline). Suite: **661 tests y 2354 aserciones**; CI en verde con PHP 8.6 y MySQL 8. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado.
+**Stack de trabajo:** PHP 8.6.0 (Composer exige `^8.3`), Laravel 13.48.0, MariaDB 13.1.2 en local, MySQL 8 en CI, Tailwind CSS 4.3.5, Vite 6.4.6, PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline). Suite local con fixtures de paridad: **661 tests y 2354 aserciones**. En CI, sin esos fixtures: **661 tests, 2347 aserciones y 4 omitidos**, en verde con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado.
 
 **Fortify retirado; login propio.** Fortify no ofrece soporte para Laravel 13 y se retiró. El login y el logout son propios y los atiende `LoginController`. `laravel/fortify`, `laravel/passkeys` y las dependencias `web-auth/*` ya no están instalados (`composer.lock`). Las menciones a Fortify, WebAuthn y passkeys de los triajes fechados de abajo describen la situación anterior y no el estado actual.
 

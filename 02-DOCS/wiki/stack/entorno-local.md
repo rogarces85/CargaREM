@@ -15,12 +15,12 @@ topic: stack
 
 ## 1. Estrategia y alcance
 
-El portal se desarrolla y prueba en local; el código nuevo se traslada al servidor Linux cuando TI confirme el stack. El CI de GitHub Actions corre la suite contra **MySQL 8** con **PHP 8.6**.
+El portal se desarrolla y prueba en local; el código nuevo se traslada al servidor Linux cuando TI confirme el stack. El CI de GitHub Actions corre la suite contra **MySQL 8** con **PHP 8.6** (setup-php resolvió **8.6.1** al 2026-12-18).
 
 | Entorno | Dónde | Stack | Qué se prueba |
 |---|---|---|---|
 | **Trabajo local** | `C:\xampp` (Windows) | PHP **8.6.0** · MariaDB **13.1.2** · Apache **2.4.58** · Laravel **13.48.0** (verificado el 2026-12-18) | Desarrollo, flujo completo y suite local |
-| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** · MySQL **8** (servicio `mysql:8`) | Larastan/PHPStan, suite completa, build de Vite y humo web |
+| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** (setup-php resolvió **8.6.1** al 2026-12-18) · MySQL **8** (servicio `mysql:8`) | Larastan/PHPStan, suite sin fixtures de paridad (661 tests, 2347 aserciones, 4 omitidos), build de Vite y humo web |
 | **Producción** | `estadisticas.ssosorno.cl` | **Pendiente de confirmar con TI.** No se afirma versión de PHP, framework ni base de datos | Paridad y operación real, cuando TI confirme y se despliegue |
 
 **Por qué se trabaja así:** en local se itera en segundos y sin riesgo; el CI aporta la referencia automatizada contra MySQL 8. Producción está pendiente de confirmación: no se asume que corra PHP 8.6 ni Laravel 13. La confirmación de PHP 8.2 del 12-nov-2026 perteneció al canon anterior (C-015) y no cubre el stack nuevo.
@@ -64,7 +64,7 @@ La columna local son valores efectivos de la CLI verificados el 2026-12-18. La c
 | `max_file_uploads` | 20 | 20 | Igual |
 | `display_errors` | `On` (1) | `On` (a corregir) | En producción debe quedar `Off` (Constitución, principio 20) |
 | `date.timezone` | `Europe/Berlin` | sin confirmar | Laravel fija `America/Santiago` con `APP_TIMEZONE` en `config/app.php`; PHP queda desalineado fuera de Laravel |
-| OPcache | `Zend OPcache` presente; `opcache.enable=1` en CLI. Efectividad en Apache sin medir | Sin confirmar | Solo rendimiento |
+| OPcache | `Zend OPcache` presente; `opcache.enable=1` y `opcache.enable_cli=0` (no habilitado para CLI). Efectividad en Apache sin medir | Sin confirmar | Solo rendimiento |
 
 ### La regla que importa
 
@@ -82,7 +82,7 @@ El motor local es **MariaDB 13.1.2**; el CI usa **MySQL 8**. Producción está p
 
 | Diferencia | Local (verificado el 2026-12-18) | MySQL 8 en CI (comportamiento habitual en Linux) | Riesgo |
 |---|---|---|---|
-| **`sql_mode` global** | `NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION` | Incluye modo estricto por defecto | **Alto si se depende del servidor.** La aplicación fija el modo estricto en `config/database.php`; no se debe quitar |
+| **`sql_mode` global** | `NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION` | Incluye modo estricto por defecto | **Alto si se depende del servidor.** La aplicación fija seis modos en `config/database.php` (ver mitigación 1); no se deben quitar |
 | **`lower_case_table_names`** | `1` (nombres insensibles a mayúsculas) | `0` (sensibles en Linux) | **Alto.** `CREATE TABLE Envios` funciona en local y falla en Linux |
 | **Collation por defecto** | `utf8mb4_general_ci` | `utf8mb4_0900_ai_ci` | Medio. Cambia el orden de los `ORDER BY` y el resultado de comparaciones |
 | **Tipo `JSON`** | Alias de `LONGTEXT` con `CHECK` | Tipo nativo | Medio. `JSON_EXTRACT` y los índices funcionales no son iguales |
@@ -91,11 +91,11 @@ El motor local es **MariaDB 13.1.2**; el CI usa **MySQL 8**. Producción está p
 
 ### Mitigaciones obligatorias
 
-1. **Fijar el modo estricto en la conexión**, no confiar en el servidor: en `config/database.php`, `'modes' => ['STRICT_TRANS_TABLES', 'NO_ZERO_DATE', 'ERROR_FOR_DIVISION_BY_ZERO', 'NO_ENGINE_SUBSTITUTION']` (ya configurado).
+1. **Fijar el modo estricto en la conexión**, no confiar en el servidor: en `config/database.php`, `'modes' => ['ONLY_FULL_GROUP_BY', 'STRICT_TRANS_TABLES', 'NO_ZERO_IN_DATE', 'NO_ZERO_DATE', 'ERROR_FOR_DIVISION_BY_ZERO', 'NO_ENGINE_SUBSTITUTION']` (ya configurado).
 2. **Tablas siempre en `snake_case` y en minúsculas.** Nunca un nombre con mayúsculas.
 3. **Declarar `utf8mb4` explícito** en cada migración (`$table->charset = 'utf8mb4'`).
 4. **No usar palabras reservadas de MySQL 8** como nombre de columna.
-5. **Probar las migraciones contra MySQL 8 en el CI.** La suite corre allí con PHP 8.6; una migración nueva debe pasar en ambos motores.
+5. **Probar las migraciones contra MySQL 8 en el CI.** La suite corre allí con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18); una migración nueva debe pasar en ambos motores.
 
 ---
 
@@ -105,7 +105,7 @@ El código de trabajo exige **PHP `^8.3`** en `composer.json` y se ejecuta en **
 
 - **No asumir** que producción tenga PHP 8.6.0 ni ninguna versión concreta. Si TI confirma otra versión, primero se registra la decisión y se ajusta la restricción de Composer.
 - **Usar el intérprete de trabajo:** `C:\xampp\php\php.exe` (8.6.0). La comprobación de versión de `iniciar.bat` usa `version_compare` de PHP contra `8.3.0`, no una comparación de cadenas.
-- **La red de seguridad es la suite:** PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline) corren en el CI con PHP 8.6 y MySQL 8.
+- **La red de seguridad es la suite:** PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline) corren en el CI con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8.
 - **No se cambia `php.ini` para el portal:** es compartido por todos los proyectos de XAMPP (ver §2). Tampoco se cambia el binario de PHP global sin revisar el resto de proyectos.
 
 ---
@@ -161,7 +161,7 @@ El portal usa una base nueva y vacía, con el esquema del módulo M7. Los catál
 - Bases locales `cargas_rem` (trabajo) y `cargas_rem_test` (la suite la recrea).
 - **`REM_DEMO_PASSWORD`** en `portal/.env` local para sembrar usuarios demo: no hay valor por defecto ni fijo en el repositorio y no se imprime. Si falta o está vacía, la siembra demo falla y no crea usuarios; una cuenta existente no se modifica al resembrar.
 - **`iniciar.bat`** exige PHP 8.3 o superior y `REM_DEMO_PASSWORD` antes de sembrar; nunca imprime su valor.
-- **Verificación:** `php artisan test` debe dar **661 tests y 2354 aserciones**.
+- **Verificación:** en local, con fixtures de paridad, `php artisan test` debe dar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures: **661 tests, 2347 aserciones y 4 omitidos**.
 
 Pasos detallados: [README de la raíz](../../../README.md) y [`docs/operacion/como-probar.md`](../../../docs/operacion/como-probar.md). El despliegue en producción está pendiente: ver [Despliegue pendiente](../../../README.md#despliegue-pendiente).
 

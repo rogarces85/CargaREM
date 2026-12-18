@@ -75,7 +75,7 @@ C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS cargas_re
 php artisan migrate --seed
 ```
 
-El `--seed` crea los roles, los 16 permisos, el Servicio Osorno `23` y el juego
+El `--seed` crea los roles, los 20 permisos, el Servicio Osorno `23` y el juego
 mínimo de datos: 7 establecimientos de la provincia de Osorno, 6 series, 6
 períodos y 4 usuarios de prueba. Los usuarios demo solo se crean en `local` o
 `testing`; una cuenta ya existente no se modifica al volver a sembrar.
@@ -178,7 +178,7 @@ No simula el ciclo completo: eso se recorre a mano desde el navegador
 php artisan test
 ```
 
-Deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50). Los tests usan su propia base (`cargas_rem_test`),
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, el resultado es **661 tests, 2347 aserciones y 4 omitidos**. Los tests usan su propia base (`cargas_rem_test`),
 que se destruye y recrea en cada corrida: no tocan los datos de desarrollo.
 
 Si faltan tests por base inexistente:
@@ -249,8 +249,7 @@ Los pasos 1 a 4 de esta guía, con `REM_CATALOGO_DIR` apuntando al catálogo.
 php artisan test
 ```
 
-Deben pasar **661 tests y 2354 aserciones**. El conteo no depende de los datos: los tests usan su
-propia base.
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), pero el conteo de aserciones sí depende de que los fixtures de paridad estén presentes.
 
 ---
 

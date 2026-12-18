@@ -71,7 +71,8 @@ Aparece la pantalla de entrada.
 
 > **La dirección larga no es un error.** El Apache de esta máquina tiene su raíz en
 > `C:/xampp/htdocs/www`, no en `htdocs`, así que el portal se sirve por ruta. Esta es
-> además la forma que se parece a producción, donde también hay un subdirectorio.
+> la forma de servir el portal bajo Apache en local con un subdirectorio; no afirma
+> cómo se sirve en producción, que está pendiente de confirmar con TI.
 
 ---
 
@@ -100,7 +101,7 @@ Para detenerlo: `Ctrl + C` en esa ventana.
 |---|---|---|
 | Dirección | `http://localhost/Cargas/portal/public` | `http://127.0.0.1:8000` |
 | ¿Hay que dejar una ventana abierta? | No: corre como servicio | Sí |
-| Se parece a producción | Sí (subdirectorio, `mod_php`) | No (raíz limpia) |
+| Semejanza con producción | No confirmada: es el SAPI local (Apache con `mod_php` y subdirectorio). El SAPI de producción está pendiente de confirmar con TI | No aplica: es el servidor de desarrollo con raíz limpia |
 | Recomendado para | **Mostrar el sistema** | Desarrollar |
 
 Las direcciones generadas se adaptan solas a la forma en que entraste. No hay que
@@ -181,5 +182,4 @@ cd C:\xampp\htdocs\www\Cargas\portal
 php vendor\bin\phpunit
 ```
 
-Deben pasar **661 tests y 2354 aserciones**. Usan su propia base (`cargas_rem_test`), así que no tocan los
-datos de desarrollo.
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), así que no toca los datos de desarrollo.

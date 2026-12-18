@@ -2,7 +2,7 @@
 
 Documentación técnica de **Cargas REM** (el sistema que existe hoy) y especificación del **Portal M7**: el módulo web de envío mensual de estadísticas REM por establecimiento.
 
-> **Estado (2026-12-18):** stack de trabajo **Laravel 13.48.0 sobre PHP 8.6.0** (Composer exige `^8.3`), con **Tailwind CSS 4.3.5**, **Vite 6.4.6**, **PHPUnit 12.5.50** y **Larastan 3.16.0** (nivel 5, con baseline). El portal corre en [`portal/`](portal/), migra contra `cargas_rem` y su suite pasa **661 tests y 2354 aserciones**; CI en verde con PHP 8.6 y MySQL 8. El login es propio (`LoginController`); **Fortify se retiró**. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado: ver [Despliegue pendiente](#despliegue-pendiente) y [`portal/SECURITY.md`](portal/SECURITY.md).
+> **Estado (2026-12-18):** stack de trabajo **Laravel 13.48.0 sobre PHP 8.6.0** (Composer exige `^8.3`), con **Tailwind CSS 4.3.5**, **Vite 6.4.6**, **PHPUnit 12.5.50** y **Larastan 3.16.0** (nivel 5, con baseline). El portal corre en [`portal/`](portal/), migra contra `cargas_rem` y su suite pasa en local **661 tests y 2354 aserciones** (con fixtures de paridad); en CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**, en verde con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. El login es propio (`LoginController`); **Fortify se retiró**. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado: ver [Despliegue pendiente](#despliegue-pendiente) y [`portal/SECURITY.md`](portal/SECURITY.md).
 
 ---
 
@@ -61,9 +61,9 @@ El portal **no reemplaza** a Cargas REM: recibe, valida, ordena la revisión y a
 | Autenticación | Login y logout propios con `LoginController`; **Fortify retirado** (sin passkeys ni WebAuthn) |
 | UI | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019), iconos Lucide, Inter self-hosted. **Vite 6.4.6** compila en local; `portal/public/build/` se publica como artefacto. Sin Node en producción |
 | JS | Vanilla + ApexCharts diferido en 2 pantallas |
-| Pruebas y análisis | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0) nivel 5 con baseline. Suite: **661 tests y 2354 aserciones** |
+| Pruebas y análisis | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0) nivel 5 con baseline. En local, con fixtures de paridad: **661 tests y 2354 aserciones**. En CI, sin fixtures: **661 tests, 2347 aserciones y 4 omitidos** (`ParidadValidadorTest`) |
 
-**Por qué este stack (C-021):** el plan de mejora aprobado actualizó el portal a Laravel 13.48.0, que exige PHP `^8.3`; el entorno de trabajo corre PHP 8.6.0 y el CI prueba con PHP 8.6 y MySQL 8. Fortify no ofrece soporte para Laravel 13 y se sustituyó por login propio con `LoginController`. Decisión completa en [`sdd/decisions.md`](02-DOCS/wiki/sdd/decisions.md) (C-021) y canon en la [Constitución v7.0.0](02-DOCS/wiki/sdd/constitution.md).
+**Por qué este stack (C-021):** el plan de mejora aprobado actualizó el portal a Laravel 13.48.0, que exige PHP `^8.3`; el entorno de trabajo corre PHP 8.6.0 y el CI prueba con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Fortify no ofrece soporte para Laravel 13 y se sustituyó por login propio con `LoginController`. Decisión completa en [`sdd/decisions.md`](02-DOCS/wiki/sdd/decisions.md) (C-021) y canon en la [Constitución v7.0.0](02-DOCS/wiki/sdd/constitution.md).
 
 **Historia (no vigente):** la decisión original C-015 eligió Laravel 12.72 sobre PHP 8.2; TI confirmó PHP 8.2 el 12-nov-2026 para ese canon. Quedó superada por C-021. El prototipo y la solicitud a TI se conservan como documentos históricos: [`prototipo-laravel-12.md`](docs/stack/prototipo-laravel-12.md) y [`solicitud-php-82-ti.md`](docs/infra/solicitud-php-82-ti.md).
 
@@ -122,7 +122,7 @@ El trabajo se hace en local y se contrasta en el CI; el traslado a producción e
 | Entorno | Dónde | Stack |
 |---|---|---|
 | **Trabajo local** | `C:\xampp` (Windows) | PHP **8.6.0** · MariaDB **13.1.2** · Apache 2.4.58 · Laravel **13.48.0** (verificado el 2026-12-18) |
-| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** · MySQL **8** (servicio `mysql:8`) · suite, Larastan, build de Vite y humo web |
+| **CI** | GitHub Actions (`.github/workflows/ci.yml`) | PHP **8.6** (setup-php resolvió **8.6.1** al 2026-12-18) · MySQL **8** (servicio `mysql:8`) · suite sin fixtures de paridad, Larastan, build de Vite y humo web |
 | **Producción** | `estadisticas.ssosorno.cl` (servidor documentado históricamente como Ubuntu 20.04) | **Por confirmar con TI.** No se afirma versión de PHP, base de datos ni framework en producción; el código nuevo (Laravel 13.48, PHP `^8.3`) no está desplegado |
 
 Los límites locales, el `php.ini` compartido entre proyectos y las diferencias con CI y con el servidor documentado están en [`stack/entorno-local.md`](02-DOCS/wiki/stack/entorno-local.md) (actualizado el 2026-12-18).
@@ -261,8 +261,7 @@ contraseña antigua hasta que una persona las remedie (ver [Despliegue pendiente
 php artisan test
 ```
 
-Deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50). Usan su propia base
-(`cargas_rem_test`) y no tocan los datos de trabajo.
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, el resultado es **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`) y no toca los datos de trabajo.
 
 ---
 
