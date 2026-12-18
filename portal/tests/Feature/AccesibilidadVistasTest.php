@@ -11,6 +11,7 @@ use App\Models\Serie;
 use App\Models\Servicio;
 use App\Models\User;
 use App\Models\ValidadorEjecucion;
+use App\Notifications\EnvioNotificacion;
 use App\Services\EnvioService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -644,7 +645,7 @@ class AccesibilidadVistasTest extends TestCase
      */
     public function test_la_campana_cabe_en_movil_y_anuncia_los_avisos_sin_leer(): void
     {
-        $this->encargado->notify(new \App\Notifications\EnvioNotificacion($this->envio, 'enviado_a_revision', $this->encargado));
+        $this->encargado->notify(new EnvioNotificacion($this->envio, 'enviado_a_revision', $this->encargado));
 
         $panel = $this->actingAs($this->encargado)->get(route('panel'))->assertOk()->getContent();
         $this->assertStringContainsString('w-[min(20rem,calc(100vw-2rem))]', $panel, 'El desplegable de la campana no se acota al viewport');
