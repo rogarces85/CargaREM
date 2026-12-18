@@ -1,8 +1,10 @@
 # Levantar el servidor
 
 > Cómo dejar el portal funcionando en esta máquina, de cero.
-> Verificado el **2026-11-19** con el portal respondiendo: PHP 8.2.12, MariaDB 10.4.32,
-> Laravel 12.72.
+> Actualizado el **2026-12-18** con el stack de trabajo: PHP 8.6.0, MariaDB 13.1.2,
+> Laravel 13.48.0. La verificación funcional completa anotada es del **2026-11-19**
+> (entonces PHP 8.2.12, MariaDB 10.4.32 y Laravel 12.72; histórica). Producción está
+> pendiente de confirmar con TI.
 
 ---
 
@@ -16,12 +18,13 @@ C:\xampp\htdocs\www\Cargas\iniciar.bat
 
 Doble clic. Hace todo solo y abre el navegador:
 
-1. Comprueba que PHP sea 8.2 o superior.
-2. Comprueba que MySQL responda.
+1. Comprueba que PHP sea 8.3 o superior (versión de trabajo: 8.6.0).
+2. Comprueba que la base de datos responda (MariaDB 13.1.2 en este XAMPP).
 3. Instala las dependencias si faltan.
 4. Crea el `.env` si no existe y genera la clave.
 5. Crea la base y aplica las migraciones.
-6. Siembra los roles, permisos y usuarios si faltan.
+6. Siembra los roles, permisos y usuarios si faltan. Para crear usuarios demo exige
+   `REM_DEMO_PASSWORD` en `portal/.env` (o en el entorno); nunca imprime su valor.
 7. Detecta si Apache ya sirve el portal. Si sí, abre esa dirección; si no, levanta
    el servidor de desarrollo.
 
@@ -37,8 +40,8 @@ Abrir el **Panel de control de XAMPP** y pulsar **Start** en dos servicios:
 
 | Servicio | Para qué |
 |---|---|
-| **Apache** | Sirve el portal por HTTP |
-| **MySQL** | Es la base de datos |
+| **Apache** | Sirve el portal por HTTP (Apache 2.4.58) |
+| **MySQL** | Es la base de datos; en este XAMPP el motor es MariaDB 13.1.2 |
 
 Los dos tienen que decir *Running* en verde.
 
@@ -68,7 +71,8 @@ Aparece la pantalla de entrada.
 
 > **La dirección larga no es un error.** El Apache de esta máquina tiene su raíz en
 > `C:/xampp/htdocs/www`, no en `htdocs`, así que el portal se sirve por ruta. Esta es
-> además la forma que se parece a producción, donde también hay un subdirectorio.
+> la forma de servir el portal bajo Apache en local con un subdirectorio; no afirma
+> cómo se sirve en producción, que está pendiente de confirmar con TI.
 
 ---
 
@@ -97,7 +101,7 @@ Para detenerlo: `Ctrl + C` en esa ventana.
 |---|---|---|
 | Dirección | `http://localhost/Cargas/portal/public` | `http://127.0.0.1:8000` |
 | ¿Hay que dejar una ventana abierta? | No: corre como servicio | Sí |
-| Se parece a producción | Sí (subdirectorio, `mod_php`) | No (raíz limpia) |
+| Semejanza con producción | No confirmada: es el SAPI local (Apache con `mod_php` y subdirectorio). El SAPI de producción está pendiente de confirmar con TI | No aplica: es el servidor de desarrollo con raíz limpia |
 | Recomendado para | **Mostrar el sistema** | Desarrollar |
 
 Las direcciones generadas se adaptan solas a la forma en que entraste. No hay que
@@ -120,7 +124,9 @@ por defecto; si falta o está vacía, la siembra falla y no crea usuarios. `inic
 exige la variable y nunca imprime su valor.
 
 Son usuarios **de desarrollo**: los crea el seeder solo en local/testing. En cualquier
-entorno compartido se cambian.
+entorno compartido se cambian. Las cuentas demo creadas con la contraseña antigua
+conservan esa clave hasta que una persona las corrija (cambiar la clave o desactivarlas);
+resembrar no modifica cuentas existentes. Ver [Despliegue pendiente](../../README.md#despliegue-pendiente).
 
 ---
 
@@ -165,7 +171,7 @@ pantallas fallan.
 | Apache no arranca: puerto 80 ocupado | Otro programa usa el puerto (IIS, Skype) | Detener el otro programa, o servir con `php artisan serve` |
 | «Unknown database 'cargas_rem'» | La base no existe | `iniciar.bat` la crea; a mano es el paso 4 de [`como-probar.md`](../operacion/como-probar.md) |
 | La primera página tarda ~10 segundos | Arranque en frío del intérprete y de la base | Normal. Las siguientes cargas son de menos de 1 segundo |
-| `php -v` dice 7.4 | Se está usando el PHP de otro XAMPP | Usar `C:\xampp\php\php.exe`, que es 8.2.12 |
+| `php -v` dice menos de 8.3 | Se está usando otro PHP del `PATH` o de otro XAMPP | Usar `C:\xampp\php\php.exe`, que es 8.6.0 |
 
 ---
 
@@ -176,5 +182,4 @@ cd C:\xampp\htdocs\www\Cargas\portal
 php vendor\bin\phpunit
 ```
 
-Deben pasar **261 tests**. Usan su propia base (`cargas_rem_test`), así que no tocan los
-datos de desarrollo.
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), así que no toca los datos de desarrollo.

@@ -1,6 +1,7 @@
 # REVIEW.md — qué mira el revisor en Cargas
 
 > Ratificado con la constitución v1.0.0 (2026-11-06); revisado contra la **v6.0.0** (2026-11-26).
+> Canon técnico vigente: **v7.0.0** (2026-12-18): stack de trabajo Laravel 13.48.0 + PHP 8.6.0, MariaDB 13.1.2 en local, MySQL 8 en CI y login propio (Fortify retirado); producción pendiente de confirmar con TI.
 > Si este archivo contradice `02-DOCS/wiki/sdd/constitution.md`, manda la constitución. Se enmienda
 > como ella: nunca en silencio.
 
@@ -48,8 +49,8 @@ Un cambio no se aprueba si comete alguno de estos, aunque "funcione":
     genera y el elemento sale sin estilo, en silencio (principios 29–31).
 18. **Gráfico como única fuente del dato.** Si la cifra no está también en texto o tabla, quien no
     ve el gráfico —o quien navega sin JavaScript— se queda sin la información (principio 30).
-19. **Cambio de UI sin recompilar `public/build/`**: el servidor no tiene Node y sirve el artefacto
-    anterior (principio 31).
+19. **Cambio de UI sin recompilar `public/build/`**: el despliegue está pensado para producción sin
+    Node (pendiente de confirmar el servidor) y sirve el artefacto anterior (principio 31).
 
 ## Rutas que no se revisan
 

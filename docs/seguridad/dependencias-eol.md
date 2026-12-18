@@ -5,11 +5,13 @@ description: Historia de los avisos de seguridad que trajo el canon PHP 7.4.3, c
 tags: [seguridad, dependencias, eol, laravel, phpspreadsheet, riesgo]
 timestamp: 2026-11-11T18:00:00Z
 topic: seguridad
-status: resuelto
+status: historico
 ---
 
 # Dependencias — del Laravel 8 sin parche al Laravel 12 limpio
 
+> **Documento histórico (marcado el 2026-12-18).** Registra la situación y el triaje del 2026-11-11, cuando el canon era Laravel 12.72 sobre PHP 8.2 (C-015). El **estado de seguridad vigente** está en [portal/SECURITY.md](../../portal/SECURITY.md); el canon actual, en la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md) (Laravel 13.48.0, PHP 8.6.0; producción por confirmar).
+>
 > **Medido el 2026-11-11** con `composer audit` sobre el proyecto real, antes y después de migrar.
 
 ---

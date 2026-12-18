@@ -166,3 +166,21 @@ Aprueba D1 y desbloquea `02-DOCS/feature-rediseno-ui-clinova.md`. Enmienda la co
    invierte un principio).
 3. Si cambia el diseño, se actualiza el documento fuente y se anota el enlace.
 
+---
+
+### Actualización del stack de trabajo (2026-12-18)
+
+| Fecha | ID | Decisión | Opciones consideradas | Motivo |
+|---|---|---|---|---|
+| 2026-12-18 | C-021 | **Se actualiza el stack de trabajo a Laravel 13.48.0 sobre PHP 8.6.0** (Composer exige `^8.3`), con MariaDB 13.1.2 en local, MySQL 8 en CI, Tailwind CSS 4.3.5, Vite 6.4.6, PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline). **Se retira Fortify** y el login pasa a ser propio con `LoginController`. **Producción queda pendiente de confirmar con TI** y el código nuevo no está desplegado. Enmienda la Constitución a **v7.0.0**. | Mantener Laravel 12.72 / PHP 8.2 (C-015) / actualizar a Laravel 13.48 con PHP 8.6 y login propio (elegida) / otra rama | El plan de mejora aprobado actualizó el runtime; Laravel 13.48.0 y PHP 8.6.0 corren en local (PHP 8.6.0, MariaDB 13.1.2), donde la suite da **661 tests y 2354 aserciones** con los fixtures de paridad disponibles (4 tests de `ParidadValidadorTest` que aportan 7 aserciones y no se omiten), y en CI (PHP 8.6 —setup-php resolvió 8.6.1 al 2026-12-18— + MySQL 8), donde sin esos fixtures da **661 tests, 2347 aserciones y 4 omitidos**; ambos en verde. Fortify no ofrece soporte para Laravel 13; el login propio con `LoginController` cubre login y logout sin passkeys ni WebAuthn. Evidencia: `portal/composer.lock`, `portal/package-lock.json`, `portal/phpstan.neon` y `.github/workflows/ci.yml` |
+
+**Contexto.** El canon vigente hasta esta fecha era el de C-015: Laravel 12.72.0 sobre PHP 8.2 (TI confirmó PHP 8.2 el 12-nov-2026 para ese requisito) y MySQL 8 en producción como objetivo. El plan de mejora aprobado el 2026-12-16 ejecutó H0–H2: actualización a Laravel 13.48.0, retiro de Fortify y login propio, PHPUnit 12.5.50 y Larastan 3.16.0. En local el stack verificado el 2026-12-18 es PHP 8.6.0, MariaDB 13.1.2, Laravel 13.48.0, Tailwind CSS 4.3.5 y Vite 6.4.6; el CI corre con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Producción no está confirmada por TI y el código nuevo no está desplegado.
+
+**Consecuencias.**
+
+- La Constitución sube a **v7.0.0**: §0 y la nota del principio 2 separan el **stack de trabajo** de **producción, pendiente de confirmar**. La historia de C-015, C-019 y las anteriores no se borra.
+- El requisito de runtime pasa a **PHP `^8.3`** (versión de trabajo 8.6.0). El despliegue del código nuevo queda condicionado a que TI confirme el stack; no se asume que producción corra PHP 8.6 ni Laravel 13.
+- H2 añade dos migraciones: `2026_12_18_000000_add_session_version_to_users_table` y `2026_12_18_000001_rota_remember_token_legados`. Están aplicadas en local con respaldo previo y **pendientes en producción**; deben ejecutarse al activar el código nuevo, idealmente con mantenimiento. La rotación de `remember_token` invalida las cookies persistentes y obliga a un nuevo inicio de sesión una vez.
+- Quedan pendientes de producción **SEC-05** (`APP_KEY`), **SEC-04**, **SEC-06** y **SEC-03b**; SEC-01, SEC-02, SEC-03, SEC-07 y M9 quedaron cerrados en código. El detalle vive en [`portal/SECURITY.md`](../../../portal/SECURITY.md).
+- La documentación se alinea con el canon nuevo: README, guías y documentos operativos; la solicitud de PHP 8.2, el prototipo Laravel 12, el triaje de dependencias y las páginas históricas de stack quedan marcados como históricos.
+

@@ -1,9 +1,11 @@
 ---
 author: Rodrigo Garces
 branch: feature/matriz-series-vigencia
-status: in-progress
+status: historico
 ---
 # Matriz de series: una sola regla, con vigencia real
+
+> **Documento histórico (marcado el 2026-12-18).** FTD de la matriz de series por vigencia (2026-11-25), cerrada e incorporada a la v3. Los conteos de tests que cita (261, 286…) son el estado de entonces. Canon vigente: [Constitución v7.0.0](wiki/sdd/constitution.md) (C-021); estado actual en el [README](../README.md).
 
 ## Intent
 

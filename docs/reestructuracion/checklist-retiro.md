@@ -1,5 +1,7 @@
 # Checklist de retiro — MVP v2
 
+> **Documento histórico (marcado el 2026-12-18).** Checklist de la reestructuración al MVP v2 (noviembre de 2026), ya ejecutada y superada por el alcance v3. Las menciones a Fortify y a la configuración de 2FA/passkeys describen el estado anterior al retiro de Fortify; el login es propio (`LoginController`, C-021) y el canon vigente es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md). Estado actual: [README](../../README.md).
+
 > **Rama:** `feature/mvp-v2-reestructuracion`
 > **Especificación:** `specs/MVP_V2.md`
 > **Regla:** lo que no está en el MVP se elimina de la superficie activa. Los

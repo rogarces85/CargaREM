@@ -1,5 +1,7 @@
 # FTD — Rediseño de UI del portal M7 con el sistema visual Clinova
 
+> **Documento histórico (marcado el 2026-12-18).** FTD del rediseño de UI (2026-11-16), ejecutada y recogida en C-019. Las menciones a Fortify, AdminLTE, PHP 8.2, la Constitución v5.0.0 y la línea base de 257 tests corresponden a noviembre de 2026. El login es propio (`LoginController`, Fortify retirado) y el canon vigente es la [Constitución v7.0.0](wiki/sdd/constitution.md) (C-021); estado actual en el [README](../README.md).
+
 > **Estado:** Propuesto — pendiente de aprobación
 > **Rama objetivo:** `feature/rediseno-ui-clinova` (por crear)
 > **Fecha:** 2026-11-16

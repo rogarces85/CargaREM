@@ -1,8 +1,9 @@
 # MVP_V3.md — Portal M7 (versión 3)
 
-> **Documento vivo.** Única fuente de verdad del proyecto desde el 2026-11-26.
+> **Documento vivo.** Única fuente de verdad del **alcance funcional** del proyecto (v3.0) desde el 2026-11-26.
 > Reemplaza a `specs/MVP_V2.md`, que queda como historia del corte anterior.
-> Canon técnico: Constitución v6.0.0. Rama de trabajo: `feature/mejoras-m7-v3`.
+> **Canon técnico vigente:** [Constitución v7.0.0](../02-DOCS/wiki/sdd/constitution.md) (C-021, 2026-12-18) y [README](../README.md). El stack de trabajo es Laravel 13.48.0 + PHP 8.6.0 (mínimo `^8.3`), con MariaDB 13.1.2 en local, MySQL 8 en CI, Tailwind CSS 4.3.5, Vite 6.4.6 y login propio; **producción está pendiente de confirmar con TI**.
+> El texto de la v3 se redactó sobre el canon anterior (Constitución v6.0.0, Laravel 12.72 y PHP 8.2; rama `feature/mejoras-m7-v3`). Esas referencias se conservan solo como historia; el alcance funcional no cambió con C-021.
 
 ---
 
@@ -63,14 +64,17 @@ Ninguno llega con contraseña productiva conocida. En local los siembra `EquipoR
 
 ## 3. Stack
 
-Sin cambios respecto de la v2:
+El alcance de la v3 no cambió el stack. El canon técnico vigente es la [Constitución v7.0.0](../02-DOCS/wiki/sdd/constitution.md) (C-021, 2026-12-18); su resumen operativo está en el [README](../README.md). **Stack de trabajo:**
 
-- Laravel 12.72 + PHP 8.2, MySQL 8 (producción y suite).
-- Tailwind CSS v4 + componentes Blade propios; Lucide; Inter Variable self-hosted; ApexCharts diferido.
-- Sin Node en producción: Vite compila en local y `portal/public/build/` se publica como artefacto.
-- Fortify (auth), spatie/laravel-permission (roles), PhpSpreadsheet (lectura Excel).
+- Laravel 13.48.0 + PHP 8.6.0 de trabajo (Composer exige `^8.3`); PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline).
+- MariaDB 13.1.2 en local y MySQL 8 en CI. **Producción pendiente de confirmar con TI**: no se afirma versión de PHP, framework ni base de datos en producción, y el código nuevo no está desplegado.
+- Tailwind CSS 4.3.5 + componentes Blade propios; Lucide; Inter Variable self-hosted; ApexCharts diferido.
+- Vite 6.4.6 compila en local; `portal/public/build/` se publica como artefacto. El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**).
+- Login propio con `LoginController` (**Fortify retirado**); spatie/laravel-permission (roles); PhpSpreadsheet (lectura Excel).
 
-> Todo cambio de vista, icono o clase exige `npm run build` y versionar `public/build/` (Constitución, principio 31).
+> Todo cambio de vista, icono o clase exige `npm run build` y versionar `public/build/` (Constitución, §0, consecuencia de la enmienda UI C-019).
+
+> **Historia.** La redacción original de esta sección (2026-11-26) decía «Sin cambios respecto de la v2» y describía Laravel 12.72 + PHP 8.2, MySQL 8 como producción y suite, y Fortify como autenticación. C-021 actualizó el stack de trabajo el 2026-12-18; la actualización del canon quedó registrada en `02-DOCS/wiki/sdd/decisions.md` y en la Constitución v7.0.0.
 
 ---
 
@@ -320,8 +324,8 @@ Nada de esto toca `envios`, `envio_transiciones` ni `validaciones` en su estruct
 
 | Documento | Qué contiene |
 |---|---|
-| `02-DOCS/wiki/sdd/constitution.md` | v6.0.0, con el Validador y las aperturas en la auditoría |
-| `02-DOCS/wiki/sdd/decisions.md` | C-020 y D-041 a D-050 |
+| `02-DOCS/wiki/sdd/constitution.md` | v7.0.0 vigente (2026-12-18): canon técnico actualizado por C-021. La v6.0.0 ratificó el alcance de la v3, con el Validador y las aperturas en la auditoría |
+| `02-DOCS/wiki/sdd/decisions.md` | C-020 y D-041 a D-050 para la v3; C-021 actualiza el stack de trabajo |
 | `docs/validacion/reglas-cierre-periodo.md` | Plazos, aperturas (R-CIE-13 a R-CIE-18) |
 | `docs/validacion/matriz-series-obligatorias.md` | Meses exigidos y serie P |
 | `02-DOCS/wiki/dominio/` | Artículos de dominio de la v3 |

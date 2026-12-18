@@ -5,20 +5,24 @@ description: Qué permite hoy el servidor de destino, separando lo confirmado de
 tags: [stack, servidor, restricciones, php, mysql, apache]
 timestamp: 2026-11-06T20:30:00Z
 topic: stack
+status: historico
 ---
 
 # Restricciones del servidor
 
-> **Evidencia previa a C-015. No es el canon.** Este diagnóstico del 2026-11-06 es el que abrió
-> D-STACK y terminó en el pedido de PHP 8.2. El 2026-11-12 **TI confirmó PHP 8.2** en el vhost, y
-> la Constitución v5.0.0 fija el canon: Laravel 12.72 + PHP 8.2 + Tailwind CSS v4.
+> **Documento histórico (marcado el 2026-12-18). No es el canon.** Este diagnóstico del
+> 2026-11-06 es el que abrió D-STACK y terminó en el pedido de PHP 8.2. La respuesta de TI del
+> 2026-11-12 habilitó PHP 8.2 para el canon de entonces (Laravel 12.72, Constitución v5.0.0).
+> Después, C-021 actualizó el stack de trabajo a Laravel 13.48.0 y PHP 8.6.0 (mínimo `^8.3`);
+> **producción está pendiente de confirmar con TI** y el código nuevo no está desplegado.
 >
 > Se conserva porque explica **por qué** se pidió el cambio de versión y qué límites del servidor
-> siguen vigentes: `upload_max_filesize=2M`, `post_max_size=8M`, sin `opcache`, sin SSH y
-> despliegue por FTP.
+> se documentaron entonces: `upload_max_filesize=2M`, `post_max_size=8M`, sin `opcache`, sin SSH
+> y despliegue por FTP. Esos límites deben reconfirmarse con TI para el stack nuevo.
 >
-> **Vigente:** [`sdd/constitution.md`](../sdd/constitution.md) §0 y
-> [`docs/infra/solicitud-php-82-ti.md`](../../../docs/infra/solicitud-php-82-ti.md).
+> **Vigente:** [`sdd/constitution.md`](../sdd/constitution.md) §0 (v7.0.0), el
+> [README](../../../README.md#despliegue-pendiente) y [`portal/SECURITY.md`](../../../portal/SECURITY.md).
+> La solicitud de PHP 8.2 es histórica: [`docs/infra/solicitud-php-82-ti.md`](../../../docs/infra/solicitud-php-82-ti.md).
 
 ## 1. Confirmado por diagnóstico directo
 

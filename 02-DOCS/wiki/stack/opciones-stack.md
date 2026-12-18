@@ -5,12 +5,14 @@ description: Comparación de cinco opciones de stack para el portal M7, con relo
 tags: [stack, decision, laravel, symfony, codeigniter, slim, php, mysql]
 timestamp: 2026-11-06T19:00:00Z
 topic: stack
-status: decided
+status: historico
 ---
 
 # Opciones de stack — investigación y decisión
 
-> **Decisión: Opción A.** Laravel 13 + PHP 8.3 (objetivo 8.5) + MySQL 8 + AdminLTE 4.
+> **Documento histórico (marcado el 2026-12-18).** Investigación fechada el 2026-11-06 para C-007. La «Decisión: Opción A» que sigue quedó superada por C-009, C-015 y, en el canon actual, por C-021. El canon vigente es la [Constitución v7.0.0](../sdd/constitution.md): stack de trabajo Laravel 13.48.0 + PHP 8.6.0 (mínimo `^8.3`), MariaDB 13.1.2 local / MySQL 8 CI, Tailwind CSS 4.3.5, Vite 6.4.6 y login propio; producción pendiente de confirmar. Estado actual: [README](../../../README.md).
+>
+> **Decisión registrada entonces: Opción A.** Laravel 13 + PHP 8.3 (objetivo 8.5) + MySQL 8 + AdminLTE 4.
 > Ratificada en `02-DOCS/wiki/sdd/decisions.md` (C-007) y en la constitución v2.0.0.
 > Este artículo conserva la comparación completa para que la decisión sea auditable.
 

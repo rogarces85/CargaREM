@@ -1,5 +1,7 @@
 # Decisiones pendientes de firma
 
+> **Registro histórico de F0 (marcado como histórico el 2026-12-18).** Todas las decisiones que tramitaba este documento quedaron cerradas: D1 y D10 (D-030), D4 (D-029 y D-046), D5 (D-038 y D-045) y D6 (D-006). Se conserva el texto y las fechas originales como registro; las decisiones vigentes se registran en [`02-DOCS/wiki/sdd/decisions.md`](../../02-DOCS/wiki/sdd/decisions.md) y el canon técnico actual es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md) (C-021, 2026-12-18).
+
 Decisiones de F0 que bloquean el cierre del proyecto. Cada una trae una
 recomendación técnica con su justificación, la consecuencia de adoptarla y qué
 cambiaría si se rechaza.
@@ -134,10 +136,13 @@ pasa por el administrador.
 (§4). La recomendación de exigirlo por rol sigue en pie para cuando vuelva: un
 administrador comprometido afecta a todo el Servicio.
 
-**Estado en el sistema.** Fortify cubre solo login y logout. La recuperación por
-correo, el registro público y el 2FA están retirados de la configuración. Ver
-[`../auth/decision-identidad.md`](../auth/decision-identidad.md).
+**Estado en el sistema (actualizado el 2026-12-18).** El login y el logout son
+propios y los atiende `LoginController`; **Fortify está retirado** desde la
+actualización a Laravel 13 (C-021). No hay recuperación por correo, registro
+público ni 2FA. Ver [`../auth/decision-identidad.md`](../auth/decision-identidad.md)
+y [`portal/SECURITY.md`](../../portal/SECURITY.md).
 
 **Si se rechaza:** si TI confirma que hay directorio, cambia el origen de las
 cuentas pero no el resto del modelo. Si se quisiera autoservicio de clave,
-habría que habilitar correo saliente y volver a Fortify.
+habría que habilitar correo saliente y un flujo de recuperación propio; Fortify
+está retirado y no es una vía disponible (C-021).

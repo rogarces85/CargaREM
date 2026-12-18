@@ -1,9 +1,11 @@
 ---
 author: Rodrigo Garces
 branch: feature/rediseno-ui-clinova
-status: in-progress
+status: historico
 ---
 # Guías de uso por rol + mapa de módulos
+
+> **Documento histórico (marcado el 2026-12-18).** FTD de las guías por rol y el mapa de módulos. Los conteos que cita (261 tests, 649 aserciones) y las referencias al stack de noviembre de 2026 son históricos. Canon vigente: [Constitución v7.0.0](wiki/sdd/constitution.md) (C-021); estado actual en el [README](../README.md).
 
 ## Intent
 

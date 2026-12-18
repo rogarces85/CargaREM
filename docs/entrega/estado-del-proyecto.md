@@ -1,8 +1,8 @@
 # Estado del proyecto para la entrega
 
-Resumen para quien toma el proyecto. Fecha: 26 de noviembre de 2026.
-Especificación vigente: [`specs/MVP_V3.md`](../../specs/MVP_V3.md).
-Canon: Constitución [v6.0.0](../../02-DOCS/wiki/sdd/constitution.md) (Laravel 12.72 + PHP 8.2 + Tailwind CSS v4).
+Resumen para quien toma el proyecto. Fecha original: 26 de noviembre de 2026; actualizado el 18 de diciembre de 2026.
+Especificación funcional vigente: [`specs/MVP_V3.md`](../../specs/MVP_V3.md) (alcance v3.0; su stack ya está alineado con el canon actual).
+Canon técnico: Constitución [v7.0.0](../../02-DOCS/wiki/sdd/constitution.md) (C-021): stack de trabajo **Laravel 13.48.0 + PHP 8.6.0** (Composer exige `^8.3`), **Tailwind CSS 4.3.5**, **Vite 6.4.6**, PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5 con baseline); MariaDB 13.1.2 en local y MySQL 8 en CI. Login propio con `LoginController`; Fortify retirado. **Producción pendiente de confirmar con TI.**
 
 ## Qué está hecho
 
@@ -12,7 +12,7 @@ portal se ocupa de que lleguen, se validen, se revisen y queden registrados.
 
 | Módulo | Qué entrega | Estado |
 |---|---|---|
-| **MOD-01** | Login, logout, cuenta propia, 3 roles, **20 permisos**, alta de usuarios, **reparto de establecimientos** | ✅ |
+| **MOD-01** | Login propio (`LoginController`, sin Fortify), logout, cuenta propia, 3 roles, **20 permisos**, alta de usuarios, **reparto de establecimientos** | ✅ |
 | **MOD-02** | Catálogos: servicios, establecimientos, series (con meses exigidos), períodos, matriz, plantillas, diccionario sembrado y **calendario automático verificado** | ✅ |
 | **MOD-03** | Envío mensual, versiones, hash, revalidación, descargas y **filtros por año, mes, comuna, establecimiento y estado** | ✅ |
 | **MOD-04** | Validación V0–V11 (sin V8) y reporte de hallazgos | ✅ |
@@ -21,7 +21,7 @@ portal se ocupa de que lleguen, se validen, se revisen y queden registrados.
 | **MOD-07** | Matriz de completitud con semáforo, totales, **Serie P semestral** y **panel con indicadores** | ✅ |
 | **MOD-08** | Auditoría append-only (tabla, servicios y observers), con aperturas y uso del Validador | ✅ |
 | **MOD-09** | Notificación en base de datos, campana **con distintivo de subida** y **página de historial** | ✅ |
-| **MOD-11** | Cabeceras, CSRF, rate limit, health check, logs y validación real | ✅ |
+| **MOD-11** | Cabeceras (CSP con nonce por respuesta), CSRF, rate limit, health check sin datos de entorno ni versión, logs y validación real | ✅ |
 | **MOD-12** | **Módulo Validador**: reglas de calidad desde JSON, aislamiento del flujo y registro de uso | ✅ (reglas a la espera del JSON de la Unidad) |
 
 ## Lo que se puede usar hoy
@@ -45,11 +45,10 @@ Ninguna es código pendiente del corte:
 | Tema | Qué necesita | Quién |
 |---|---|---|
 | Paridad con *golden files* | El reporte del **ValidadorRem** sobre los archivos de prueba | Referente de Estadísticas |
-| Decisiones §8 | D5 series obligatorias, D6 SAX | Jefatura + TI |
 | UAT | 2 encargados, 1 revisor y 1 admin usando el portal | Unidad de Estadísticas |
+| Despliegue del código nuevo | Confirmar el stack con TI y, al activar H0–H2, ejecutar las dos migraciones de H2 (la rotación de `remember_token` obliga a un nuevo login una vez). Remediar las 8 cuentas demo locales con contraseña antigua y cerrar SEC-05 (`APP_KEY` de producción), SEC-04, SEC-06 y SEC-03b. Ver [Despliegue pendiente](../../README.md#despliegue-pendiente) y [`portal/SECURITY.md`](../../portal/SECURITY.md) | TI + Unidad |
 
-Las decisiones están en [`docs/decisiones/pendientes-de-firma.md`](../decisiones/pendientes-de-firma.md)
-y el guion de UAT en [`docs/uat/guion-uat.md`](../uat/guion-uat.md).
+**Decisiones.** D5 (series obligatorias) y D6 (SAX) quedaron cerradas el 2026-11-26 (D-038, D-045 y D-006); D1, D4 y D10 también están resueltas. No queda ninguna decisión abierta de ese bloque. El registro de F0 que las tramitó es **histórico**: [`docs/decisiones/pendientes-de-firma.md`](../decisiones/pendientes-de-firma.md) (conserva las fechas originales; no es el canon vigente). Las decisiones vigentes se registran en [`02-DOCS/wiki/sdd/decisions.md`](../../02-DOCS/wiki/sdd/decisions.md) y el guion de UAT está en [`docs/uat/guion-uat.md`](../uat/guion-uat.md).
 
 ## Lo que el sistema NO prueba
 
@@ -92,7 +91,8 @@ Después: [`docs/operacion/como-probar.md`](../operacion/como-probar.md).
 
 ## Números
 
-- **383 tests, 972 aserciones, 0 fallos** (medido el 2026-11-26).
+- **En local, con fixtures de paridad:** 661 tests, 2354 aserciones y 0 fallos (medido el 2026-12-18; PHPUnit 12.5.50, PHP 8.6.0 y MariaDB 13.1.2).
+- **En CI, sin fixtures de paridad:** 661 tests, 2347 aserciones y 4 omitidos (`ParidadValidadorTest`), con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8; run 50307210582 en verde.
 - **3 roles y 20 permisos.**
 - **185.526 prestaciones** en el catálogo del Minsal sembrado.
 - Bandeja con 100 envíos: **0,72 s**. Matriz 30×7: **0,31 s**.
@@ -100,7 +100,7 @@ Después: [`docs/operacion/como-probar.md`](../operacion/como-probar.md).
 
 ## Cómo se publica la interfaz
 
-El servidor no tiene Node. La UI se compila en local (`npm run build`) y
+El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**). La UI se compila en local (`npm run build`) y
 `portal/public/build/` se versiona como artefacto: es lo que se sube por FTP.
 Si se cambia una vista, un icono o una clase de Tailwind sin recompilar, el
 despliegue sirve la interfaz anterior.

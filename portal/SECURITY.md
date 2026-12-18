@@ -1,5 +1,44 @@
 # Seguridad
 
+## Estado 2026-12-18
+
+> Resumen vigente a esta fecha. Las secciones que siguen son el registro fechado de diciembre de 2026: se conservan como historia y sus menciones a Fortify, WebAuthn/passkeys y versiones anteriores son **históricas**.
+
+**Stack de trabajo:** PHP 8.6.0 (Composer exige `^8.3`), Laravel 13.48.0, MariaDB 13.1.2 en local, MySQL 8 en CI, Tailwind CSS 4.3.5, Vite 6.4.6, PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline). Suite local con fixtures de paridad: **661 tests y 2354 aserciones**. En CI, sin esos fixtures: **661 tests, 2347 aserciones y 4 omitidos**, en verde con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado.
+
+**Fortify retirado; login propio.** Fortify no ofrece soporte para Laravel 13 y se retiró. El login y el logout son propios y los atiende `LoginController`. `laravel/fortify`, `laravel/passkeys` y las dependencias `web-auth/*` ya no están instalados (`composer.lock`). Las menciones a Fortify, WebAuthn y passkeys de los triajes fechados de abajo describen la situación anterior y no el estado actual.
+
+### Cerrado en código (H2, verificado el 2026-12-18)
+
+| ID | Estado | Qué quedó |
+|---|---|---|
+| SEC-01 | Cerrado | Los seeders demo no fijan contraseña en el repositorio: exigen `REM_DEMO_PASSWORD`; si falta o está vacía, fallan y no crean usuarios. Una cuenta existente no se modifica al resembrar |
+| SEC-02 | Cerrado | Las sesiones y las cookies «recordarme» de usuarios desactivados o con la clave cambiada dejan de ser válidas; incluye `session_version` y el rechazo de sesiones legadas |
+| SEC-03 | Cerrado | CSP con nonce por respuesta y sin `unsafe-inline` en scripts. Queda SEC-03b (estilos), ver pendientes |
+| SEC-07 | Cerrado | `/health` ya no expone el entorno ni la versión de Laravel; devuelve solo estado, comprobaciones y hora |
+| M9 | Cerrado | Checklist de rotación de `APP_KEY` versionado en [`docs/seguridad/rotar-app-key-produccion.md`](../docs/seguridad/rotar-app-key-produccion.md) |
+
+### Migraciones H2
+
+| Migración | Efecto | Local | Producción |
+|---|---|---|---|
+| `2026_12_18_000000_add_session_version_to_users_table` | Agrega `session_version` a `users` | Aplicada con respaldo previo | **Pendiente** |
+| `2026_12_18_000001_rota_remember_token_legados` | Rota los `remember_token` legados | Aplicada con respaldo previo | **Pendiente** |
+
+Al activar el código nuevo en producción hay que ejecutar ambas migraciones, idealmente con la aplicación en mantenimiento. La rotación de `remember_token` invalida las cookies persistentes («recordarme») y obliga a los usuarios afectados a iniciar sesión una vez. En local, las 8 cuentas demo activas conservan la contraseña antigua conocida: hay que remediarlas cambiando su clave o desactivándolas; H2 no las tocó. Para volver a sembrar en local hay que definir `REM_DEMO_PASSWORD` en `portal/.env`.
+
+### Pendientes
+
+- **Producción:** confirmar el stack con TI y desplegar el código nuevo con las dos migraciones de H2.
+- **SEC-05:** `APP_KEY` de producción. La clave local se rotó el 2026-12-04; la de producción sigue pendiente, igual que la purga del historial de git. Procedimiento en [`docs/seguridad/rotar-app-key-produccion.md`](../docs/seguridad/rotar-app-key-produccion.md).
+- **SEC-04:** rate limit por email e IP. Pendiente.
+- **SEC-06:** `.env` local si se despliega así. Pendiente.
+- **SEC-03b:** `style-src 'unsafe-inline'` en la CSP. Pendiente.
+
+---
+
+> **Histórico.** Las secciones siguientes conservan el registro fechado de diciembre de 2026 (rotación local de `APP_KEY` y triajes de `composer audit`). No describen el stack ni las dependencias actuales; el estado vigente es el de arriba.
+
 ## Rotación de APP_KEY (2026-12-04)
 
 La `APP_KEY` quedó expuesta en el historial de git: el archivo `.env.anterior`

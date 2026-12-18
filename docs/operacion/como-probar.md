@@ -7,11 +7,11 @@ escrita para alguien que llega al repositorio sin la máquina preparada.
 
 | Pieza | Versión | Nota |
 |---|---|---|
-| XAMPP | con **PHP 8.2** | El portal no corre en PHP 7.4 |
+| XAMPP / PHP | **PHP 8.6.0** de trabajo; mínimo **8.3** | `composer.json` exige `^8.3`; el portal no corre en versiones anteriores |
 | Composer | 2.x | Para instalar dependencias |
-| MariaDB o MySQL | 10.4 / 8.0 | La base se crea con las migraciones |
+| Base de datos | MariaDB **13.1.2** en local; MySQL 8 en CI | La base se crea con las migraciones. **Producción está pendiente de confirmar con TI** |
 
-Verificación rápida: `php -v` debe decir 8.2 o superior.
+Verificación rápida: `php -v` debe decir 8.3 o superior (la versión de trabajo es 8.6.0). El stack de trabajo es Laravel 13.48.0, con Tailwind CSS 4.3.5 y Vite 6.4.6; el login es propio (`LoginController`, sin Fortify).
 
 ## 2. Qué traer de la otra máquina
 
@@ -62,6 +62,12 @@ REM_CATALOGO_DIR=C:\xampp\_snapshot_m7
 
 ## 4. Crear la base y cargar datos
 
+Antes de sembrar, defina `REM_DEMO_PASSWORD` en `portal/.env` local con una
+contraseña propia: no hay valor por defecto ni fijo en el repositorio y, si la
+variable falta o está vacía, la siembra de usuarios demo falla. `portal/.env` es
+local y no se versiona. `iniciar.bat` también exige la variable y no imprime su
+valor.
+
 ```bat
 :: La base tiene que existir antes de migrar
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS cargas_rem CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -69,9 +75,10 @@ C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS cargas_re
 php artisan migrate --seed
 ```
 
-El `--seed` crea los roles, los 16 permisos, el Servicio Osorno `23` y el juego
+El `--seed` crea los roles, los 20 permisos, el Servicio Osorno `23` y el juego
 mínimo de datos: 7 establecimientos de la provincia de Osorno, 6 series, 6
-períodos y 4 usuarios de prueba.
+períodos y 4 usuarios de prueba. Los usuarios demo solo se crean en `local` o
+`testing`; una cuenta ya existente no se modifica al volver a sembrar.
 
 Si `REM_CATALOGO_DIR` tiene los CSV, el mismo `--seed` carga además el catálogo:
 series, establecimientos, plantillas, hojas y **185.526** prestaciones en el
@@ -138,7 +145,8 @@ php artisan rem:validar portal\archivos\123100A09.xlsm
 
 El comando toma los datos del propio archivo (establecimiento, serie y mes
 salen de su cabecera), crea el envío si no existe, lo sube, lo valida y
-muestra el reporte agrupado por código.
+muestra el reporte agrupado por código. Los archivos nuevos se guardan bajo
+`envios/{Año}/{Mes}/{serie}/{código}/vN/`.
 
 Con `--detalle` muestra además cada hallazgo con su hoja y su celda:
 
@@ -170,7 +178,7 @@ No simula el ciclo completo: eso se recorre a mano desde el navegador
 php artisan test
 ```
 
-Deben pasar **383 tests**. Los tests usan su propia base (`cargas_rem_test`),
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, el resultado es **661 tests, 2347 aserciones y 4 omitidos**. Los tests usan su propia base (`cargas_rem_test`),
 que se destruye y recrea en cada corrida: no tocan los datos de desarrollo.
 
 Si faltan tests por base inexistente:
@@ -184,10 +192,11 @@ C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS cargas_re
 | Síntoma | Causa | Solución |
 |---|---|---|
 | La validación dice que falta la plantilla | Catálogo no sembrado | `php artisan db:seed --class=CatalogoSeeder` con `REM_CATALOGO_DIR` |
-| `/health` devuelve 503 | Base caída o credenciales | Revisar `.env` y que MariaDB esté encendido |
+| `/health` devuelve 503 | Base caída o credenciales | Revisar `.env` y que el servicio de base de datos de XAMPP (MariaDB 13.1.2) esté encendido |
 | Un archivo tarda ~35 s | Se abre un Excel de 1,5 MB y 30 hojas | Es lo esperado hoy; el límite es 90 s |
 | `Unknown database 'cargas_rem'` | No se creó la base | Paso 4, la creación es manual |
-| Falla `composer install` por PHP | Se está usando el PHP 7.4 de otro XAMPP | `php -v` y ajustar el `PATH` |
+| Falla `composer install` por PHP | Se está usando un PHP anterior a 8.3 (otro XAMPP u otro `PATH`) | `php -v` debe decir 8.3 o superior; usar `C:\xampp\php\php.exe` (8.6.0) y ajustar el `PATH` |
+| Las cuentas demo no entran con la contraseña nueva | Se crearon antes de H2 y conservan la clave antigua; resembrar no modifica cuentas existentes | Remediar las cuentas demo locales (cambiar la clave o desactivarlas); ver [Despliegue pendiente](../../README.md#despliegue-pendiente) |
 
 ## 9. Llevarse el proyecto a otra máquina
 
@@ -240,8 +249,7 @@ Los pasos 1 a 4 de esta guía, con `REM_CATALOGO_DIR` apuntando al catálogo.
 php artisan test
 ```
 
-Deben pasar **383 tests**. El conteo no depende de los datos: los tests usan su
-propia base.
+En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), pero el conteo de aserciones sí depende de que los fixtures de paridad estén presentes.
 
 ---
 

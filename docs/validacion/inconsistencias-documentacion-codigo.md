@@ -5,10 +5,12 @@ description: Lo que los documentos afirman y el código no cumple. Verificado co
 tags: [auditoria, documentacion, contradiccion, matriz, series, vigencia]
 timestamp: 2026-11-25T10:35:00Z
 topic: validacion
-status: parcialmente_resuelto
+status: historico
 ---
 
 # Contradicciones entre la documentación y el código
+
+> **Registro fechado (auditoría del 2026-11-24/25; marcado como histórico el 2026-12-18).** Las menciones a Fortify, a 16 permisos y a la Constitución vigente en aquel momento corresponden al estado de noviembre de 2026. El login es propio con `LoginController` (Fortify retirado, C-021), los permisos son 20 y el canon actual es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md). Estado de seguridad vigente: [portal/SECURITY.md](../../portal/SECURITY.md).
 
 > **Qué es esto.** Al cerrar la documentación técnica se comparó cada afirmación de los documentos con
 > el código que debería cumplirla. Aparecieron tres afirmaciones que **no se cumplían**.
