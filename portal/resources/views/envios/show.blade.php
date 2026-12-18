@@ -212,7 +212,7 @@
                         @foreach ($envio->validaciones->sortBy('etapa') as $hallazgo)
                             <tr>
                                 <td class="text-muted-foreground">{{ $hallazgo->etapa }}</td>
-                                <td><code class="rounded bg-muted px-1 py-0.5 text-[11px]">{{ $hallazgo->codigo }}</code></td>
+                                <td><code class="rounded bg-muted px-1 py-0.5 text-micro">{{ $hallazgo->codigo }}</code></td>
                                 <td><x-ui.estado :valor="$hallazgo->severidad" /></td>
                                 <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->hoja ?? '—' }}</td>
                                 <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->celda ?? '—' }}</td>
@@ -224,7 +224,7 @@
                             @foreach ($archivo->validaciones->sortBy('etapa') as $hallazgo)
                                 <tr>
                                     <td class="text-muted-foreground">{{ $hallazgo->etapa }}</td>
-                                    <td><code class="rounded bg-muted px-1 py-0.5 text-[11px]">{{ $hallazgo->codigo }}</code></td>
+                                    <td><code class="rounded bg-muted px-1 py-0.5 text-micro">{{ $hallazgo->codigo }}</code></td>
                                     <td><x-ui.estado :valor="$hallazgo->severidad" /></td>
                                     <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->hoja ?? '—' }}</td>
                                     <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->celda ?? '—' }}</td>

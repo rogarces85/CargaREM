@@ -90,7 +90,7 @@
                                     <tr>
                                         <td class="tabular font-medium">
                                             {{ $nombresMes[$tramo['desde']] }} — {{ $nombresMes[$tramo['hasta']] }}
-                                            <span class="block text-[11px] font-normal text-muted-foreground">
+                                            <span class="block text-micro font-normal text-muted-foreground">
                                                 {{ $tramo['hasta'] - $tramo['desde'] + 1 }} mes(es)
                                             </span>
                                         </td>

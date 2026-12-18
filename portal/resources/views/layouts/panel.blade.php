@@ -30,7 +30,7 @@
             </span>
             <span data-brand-text class="flex flex-col leading-none">
                 <span class="text-sm font-bold tracking-tight text-sidebar-foreground">Portal REM</span>
-                <span class="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/70">Estadística</span>
+                <span class="text-micro font-medium uppercase tracking-widest text-sidebar-foreground/70">Estadística</span>
             </span>
         </a>
 
@@ -59,7 +59,7 @@
     <nav data-nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Menú principal">
 
         <div>
-            <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">General</p>
+            <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">General</p>
             <ul class="space-y-0.5">
                 <li>
                     <x-ui.nav-link :href="route('panel')" icono="layout-dashboard" :activo="request()->routeIs('panel')">Panel</x-ui.nav-link>
@@ -69,7 +69,7 @@
 
         @canany(['envios.ver.propio', 'envios.ver.ss'])
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Operación</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Operación</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('envios.index')" icono="file-up" :activo="request()->routeIs('envios.*')">Envíos</x-ui.nav-link>
@@ -91,7 +91,7 @@
         {{-- Aperturas de plazo (RF-043): el encargado pide, el administrador resuelve. --}}
         @canany(['aperturas.solicitar', 'aperturas.resolver'])
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Plazos</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Plazos</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('aperturas.index')" icono="calendar-plus" :activo="request()->routeIs('aperturas.*')">
@@ -105,7 +105,7 @@
         {{-- Validador (RF-040): para todos los usuarios, aislado del flujo. --}}
         @can('validador.usar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Calidad</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Calidad</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('validador.index')" icono="shield-check" :activo="request()->routeIs('validador.*')">Validador</x-ui.nav-link>
@@ -116,7 +116,7 @@
 
         @can('catalogos.gestionar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Administración</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Administración</p>
                 <ul class="space-y-0.5">
                     {{-- Servicios y establecimientos son un solo módulo: se entra por
                          el servicio y sus establecimientos viven dentro (M1). --}}
@@ -143,7 +143,7 @@
         @endcan
         @can('usuarios.gestionar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Usuarios</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Usuarios</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('admin.usuarios.index')" icono="users" :activo="request()->routeIs('admin.usuarios.*')">Usuarios</x-ui.nav-link>
@@ -198,7 +198,7 @@
                     <x-ui.avatar :texto="auth()->user()->name" tamano="md" />
                     <span data-user-meta class="hidden min-w-0 sm:block">
                         <span class="block max-w-[10rem] truncate text-sm font-medium leading-tight">{{ auth()->user()->name }}</span>
-                        <span class="block text-[11px] leading-tight text-muted-foreground">{{ \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first()) }}</span>
+                        <span class="block text-micro leading-tight text-muted-foreground">{{ \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first()) }}</span>
                     </span>
                     <x-ui.icon name="chevron-down" class="size-3.5 shrink-0 text-muted-foreground" />
                 </summary>

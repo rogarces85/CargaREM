@@ -20,7 +20,7 @@
             <x-ui.icon name="bell" class="size-4" />
 
             @if ($sinLeer > 0)
-                <span class="absolute end-1 top-1 flex size-4 items-center justify-center rounded-full bg-status-danger text-[9px] font-bold text-destructive-foreground tabular">
+                <span class="absolute end-1 top-1 flex size-5 items-center justify-center rounded-full bg-status-danger text-micro font-bold text-destructive-foreground tabular" aria-hidden="true">
                     {{ $sinLeer > 9 ? '9+' : $sinLeer }}
                 </span>
             @endif
@@ -55,7 +55,7 @@
                                 <span class="min-w-0">
                                     <span class="block text-sm font-medium">{{ $aviso->data['titulo'] ?? 'Aviso' }}</span>
                                     <span class="block text-xs text-muted-foreground">{{ $aviso->data['mensaje'] ?? '' }}</span>
-                                    <span class="block text-[11px] text-muted-foreground">
+                                    <span class="block text-micro text-muted-foreground">
                                         {{ $aviso->data['periodo'] ?? '' }}
                                         · {{ $aviso->created_at?->diffForHumans() }}
                                     </span>

@@ -155,7 +155,7 @@
                             <span class="size-1.5 rounded-full {{ $estado['punto'] }}"></span>
                             {{ $estado['etiqueta'] }}
                         </span>
-                        <p class="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">{{ $estado['origen'] }}</p>
+                        <p class="mt-3 font-mono text-micro leading-relaxed text-muted-foreground">{{ $estado['origen'] }}</p>
                     </div>
                 @endforeach
             </div>

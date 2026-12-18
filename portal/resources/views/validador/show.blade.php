@@ -305,10 +305,10 @@
                                                         @foreach (\App\Validador\DetalleResultado::segmentar((string) ($r['mensaje'] ?? '')) as $parte)
                                                             <div>
                                                                 @if ($parte['rem'] !== '')
-                                                                    <span class="mr-1.5 font-mono text-[11px] text-muted-foreground">{{ $parte['rem'] }}</span>
+                                                                    <span class="mr-1.5 font-mono text-micro text-muted-foreground">{{ $parte['rem'] }}</span>
                                                                 @endif
                                                                 @if ($parte['secciones'] !== '')
-                                                                    <span class="text-[11px] text-muted-foreground">{{ $parte['secciones'] }}</span>
+                                                                    <span class="text-micro text-muted-foreground">{{ $parte['secciones'] }}</span>
                                                                 @endif
                                                                 <span class="block">{{ $parte['detalle'] }}</span>
                                                             </div>

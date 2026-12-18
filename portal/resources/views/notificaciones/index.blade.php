@@ -90,7 +90,7 @@
                                     {{ $aviso->data['mensaje'] ?? '' }}
                                 </span>
 
-                                <span class="mt-1 block text-[11px] text-muted-foreground">
+                                <span class="mt-1 block text-micro text-muted-foreground">
                                     {{ $aviso->data['periodo'] ?? '' }}
                                     @if (! empty($aviso->data['establecimiento']))
                                         · {{ $aviso->data['establecimiento'] }}
