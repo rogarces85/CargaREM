@@ -262,6 +262,9 @@ const pares = (t) => {
   filas.push(['input / card (borde del campo)', t['--input'], card, 3]);
   filas.push(['border / card (separadores)', t['--border'], card, 3]);
   filas.push(['ring / background (anillo de foco)', t['--ring'], fondo, 3]);
+  // VIS-04: los campos viven dentro de tarjetas (`--card`), así que su anillo
+  // de foco sólido también se apoya sobre esa superficie.
+  filas.push(['ring / card (foco de campos y controles en tarjeta)', t['--ring'], card, 3]);
 
   /*
    * ── Botones de estado y contador de la campana ────────────────────────────

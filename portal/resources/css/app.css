@@ -538,12 +538,19 @@ html.sidebar-collapsed {
     color: var(--muted-foreground);
   }
 
+  /*
+   * VIS-04: el foco de los campos usa el mismo anillo sólido que el resto de
+   * los controles (2 px, separado 2 px). Antes se anulaba el outline y quedaba
+   * un halo al 22 %, que no alcanza el 3:1 de WCAG 1.4.11 y además desaparecía
+   * con el fondo. El anillo apoya sobre `--card` o `--background`, no sobre el
+   * propio campo: 5.26:1 sobre tarjeta en claro y 7.50:1 en oscuro.
+   */
   .input:focus,
   .select:focus,
   .textarea:focus {
-    outline: none;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent);
   }
 
   /* El atributo manda: si el servidor marcó error, el campo lo muestra sin
