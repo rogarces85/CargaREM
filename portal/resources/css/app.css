@@ -1,19 +1,31 @@
-@import 'tailwindcss';
+/*
+ * El escaneo de Tailwind es explícito y NO automático (H4 / VIS-26).
+ *
+ * Con el escaneo por defecto, Tailwind recorre todo el proyecto ignorando
+ * `.gitignore`: entraban las copias de AdminLTE en `public/assets/` (ignoradas
+ * por git), las vistas PHP ya compiladas en `storage/framework/views/` y la
+ * galería local `resources/views/componentes.blade.php`. De ahí salían
+ * utilidades Bootstrap que el portal no usa (`.start-50`, `.col-1`, `.float-end`
+ * y compañía) y el bundle engordaba en ~25 KB.
+ *
+ * `source(none)` apaga ese rastreo y las líneas `@source` declaran la UI real:
+ * las vistas Blade y el JavaScript versionados, más la vista de paginación de
+ * Laravel que sí se renderiza. `resources/views/vendor/` queda incluida por
+ * estar dentro de `views`. `scripts/`, `public/`, `storage/`, `vendor/` (salvo
+ * la paginación) y `node_modules/` ya no se leen.
+ */
+@import 'tailwindcss' source(none);
 @import '@fontsource-variable/inter/wght.css';
 @import 'notyf/notyf.min.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views';
+@source '../js';
 
-/*
- * `scripts/` son herramientas de medición (contraste.mjs, etc.), no UI. Tailwind
- * detecta fuentes por su cuenta en todo el proyecto, y esas herramientas citan
- * clases dentro de comentarios: sin esta exclusión, una clase como
- * `.text-sidebar-foreground/50` entra al bundle aunque ningún template la use.
- */
-@source not '../../scripts/**';
+/* La galería de componentes es una herramienta local (solo tiene rutas en
+   local), no una pantalla del portal: sus clases de demostración no van al
+   bundle de producción. */
+@source not '../views/componentes.blade.php';
 
 /*
  * Tema oscuro por clase, no por media query de Tailwind.
