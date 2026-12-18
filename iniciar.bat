@@ -45,21 +45,24 @@ if "%VERSION%"=="" (
 )
 
 echo  PHP ....... %VERSION%
-if "%VERSION:~0,3%" LSS "8.2" (
-    echo  [ERROR] El portal necesita PHP 8.2 o superior. Tiene %VERSION%.
+rem  Minimo de Composer: ^8.3. Version de trabajo: 8.6.0.
+rem  La comparacion usa version_compare de PHP, no el orden lexicografico de la cadena.
+"%PHP%" -r "exit(version_compare(PHP_VERSION, '8.3.0', '>=') ? 0 : 1);"
+if errorlevel 1 (
+    echo  [ERROR] El portal necesita PHP 8.3 o superior ^(version de trabajo: 8.6.0^). Tiene %VERSION%.
     goto :fin_error
 )
 
-rem --- MySQL ----------------------------------------------------------
+rem --- Base de datos: MariaDB 13.1.2 local, cliente mysql de XAMPP ---
 if not exist "%MYSQL%" set "MYSQL=mysql"
 
 "%MYSQL%" -u root -e "SELECT 1" >nul 2>&1
 if errorlevel 1 (
-    echo  [ERROR] No se pudo conectar a MySQL. ¿Está encendido en XAMPP?
+    echo  [ERROR] No se pudo conectar a la base de datos. ¿Está encendido MariaDB en XAMPP?
     goto :fin_error
 )
 
-echo  MySQL ..... conectado
+echo  Base de datos (MariaDB) ... conectada
 echo.
 
 cd /d "%PORTAL%"
