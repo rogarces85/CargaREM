@@ -5,11 +5,13 @@ description: Resultado de levantar Laravel 12 sobre PHP 8.2 local. Versiones de 
 tags: [stack, laravel-12, prototipo, migracion, php-82, seguridad]
 timestamp: 2026-11-11T17:30:00Z
 topic: stack
-status: promovido
+status: historico
 ---
 
 # Prototipo Laravel 12
 
+> **Documento histórico (marcado el 2026-12-18).** Narra el prototipo de Laravel 12 sobre PHP 8.2 de noviembre de 2026. El canon vigente es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md) (C-021: stack de trabajo Laravel 13.48.0 + PHP 8.6.0; producción pendiente de confirmar con TI). Estado actual: [README](../../README.md) y [portal/SECURITY.md](../../portal/SECURITY.md).
+>
 > **Promovido el 2026-11-11:** este prototipo se convirtió en el portal. `portal-l12/` pasó a ser `portal/` y la rama `prototype/laravel-12` a `feature/f1-laravel-12`, tras cerrar D-STACK con C-015. Se conserva como registro de por qué se descartaron Laravel 8, 10 y 11.
 >
 > **Desactualizado en dos puntos, por decisiones posteriores.** Se dejan como estaban para no reescribir el registro:

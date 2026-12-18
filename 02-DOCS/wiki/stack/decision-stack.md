@@ -1,7 +1,7 @@
 ---
 type: stack
 title: D-STACK — decisión de stack del portal (cerrada C-010, superada)
-description: Registro histórico de C-010 (Laravel 8.83 + PHP 7.4.3 + MySQL 8 + AdminLTE 3.2). Superado por C-015 y C-019. El canon vigente está en la Constitución v5.0.0.
+description: Registro histórico de C-010 (Laravel 8.83 + PHP 7.4.3 + MySQL 8 + AdminLTE 3.2). Superado por C-015, C-019 y C-021. El canon vigente está en la Constitución v7.0.0.
 tags: [stack, decision, superada, laravel, php, c-010]
 timestamp: 2026-11-16T17:00:00Z
 topic: stack
@@ -16,13 +16,15 @@ status: superseded
 >
 > | Capa | C-010 (aquí) | Vigente |
 > |---|---|---|
-> | Framework | Laravel 8.83 | **Laravel 12.72** (C-015) |
-> | PHP | 7.4.3 | **8.2** (C-015) |
-> | UI | AdminLTE 3.2 (Bootstrap 4) | **Tailwind CSS v4 + componentes Blade propios** (C-019) |
+> | Framework | Laravel 8.83 | **Laravel 13.48.0** (C-021, 2026-12-18) |
+> | PHP | 7.4.3 | **8.6.0** de trabajo; mínimo `^8.3` (C-021). Producción pendiente de confirmar con TI |
+> | Base de datos | MySQL 8 | MariaDB **13.1.2** en local; MySQL 8 en CI; producción por confirmar (C-021) |
+> | UI | AdminLTE 3.2 (Bootstrap 4) | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019, versión fijada en C-021) |
 > | Iconos | FontAwesome | **Lucide** (C-019) |
 > | DataTables | `yajra/laravel-datatables-oracle` | **retirado**: 0 referencias en `portal/app` |
+> | Autenticación | Laravel Fortify 1.x | **Login propio con `LoginController`; Fortify retirado** (C-021) |
 >
-> **Fuente de verdad:** `02-DOCS/wiki/sdd/constitution.md` v5.0.0, §0. Registro de decisiones: `02-DOCS/wiki/sdd/decisions.md`.
+> **Fuente de verdad:** [`02-DOCS/wiki/sdd/constitution.md`](../sdd/constitution.md) v7.0.0, §0. Registro de decisiones: [`02-DOCS/wiki/sdd/decisions.md`](../sdd/decisions.md) (C-021). Estado actual: [README](../../../README.md) y [portal/SECURITY.md](../../../portal/SECURITY.md).
 
 > **Estado del registro original: CERRADA el 2026-11-10 (C-010).**
 > El diagnóstico del servidor confirmó **PHP 7.4.3** en el vhost principal (`mod_php`).

@@ -5,10 +5,14 @@ description: Pedido formal para habilitar PHP 8.2 en el vhost del portal REM, la
 tags: [infra, ti, php, seguridad, solicitud, laravel-12]
 timestamp: 2026-11-11T17:40:00Z
 topic: infra
-status: para_enviar
+status: historico
 ---
 
 # Solicitud a TI — PHP 8.2 en el vhost
+
+> **Documento histórico (marcado el 2026-12-18).** Es la solicitud enviada el 2026-11-11 y la respuesta de TI del 2026-11-12, que habilitó PHP 8.2 para el canon de entonces (Laravel 12.72, C-015). El canon vigente es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md): stack de trabajo Laravel 13.48.0 + PHP 8.6.0, con producción pendiente de confirmar con TI. Estado actual: [Despliegue pendiente](../../README.md#despliegue-pendiente) y [portal/SECURITY.md](../../portal/SECURITY.md).
+>
+> El cuerpo que sigue se conserva tal como se envió y respondió; sus fechas y afirmaciones pertenecen a noviembre de 2026.
 
 **Para:** TI / Infraestructura
 **De:** Unidad de Estadísticas — Portal REM
