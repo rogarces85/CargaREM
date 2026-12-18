@@ -1,7 +1,7 @@
 ---
 type: constitution
 title: Cargas — Constitution
-description: Los principios no negociables que toda fase rsc-sdd obedece. Stack de trabajo (C-021): Laravel 13.48.0 + PHP 8.6.0 (mínimo ^8.3) + MariaDB 13.1.2 local / MySQL 8 CI + Tailwind CSS 4.3.5 + Vite 6.4.6, login propio (Fortify retirado); producción por confirmar. Alcance vigente: MVP v3.
+description: "Los principios no negociables que toda fase rsc-sdd obedece. Stack de trabajo (C-021): Laravel 13.48.0 + PHP 8.6.0 (mínimo ^8.3) + MariaDB 13.1.2 local / MySQL 8 CI + Tailwind CSS 4.3.5 + Vite 6.4.6, login propio (Fortify retirado); producción por confirmar. Alcance vigente: MVP v3."
 tags: [sdd, constitution, cargas, rem, mvp-v3]
 timestamp: 2026-12-18T12:00:00Z
 topic: sdd
