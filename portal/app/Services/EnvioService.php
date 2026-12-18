@@ -290,10 +290,6 @@ class EnvioService
             return null;
         }
 
-        if ($enRevision && $usuario->hasRole('admin')) {
-            return null;
-        }
-
         $apertura = $this->aperturas->vigentePara($establecimiento, (int) $periodo->anio, (int) $periodo->mes);
 
         if ($apertura !== null) {
