@@ -9,7 +9,6 @@ use App\Models\Apertura;
 use App\Models\Establecimiento;
 use App\Models\Periodo;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -253,21 +252,6 @@ class AperturaService
     public function permite(Establecimiento|int|null $establecimiento, int $anio, int $mes): bool
     {
         return $this->vigentePara($establecimiento, $anio, $mes) !== null;
-    }
-
-    /**
-     * Solicitudes y aperturas para la bandeja del administrador.
-     *
-     * @return Collection<int, Apertura>
-     */
-    public function bandeja(?string $estado = null): Collection
-    {
-        return Apertura::query()
-            ->with(['establecimiento', 'solicitante', 'resolvedor'])
-            ->when($estado !== null && $estado !== '', fn ($q) => $q->where('estado', $estado))
-            ->orderByRaw("FIELD(estado, 'pendiente', 'aprobada', 'rechazada', 'anulada')")
-            ->orderByDesc('created_at')
-            ->get();
     }
 
     /** Cierra las ventanas vencidas dejando el estado explícito. */
