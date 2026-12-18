@@ -1,9 +1,10 @@
 # Informe Técnico Exhaustivo: ValidadorRem ("Sistema Cargas REM")
 
-> **Nota de lectura (2026-11-24).** La conclusión operativa está al final del documento. Este informe
-> describe el **sistema de escritorio que existe hoy**; no describe el portal M7, que tiene su propia
-> especificación en [`specs/MVP_V2.md`](specs/MVP_V2.md). Las afirmaciones del informe sobre
+> **Nota de lectura (2026-11-24; referencias de canon actualizadas el 2026-12-18).** La conclusión operativa está al final del documento. Este informe
+> describe el **sistema de escritorio que existe hoy**; no describe el portal M7, cuya especificación funcional vigente es [`specs/MVP_V3.md`](specs/MVP_V3.md) y cuyo canon técnico es la [Constitución v7.0.0](02-DOCS/wiki/sdd/constitution.md) (C-021). Las afirmaciones del informe sobre
 > validación, RBAC y sobrescritura son del escritorio, y varias ya no aplican al portal.
+>
+> **Referencias históricas del portal.** Las menciones al portal M7 en este informe (Laravel 12.72, PHP 8.2, MySQL 8, Fortify, 16 permisos, `specs/MVP_V2.md`) son el estado de noviembre de 2026 y se conservan como registro. El stack de trabajo vigente es Laravel 13.48.0 + PHP 8.6.0, con login propio (`LoginController`, Fortify retirado), 20 permisos y 3 roles; producción está pendiente de confirmar con TI. Ver [README](README.md) y [`portal/SECURITY.md`](portal/SECURITY.md).
 
 **Alcance del análisis:** `ValidadorRem.exe` (PE32 x86, IL-only, .NET Framework 4.8), sus 24 recursos embebidos, sus metadatos (100 TypeDef, 1 975 MethodDef, 1 015 literales `#US`, 20 219 aristas de llamada), las bases Access (`.mdb`) en modo solo lectura y el `.config`. No se ejecutó la aplicación ni se capturó tráfico en runtime; las partes que requieren eso están marcadas como **[PENDIENTE DE VALIDACIÓN]**.
 

@@ -5,15 +5,17 @@
 > Escrito antes de que existiera una decisión de stack. Proponía **Laravel 8 / PHP 7.4 / AdminLTE 3.2
 > (Bootstrap 4) + DataTables**; nada de eso rige.
 >
-> | Capa | Aquí se proponía | Vigente |
+> | Capa | Aquí se proponía | Vigente (canon actual) |
 > |---|---|---|
-> | Framework | Laravel 8 | **Laravel 12.72** (C-015) |
-> | PHP | 7.4 | **8.2** (C-015) |
-> | UI | AdminLTE 3.2 / Bootstrap 4 | **Tailwind CSS v4 + componentes Blade propios** (C-019) |
+> | Framework | Laravel 8 | **Laravel 13.48.0** (C-021, 2026-12-18) |
+> | PHP | 7.4 | **8.6.0** de trabajo; mínimo `^8.3` (C-021). Producción pendiente de confirmar con TI |
+> | Base de datos | MySQL 8.0.42 | MariaDB **13.1.2** en local; MySQL 8 en CI; producción por confirmar (C-021) |
+> | Autenticación | Laravel Breeze o Fortify | Login propio con `LoginController`; **Fortify retirado** (C-021) |
+> | UI | AdminLTE 3.2 / Bootstrap 4 | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019, versión fijada en C-021) |
 > | Tablas | DataTables | **componente propio**, sin dependencia |
 >
-> **Vigente:** [`02-DOCS/wiki/sdd/constitution.md`](02-DOCS/wiki/sdd/constitution.md) §0 y
-> [`specs/MVP_V2.md`](specs/MVP_V2.md) §3. Se conserva como historial del razonamiento previo.
+> **Vigente:** [`02-DOCS/wiki/sdd/constitution.md`](02-DOCS/wiki/sdd/constitution.md) §0 (v7.0.0) y
+> [`specs/MVP_V3.md`](specs/MVP_V3.md) §3. Estado actual: [README](README.md) y [portal/SECURITY.md](portal/SECURITY.md). Se conserva como historial del razonamiento previo.
 
 **Estado original:** propuesta provisional (no definitiva). Complementa la sección 2.10 de `informe.md`.
 

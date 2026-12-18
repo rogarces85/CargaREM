@@ -4,6 +4,8 @@
 > Especificación: [`MVP_V3.md`](MVP_V3.md). Plan: el documento aprobado en la sesión
 > del 26-11 (10 fases).
 > **Estado: las diez fases completas, suite en verde y `public/build/` recompilado.**
+>
+> **Registro de ejecución (2026-11-26; marcado como histórico el 2026-12-18).** Las referencias a la Constitución v6.0.0 y a los conteos de tests de entonces son históricas. El canon técnico vigente es la [Constitución v7.0.0](../02-DOCS/wiki/sdd/constitution.md) (C-021) y el alcance de la v3 sigue en [`MVP_V3.md`](MVP_V3.md).
 
 ## Fase 0 — Documento
 
