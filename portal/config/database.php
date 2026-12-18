@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mysql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -56,9 +56,9 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // MariaDB local no trae STRICT_TRANS_TABLES; MySQL 8 sí. Se fija aquí
-            // para que local y producción se comporten igual con un dato inválido:
-            // error, no truncamiento silencioso.
+            // MariaDB 13.1.2 y MySQL 8 fijan aquí el modo estricto. Incluir
+            // STRICT_TRANS_TABLES hace que un dato inválido produzca un error,
+            // no un truncamiento silencioso.
             'strict' => true,
             'modes' => [
                 'ONLY_FULL_GROUP_BY',
@@ -87,9 +87,9 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // MariaDB local no trae STRICT_TRANS_TABLES; MySQL 8 sí. Se fija aquí
-            // para que local y producción se comporten igual con un dato inválido:
-            // error, no truncamiento silencioso.
+            // MariaDB 13.1.2 y MySQL 8 fijan aquí el modo estricto. Incluir
+            // STRICT_TRANS_TABLES hace que un dato inválido produzca un error,
+            // no un truncamiento silencioso.
             'strict' => true,
             'modes' => [
                 'ONLY_FULL_GROUP_BY',
