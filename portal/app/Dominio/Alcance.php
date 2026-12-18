@@ -7,6 +7,7 @@ namespace App\Dominio;
 use App\Models\Establecimiento;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 
@@ -70,10 +71,12 @@ final class Alcance
     }
 
     /**
-     * Aplica el alcance a una consulta sobre `establecimientos`.
+     * Aplica el alcance a una consulta cuya columna referencia establecimientos.
      *
-     * @param  Builder<Establecimiento>  $consulta
-     * @return Builder<Establecimiento>
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $consulta
+     * @return Builder<TModel>
      */
     public function aplicar(Builder $consulta, User $usuario, string $columna = 'id'): Builder
     {
@@ -81,9 +84,12 @@ final class Alcance
             return $consulta;
         }
 
-        // Un `whereIn` con cero elementos devuelve cero filas, que es
-        // exactamente lo que manda R-ALC-01 para un revisor sin asignación.
-        return $consulta->whereIn($columna, $this->ids($usuario));
+        // La subconsulta de asignaciones resuelve el filtro en la base. Sin
+        // asignaciones devuelve cero filas, como manda R-ALC-01 para un revisor.
+        return $consulta->whereIn(
+            $columna,
+            $usuario->establecimientos()->select('establecimientos.id')
+        );
     }
 
     /**
