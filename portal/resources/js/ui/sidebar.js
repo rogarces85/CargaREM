@@ -132,6 +132,14 @@ export function initSidebar() {
   // documento y este listener cierra el panel igual. Los clics dentro de la
   // barra (enlaces, botón de cierre) siguen su curso normal.
   document.addEventListener('click', (evento) => {
+    // El clic que abre el panel nace en el botón de la cabecera y sigue
+    // burbujeando hasta aquí cuando el panel ya está abierto: se ignora para
+    // que no lo cierre en el mismo gesto. Los clics dentro de la barra tampoco
+    // son «fuera».
+    if (evento.target.closest?.('[data-sidebar-toggle]')) {
+      return;
+    }
+
     if (root.classList.contains('sidebar-open') && sidebar && !sidebar.contains(evento.target)) {
       closeMobile(sidebar);
     }
