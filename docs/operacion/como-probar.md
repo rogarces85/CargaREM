@@ -178,7 +178,7 @@ No simula el ciclo completo: eso se recorre a mano desde el navegador
 php artisan test
 ```
 
-En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, el resultado es **661 tests, 2347 aserciones y 4 omitidos**. Los tests usan su propia base (`cargas_rem_test`),
+En local, con los fixtures de paridad disponibles, deben pasar **662 tests y 2358 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, se esperan **662 tests, 2351 aserciones y 4 omitidos** (proyección: 2358 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H4). Los tests usan su propia base (`cargas_rem_test`),
 que se destruye y recrea en cada corrida: no tocan los datos de desarrollo.
 
 Si faltan tests por base inexistente:
@@ -249,7 +249,7 @@ Los pasos 1 a 4 de esta guía, con `REM_CATALOGO_DIR` apuntando al catálogo.
 php artisan test
 ```
 
-En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), pero el conteo de aserciones sí depende de que los fixtures de paridad estén presentes.
+En local, con los fixtures de paridad disponibles, deben pasar **662 tests y 2358 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, se esperan **662 tests, 2351 aserciones y 4 omitidos** (proyección: 2358 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H4). La suite usa su propia base (`cargas_rem_test`), pero el conteo de aserciones sí depende de que los fixtures de paridad estén presentes.
 
 ---
 

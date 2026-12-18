@@ -182,4 +182,4 @@ cd C:\xampp\htdocs\www\Cargas\portal
 php vendor\bin\phpunit
 ```
 
-En local, con los fixtures de paridad disponibles, deben pasar **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, son **661 tests, 2347 aserciones y 4 omitidos**. La suite usa su propia base (`cargas_rem_test`), así que no toca los datos de desarrollo.
+En local, con los fixtures de paridad disponibles, deben pasar **662 tests y 2358 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, se esperan **662 tests, 2351 aserciones y 4 omitidos** (proyección: 2358 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H4). La suite usa su propia base (`cargas_rem_test`), así que no toca los datos de desarrollo.
