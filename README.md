@@ -2,7 +2,7 @@
 
 Documentación técnica de **Cargas REM** (el sistema que existe hoy) y especificación del **Portal M7**: el módulo web de envío mensual de estadísticas REM por establecimiento.
 
-> **Estado (2026-12-18):** stack de trabajo **Laravel 13.48.0 sobre PHP 8.6.0** (Composer exige `^8.3`), con **Tailwind CSS 4.3.5**, **Vite 6.4.6**, **PHPUnit 12.5.50** y **Larastan 3.16.0** (nivel 5, con baseline). El portal corre en [`portal/`](portal/), migra contra `cargas_rem` y su suite pasa en local **662 tests y 2358 aserciones** (con fixtures de paridad; medido el 2026-12-18). En CI, sin esos fixtures, la proyección es **662 tests, 2351 aserciones y 4 omitidos** (2358 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H4, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. El login es propio (`LoginController`); **Fortify se retiró**. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado: ver [Despliegue pendiente](#despliegue-pendiente) y [`portal/SECURITY.md`](portal/SECURITY.md).
+> **Estado (2026-12-18):** stack de trabajo **Laravel 13.48.0 sobre PHP 8.6.0** (Composer exige `^8.3`), con **Tailwind CSS 4.3.5**, **Vite 6.4.6**, **PHPUnit 12.5.50** y **Larastan 3.16.0** (nivel 5, con baseline). El portal corre en [`portal/`](portal/), migra contra `cargas_rem` y su suite pasa en local **670 tests y 2426 aserciones** (con fixtures de paridad; medido el 2026-12-18 tras H5). En CI, sin esos fixtures, la proyección es **670 tests, 2419 aserciones y 4 omitidos** (2426 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H5, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. El login es propio (`LoginController`); **Fortify se retiró**. **Producción está pendiente de confirmar con TI** y el código nuevo no está desplegado: ver [Despliegue pendiente](#despliegue-pendiente) y [`portal/SECURITY.md`](portal/SECURITY.md).
 
 ---
 
@@ -61,7 +61,7 @@ El portal **no reemplaza** a Cargas REM: recibe, valida, ordena la revisión y a
 | Autenticación | Login y logout propios con `LoginController`; **Fortify retirado** (sin passkeys ni WebAuthn) |
 | UI | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019), iconos Lucide, Inter self-hosted. **Vite 6.4.6** compila en local; `portal/public/build/` se publica como artefacto. El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**) |
 | JS | Vanilla + ApexCharts diferido en 2 pantallas |
-| Pruebas y análisis | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0) nivel 5 con baseline. En local, con fixtures de paridad: **662 tests y 2358 aserciones**. En CI, sin fixtures: proyección **662 tests, 2351 aserciones y 4 omitidos** (`ParidadValidadorTest`; 2358 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H4 |
+| Pruebas y análisis | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0) nivel 5 con baseline. En local, con fixtures de paridad: **670 tests y 2426 aserciones**. En CI, sin fixtures: proyección **670 tests, 2419 aserciones y 4 omitidos** (`ParidadValidadorTest`; 2426 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H5 |
 
 **Por qué este stack (C-021):** el plan de mejora aprobado actualizó el portal a Laravel 13.48.0, que exige PHP `^8.3`; el entorno de trabajo corre PHP 8.6.0 y el CI prueba con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Fortify no ofrece soporte para Laravel 13 y se sustituyó por login propio con `LoginController`. Decisión completa en [`sdd/decisions.md`](02-DOCS/wiki/sdd/decisions.md) (C-021) y canon en la [Constitución v7.0.0](02-DOCS/wiki/sdd/constitution.md).
 
@@ -261,7 +261,7 @@ contraseña antigua hasta que una persona las remedie (ver [Despliegue pendiente
 php artisan test
 ```
 
-En local, con los fixtures de paridad disponibles, deben pasar **662 tests y 2358 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, se esperan **662 tests, 2351 aserciones y 4 omitidos** (proyección: 2358 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H4). La suite usa su propia base (`cargas_rem_test`) y no toca los datos de trabajo.
+En local, con los fixtures de paridad disponibles, deben pasar **670 tests y 2426 aserciones** (PHPUnit 12.5.50): los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y aquí no se omiten. En CI, sin esos fixtures, se esperan **670 tests, 2419 aserciones y 4 omitidos** (proyección: 2426 − 7 aserciones de paridad; pendiente de confirmar en el primer run del CI tras publicar H5). La suite usa su propia base (`cargas_rem_test`) y no toca los datos de trabajo.
 
 ---
 

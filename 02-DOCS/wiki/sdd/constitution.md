@@ -38,7 +38,7 @@ La decisión está tomada y **probada en código**. El portal se desarrolla y pr
 | JS | Vanilla ES modules, compilado con Vite | Artefacto estático; sin Node exigido en el servidor |
 | Pruebas y análisis | PHPUnit / Larastan | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0), nivel 5 con baseline |
 
-**Evidencia:** `portal/composer.lock`, `portal/package-lock.json`, `portal/phpstan.neon`. En local, con los fixtures de paridad disponibles, la suite pasa **662 tests y 2358 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten; medido el 2026-12-18 tras H4). En CI, sin esos fixtures, la proyección es **662 tests, 2351 aserciones y 4 omitidos** (2358 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H4, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Fortify no ofrece soporte para Laravel 13; el login y el logout propios los atiende `LoginController`.
+**Evidencia:** `portal/composer.lock`, `portal/package-lock.json`, `portal/phpstan.neon`. En local, con los fixtures de paridad disponibles, la suite pasa **670 tests y 2426 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten; medido el 2026-12-18 tras H5). En CI, sin esos fixtures, la proyección es **670 tests, 2419 aserciones y 4 omitidos** (2426 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H5, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Fortify no ofrece soporte para Laravel 13; el login y el logout propios los atiende `LoginController`.
 
 ### Producción — pendiente de confirmar
 
