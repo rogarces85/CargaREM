@@ -131,6 +131,59 @@ const contrasteOpacidad = (texto, alfa, fondo) => {
   return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
 };
 
+/**
+ * Mezcla dos colores en Oklab, que es exactamente lo que hace
+ * `color-mix(in oklab, A, B p%)` en CSS. Se usa para medir los estados hover
+ * de los botones, donde el fondo ya no es un token plano.
+ *
+ * Devuelve la luminancia relativa del fondo mezclado para compararla con la
+ * luminancia del texto (en sRGB lineal, igual que `oklchARgbLineal`).
+ */
+const oklabDe = (valor) => {
+  const m = valor.match(/oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+([\d.]+)/i);
+
+  if (!m) {
+    throw new Error(`Valor no reconocido: ${valor}`);
+  }
+
+  const L = parseFloat(m[1]) > 1 ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+  const C = parseFloat(m[2]);
+  const H = (parseFloat(m[3]) * Math.PI) / 180;
+
+  return [L, C * Math.cos(H), C * Math.sin(H)];
+};
+
+const luminanciaDesdeOklab = ([L, a, b]) => {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+
+  const l3 = l_ ** 3;
+  const m3 = m_ ** 3;
+  const s3 = s_ ** 3;
+
+  return luminancia(
+    [
+      4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+      -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+      -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
+    ].map((c) => Math.min(1, Math.max(0, c))),
+  );
+};
+
+const contrasteMezclaOklab = (texto, uno, otro, proporcion) => {
+  const A = oklabDe(uno);
+  const B = oklabDe(otro);
+  const fondo = luminanciaDesdeOklab([
+    A[0] * (1 - proporcion) + B[0] * proporcion,
+    A[1] * (1 - proporcion) + B[1] * proporcion,
+    A[2] * (1 - proporcion) + B[2] * proporcion,
+  ]);
+  const textoL = luminancia(oklchARgbLineal(texto));
+
+  return Math.round(((Math.max(textoL, fondo) + 0.05) / (Math.min(textoL, fondo) + 0.05)) * 100) / 100;
+};
+
 const pares = (t) => {
   const card = t['--card'];
   const fondo = t['--background'];
@@ -209,6 +262,41 @@ const pares = (t) => {
   filas.push(['input / card (borde del campo)', t['--input'], card, 3]);
   filas.push(['border / card (separadores)', t['--border'], card, 3]);
   filas.push(['ring / background (anillo de foco)', t['--ring'], fondo, 3]);
+
+  /*
+   * ── Botones de estado y contador de la campana ────────────────────────────
+   * VIS-02: `.btn-warning` usaba `--foreground` sobre `--status-warn`. En claro
+   * daba 7.86:1, pero en oscuro el texto casi blanco sobre ámbar caía a 1.49:1.
+   * El botón usa ahora `--status-warn-foreground` (oscuro en ambos temas).
+   * También se mide el hover real con `color-mix(in oklab, ...)`.
+   */
+  filas.push([
+    'btn-warning: status-warn-foreground / status-warn',
+    t['--status-warn-foreground'],
+    t['--status-warn'],
+    4.5,
+  ]);
+  filas.push([
+    'btn-warning hover: status-warn-foreground / status-warn mezclado 12% con status-warn-foreground',
+    contrasteMezclaOklab(
+      t['--status-warn-foreground'],
+      t['--status-warn'],
+      t['--status-warn-foreground'],
+      0.12,
+    ),
+    null,
+    4.5,
+    true,
+  ]);
+
+  // El contador de la campana es texto normal (9–11 px, negrita) sobre
+  // `--status-danger`: se mide el par cruzado que la vista usa de verdad.
+  filas.push([
+    'campana: destructive-foreground / status-danger (contador)',
+    t['--destructive-foreground'],
+    t['--status-danger'],
+    4.5,
+  ]);
 
   // ── Toasts — fondo `--primary` / `--destructive` con su texto, 4.5:1 ────
   filas.push([
