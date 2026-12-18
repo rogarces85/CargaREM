@@ -31,11 +31,11 @@ La decisión está tomada y **probada en código**. El portal se desarrolla y pr
 | Base de datos | MariaDB (local) / MySQL (CI) | MariaDB **13.1.2** en local; MySQL **8** en CI (GitHub Actions); `cargas_rem`, `utf8mb4` |
 | Autenticación | Login propio (`LoginController`) | **Fortify retirado**: sin passkeys ni WebAuthn |
 | UI | **Tailwind CSS v4 + componentes Blade propios** | **4.3.5** (C-019) |
-| Compilación de assets | Vite | **6.4.6**, en local; sin Node en producción |
+| Compilación de assets | Vite | **6.4.6**, en local; despliegue pensado para producción sin Node, pendiente de confirmar el servidor con TI |
 | Iconos | **Lucide** (SVG inyectado) | — (C-019) |
 | Gráficos | ApexCharts, diferido y acotado | — (C-019) |
 | Tipografía | Inter Variable, self-hosted | — (C-019) |
-| JS | Vanilla ES modules, compilado con Vite | Sin Node en producción |
+| JS | Vanilla ES modules, compilado con Vite | Artefacto estático; sin Node exigido en el servidor |
 | Pruebas y análisis | PHPUnit / Larastan | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0), nivel 5 con baseline |
 
 **Evidencia:** `portal/composer.lock`, `portal/package-lock.json`, `portal/phpstan.neon`. En local, con los fixtures de paridad disponibles, la suite pasa **661 tests y 2354 aserciones** (los 4 tests de `ParidadValidadorTest` aportan 7 aserciones y no se omiten). En CI, sin esos fixtures, el run 50307210582 dio **661 tests, 2347 aserciones y 4 omitidos**, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8. Fortify no ofrece soporte para Laravel 13; el login y el logout propios los atiende `LoginController`.
@@ -55,7 +55,7 @@ El canon de UI original era **AdminLTE 3.2 (Bootstrap 4)**. Se reemplaza por **T
 
 **Motivo.** `portal/resources/css/app.css` ya compila Tailwind v4 en cada build y ningún layout lo usaba: la capa compilada se generaba y se descartaba. El portal arrastraba además **tres** capas de assets distintos (`adminlte/`, `adminlte.v3.backup/`, `adminlte4_extracted/`), FontAwesome como fuente de iconos y `yajra/laravel-datatables-oracle` con **0 referencias en `portal/app`**.
 
-**Lo que la enmienda no autoriza.** Ningún framework de JavaScript (React, Vue, Alpine, htmx). Ningún componente que dependa de red en el cliente. Ningún Node en el servidor: Vite compila en local y `portal/public/build/` se sube como artefacto estático, igual que los assets que reemplaza.
+**Lo que la enmienda no autoriza.** Ningún framework de JavaScript (React, Vue, Alpine, htmx). Ningún componente que dependa de red en el cliente. **No se exige Node en el servidor:** Vite compila en local y `portal/public/build/` se sube como artefacto estático, igual que los assets que reemplaza. El despliegue está pensado para producción sin Node; que el servidor final no tenga Node está pendiente de confirmar con TI.
 
 **Consecuencia para el despliegue.** Todo cambio de UI exige `npm run build` antes de publicar. Si `portal/public/build/` no se sube, el portal queda sin estilos. Es un paso obligatorio del checklist, no opcional.
 

@@ -5,7 +5,7 @@ description: Lo que los documentos afirman y el código no cumple. Verificado co
 tags: [auditoria, documentacion, contradiccion, matriz, series, vigencia]
 timestamp: 2026-11-25T10:35:00Z
 topic: validacion
-status: parcialmente_resuelto
+status: historico
 ---
 
 # Contradicciones entre la documentación y el código

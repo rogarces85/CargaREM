@@ -38,7 +38,7 @@ El portal se desarrolla y prueba en local; el código nuevo se traslada al servi
 | Apache | 2.4.58 (Win64) | ✅ sirve el portal en local |
 | Base de datos | **MariaDB 13.1.2** | Motor local; el CI usa MySQL 8 |
 | Composer | 2.9.7 | ✅ |
-| Node / npm | 26.13.0 / 11.19.1 | ✅ solo para construir assets, no en producción |
+| Node / npm | 26.13.0 / 11.19.1 | ✅ solo para construir assets; el despliegue está pensado para producción sin Node (pendiente de confirmar el servidor con TI) |
 | Git | 2.51.1 | ✅ |
 
 **Aplicación (según `portal/composer.lock`, `portal/package-lock.json` y `portal/phpstan.neon`):** Laravel 13.48.0, PHPUnit 12.5.50, Larastan 3.16.0 (PHPStan 2.4.0, nivel 5 con baseline), Tailwind CSS 4.3.5, Vite 6.4.6 y Laravel Vite Plugin 1.3.0. `laravel/fortify`, `laravel/passkeys` y `web-auth/*` no están instalados.

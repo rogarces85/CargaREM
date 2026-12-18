@@ -1,10 +1,12 @@
 ---
 author: Rodrigo Garces
 branch: feature/mejoras-m7-v3
-status: shipped
-merged: 2026-11-27 (PR #7, merge aa0be79)
+status: historico
+merged: "2026-11-27 (PR #7, merge aa0be79)"
 ---
 # Mejoras de la v3: diez cambios de la Unidad de Estadísticas
+
+> **Registro histórico de la entrega (2026-11-27).** Las cifras de este documento (417 tests y 1044 aserciones en `main` al cerrar; 416/1040 en la corrida intermedia) corresponden a esa fecha y **no son el conteo actual**. El estado vigente de la suite y el canon técnico están en el [README](../README.md) y la [Constitución v7.0.0](wiki/sdd/constitution.md).
 
 > **Entregada.** Fusionada a `main` por PR #7 (`aa0be79`, 2026-11-27), tras la revisión de cierre
 > en contexto fresco documentada en `02-DOCS/wiki/sdd/reviews/mejoras-m7-v3.md`. Suite en `main`:

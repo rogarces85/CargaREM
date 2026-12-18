@@ -11,7 +11,7 @@ qué hacer cuando algo falla.
 | Base de datos | MariaDB **13.1.2** en local; MySQL **8** en CI | `utf8mb4`; el modo estricto se fija en `config/database.php`. Producción pendiente de confirmar |
 | Apache | 2.4 (local 2.4.58) | `mod_php` o PHP-FPM; el SAPI de producción está por confirmar |
 | Composer | 2.x | Solo para instalar; no queda en el servidor |
-| Node (solo desarrollo) | Vite **6.4.6** y Tailwind CSS **4.3.5** | La UI se compila en local; producción no tiene Node |
+| Node (solo desarrollo) | Vite **6.4.6** y Tailwind CSS **4.3.5** | La UI se compila en local; el despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**) |
 
 Extensiones de PHP necesarias: `pdo_mysql`, `mbstring`, `fileinfo`, `zip`,
 `gd` o `imagick` (para los reportes), `openssl`.
@@ -22,7 +22,8 @@ Canon vigente: [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md) (C
 
 ## Instalación desde cero
 
-> **Antes de subir nada: compilar la interfaz.** El servidor no tiene Node. La UI
+> **Antes de subir nada: compilar la interfaz.** El despliegue está pensado para
+> producción sin Node (**pendiente de confirmar el servidor con TI**). La UI
 > (Tailwind CSS v4 + componentes Blade) se compila en la máquina de desarrollo y
 > el resultado viaja en `portal/public/build/`. Ver «La interfaz compilada».
 

@@ -5,7 +5,7 @@ description: Definición formal de severidades (Bloqueante/Advertencia/Informati
 tags: [validacion, severidad, politica, env, rem, paridad]
 timestamp: 2026-11-10T15:45:00Z
 topic: validacion
-source: backup_documentacion/MODULO_M7_PROFUNDIZADO.md §7.5, §20.1; specs/MVP_V2.md §6; Constitución v7.0.0 Principio 6
+source: backup_documentacion/MODULO_M7_PROFUNDIZADO.md §7.5, §20.1; specs/MVP_V3.md §4 (MOD-04, validación V0–V11); Constitución v7.0.0 Principio 6
 status: borrador_para_firma
 ---
 

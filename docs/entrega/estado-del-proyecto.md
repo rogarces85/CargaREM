@@ -100,7 +100,7 @@ Después: [`docs/operacion/como-probar.md`](../operacion/como-probar.md).
 
 ## Cómo se publica la interfaz
 
-El servidor no tiene Node. La UI se compila en local (`npm run build`) y
+El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**). La UI se compila en local (`npm run build`) y
 `portal/public/build/` se versiona como artefacto: es lo que se sube por FTP.
 Si se cambia una vista, un icono o una clase de Tailwind sin recompilar, el
 despliegue sirve la interfaz anterior.

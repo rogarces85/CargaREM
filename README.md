@@ -59,7 +59,7 @@ El portal **no reemplaza** a Cargas REM: recibe, valida, ordena la revisión y a
 | Framework | Laravel **13.48.0** |
 | Base de datos | **MariaDB 13.1.2** en local; **MySQL 8** en CI (GitHub Actions); base `cargas_rem`, `utf8mb4`. **Producción pendiente de confirmar con TI** |
 | Autenticación | Login y logout propios con `LoginController`; **Fortify retirado** (sin passkeys ni WebAuthn) |
-| UI | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019), iconos Lucide, Inter self-hosted. **Vite 6.4.6** compila en local; `portal/public/build/` se publica como artefacto. Sin Node en producción |
+| UI | **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019), iconos Lucide, Inter self-hosted. **Vite 6.4.6** compila en local; `portal/public/build/` se publica como artefacto. El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**) |
 | JS | Vanilla + ApexCharts diferido en 2 pantallas |
 | Pruebas y análisis | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0) nivel 5 con baseline. En local, con fixtures de paridad: **661 tests y 2354 aserciones**. En CI, sin fixtures: **661 tests, 2347 aserciones y 4 omitidos** (`ParidadValidadorTest`) |
 
@@ -95,7 +95,7 @@ Fuera del corte: paquete ZIP y confirmación de carga (v3), correo de aviso, sna
 ### Lo que espera a personas
 
 1. **Paridad con *golden files*:** archivos Excel reales anonimizados y su salida del ValidadorRem. La estructura existe en [`tests/Parity/fixtures/`](tests/Parity/fixtures/README.md); la comparación está armada: `php artisan rem:paridad`.
-2. **Decisiones abiertas** (§8 de la especificación): series obligatorias (D5) y tratamiento de SAX (D6). Identidad (D-030) y plazo (D-029) quedaron resueltos.
+2. **Decisiones de alcance:** no quedan abiertas en este bloque. D5 (series obligatorias) y D6 (tratamiento de SAX) quedaron cerradas el 2026-11-26 (D-038, D-045 y D-006); identidad (D-030) y plazo (D-029) también están resueltas. El detalle está en [`specs/MVP_V3.md`](specs/MVP_V3.md) §11 y en [`sdd/decisions.md`](02-DOCS/wiki/sdd/decisions.md).
 3. **UAT formal** del flujo encargado → revisor: [`docs/uat/guion-uat.md`](docs/uat/guion-uat.md).
 4. **Despliegue del código nuevo en producción:** pendiente de confirmación de TI y de ejecutar las migraciones de H2 (ver abajo).
 
@@ -274,4 +274,4 @@ O más rápido: doble clic en **`iniciar.bat`**, que verifica PHP, crea la base,
 
 Resumen manual: `composer install` → `.env` con `REM_CATALOGO_DIR` → `php artisan migrate --seed` → `iniciar.bat` (sirve por `http://127.0.0.1:8000`) o entrar por `http://localhost/Cargas/portal/public/login` si se usa el Apache de XAMPP.
 
-**La UI compilada viaja en `portal/public/build/`.** El servidor no tiene Node: si se cambia una vista, una clase de Tailwind o un icono, hay que compilar en local con `npm run build` y subir el resultado. Sin ese paso el despliegue sirve la interfaz anterior.
+**La UI compilada viaja en `portal/public/build/`.** El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**): si se cambia una vista, una clase de Tailwind o un icono, hay que compilar en local con `npm run build` y subir el resultado. Sin ese paso el despliegue sirve la interfaz anterior.

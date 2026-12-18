@@ -117,7 +117,7 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 |---|---|
 | [`../feature-cierre-documentacion.md`](../feature-cierre-documentacion.md) | **Histórica (cerrada):** qué se corrigió para que los documentos coincidan con el código (2026-11-24); sus cifras y canon son los de entonces |
 | [`../feature-matriz-series-vigencia.md`](../feature-matriz-series-vigencia.md) | **Histórica (cerrada):** la matriz de series en un solo lugar, con la vigencia real (2026-11-25); sus cifras son las de entonces |
-| [`../feature-mejoras-v3.md`](../feature-mejoras-v3.md) | **Cerrada:** las diez mejoras de la v3, con su checklist y su evidencia (2026-11-26) |
+| [`../feature-mejoras-v3.md`](../feature-mejoras-v3.md) | **Histórica (cerrada):** las diez mejoras de la v3, con su checklist y su evidencia (entregada el 2026-11-27); sus cifras son las de entonces |
 
 ## Cómo crece esta wiki
 

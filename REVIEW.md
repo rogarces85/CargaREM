@@ -49,8 +49,8 @@ Un cambio no se aprueba si comete alguno de estos, aunque "funcione":
     genera y el elemento sale sin estilo, en silencio (principios 29–31).
 18. **Gráfico como única fuente del dato.** Si la cifra no está también en texto o tabla, quien no
     ve el gráfico —o quien navega sin JavaScript— se queda sin la información (principio 30).
-19. **Cambio de UI sin recompilar `public/build/`**: el servidor no tiene Node y sirve el artefacto
-    anterior (principio 31).
+19. **Cambio de UI sin recompilar `public/build/`**: el despliegue está pensado para producción sin
+    Node (pendiente de confirmar el servidor) y sirve el artefacto anterior (principio 31).
 
 ## Rutas que no se revisan
 

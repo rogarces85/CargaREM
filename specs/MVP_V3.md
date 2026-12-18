@@ -69,7 +69,7 @@ El alcance de la v3 no cambió el stack. El canon técnico vigente es la [Consti
 - Laravel 13.48.0 + PHP 8.6.0 de trabajo (Composer exige `^8.3`); PHPUnit 12.5.50 y Larastan 3.16.0 (nivel 5, con baseline).
 - MariaDB 13.1.2 en local y MySQL 8 en CI. **Producción pendiente de confirmar con TI**: no se afirma versión de PHP, framework ni base de datos en producción, y el código nuevo no está desplegado.
 - Tailwind CSS 4.3.5 + componentes Blade propios; Lucide; Inter Variable self-hosted; ApexCharts diferido.
-- Vite 6.4.6 compila en local; `portal/public/build/` se publica como artefacto. Sin Node en producción.
+- Vite 6.4.6 compila en local; `portal/public/build/` se publica como artefacto. El despliegue está pensado para producción sin Node (**pendiente de confirmar el servidor con TI**).
 - Login propio con `LoginController` (**Fortify retirado**); spatie/laravel-permission (roles); PhpSpreadsheet (lectura Excel).
 
 > Todo cambio de vista, icono o clase exige `npm run build` y versionar `public/build/` (Constitución, §0, consecuencia de la enmienda UI C-019).
