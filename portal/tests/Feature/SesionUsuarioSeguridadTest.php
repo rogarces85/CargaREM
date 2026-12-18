@@ -131,6 +131,132 @@ class SesionUsuarioSeguridadTest extends TestCase
         $this->assertSame($trasClave, (string) $usuario->fresh()->remember_token);
     }
 
+    public function test_session_version_sube_solo_al_cambiar_activo_y_no_al_cambiar_password(): void
+    {
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveInicialLarga123', 'encargado');
+
+        $inicial = (int) $usuario->fresh()->session_version;
+        $this->assertSame(0, $inicial);
+
+        $usuario->update(['name' => 'Nombre distinto']);
+        $this->assertSame($inicial, (int) $usuario->fresh()->session_version);
+
+        $usuario->update(['password' => 'ClaveNuevaLarga456']);
+        $this->assertTrue(Hash::check('ClaveNuevaLarga456', $usuario->fresh()->password));
+        $this->assertSame(
+            $inicial,
+            (int) $usuario->fresh()->session_version,
+            'Cambiar la contraseña no debe incrementar session_version'
+        );
+
+        $usuario->update(['activo' => false]);
+        $this->assertSame($inicial + 1, (int) $usuario->fresh()->session_version);
+
+        $usuario->update(['name' => 'Otro nombre']);
+        $this->assertSame($inicial + 1, (int) $usuario->fresh()->session_version);
+
+        // Guardar el mismo estado no es un cambio: no incrementa.
+        $usuario->update(['activo' => false]);
+        $this->assertSame($inicial + 1, (int) $usuario->fresh()->session_version);
+
+        $usuario->update(['activo' => true]);
+        $this->assertSame($inicial + 2, (int) $usuario->fresh()->session_version);
+
+        $usuario->update(['password' => 'OtraClaveLarga789']);
+        $this->assertSame(
+            $inicial + 2,
+            (int) $usuario->fresh()->session_version,
+            'Un nuevo cambio de contraseña tampoco incrementa session_version'
+        );
+    }
+
+    public function test_una_sesion_anterior_no_revive_si_la_cuenta_se_desactiva_y_reactiva(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        $jarViejo = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        // La visita autenticada liga la sesión a la versión actual de la cuenta.
+        $this->peticion('GET', '/perfil', [], $jarViejo)
+            ->assertOk()
+            ->assertSee('encargado@ssosorno.cl');
+
+        $versionInicial = (int) $usuario->fresh()->session_version;
+        $this->assertSame(0, $versionInicial);
+
+        // Desactivar: activo=false, versión +1 y token rotado.
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+
+        $this->assertFalse($usuario->fresh()->activo);
+        $this->assertSame($versionInicial + 1, (int) $usuario->fresh()->session_version);
+
+        // Reactivar antes de que el navegador antiguo vuelva a pedir nada.
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+
+        $this->assertTrue($usuario->fresh()->activo);
+        $this->assertSame($versionInicial + 2, (int) $usuario->fresh()->session_version);
+
+        // La cookie de sesión antigua sigue existiendo y la cuenta está activa,
+        // pero la versión de la sesión ya no coincide con la de la cuenta.
+        $respuestaVieja = $this->peticion('GET', '/perfil', [], $jarViejo);
+        $respuestaVieja->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // El motivo es la versión de sesión, con un error distinto al de cuenta
+        // desactivada (la cuenta ya está activa otra vez).
+        $this->actualizarCookies($respuestaVieja, $jarViejo);
+        $this->peticion('GET', '/login', [], $jarViejo)
+            ->assertOk()
+            ->assertSee('Su sesión dejó de ser válida tras un cambio en la cuenta')
+            ->assertDontSee('Su cuenta está desactivada');
+        $this->assertGuest();
+
+        // Un login nuevo tras la reactivación sí entra y navega normalmente.
+        $jarNuevo = $this->iniciarSesion($usuario->fresh(), 'ClaveUsuarioLarga123');
+        $this->peticion('GET', '/perfil', [], $jarNuevo)
+            ->assertOk()
+            ->assertSee('encargado@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+    }
+
+    public function test_la_sesion_recien_iniciada_tampoco_revive_si_no_llego_a_visitar_una_pagina_autenticada(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        // Login real y nada más: el propio login ya estampa la versión al salir
+        // del middleware, sin esperar a la primera visita autenticada.
+        $jarViejo = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+        $this->assertFalse($usuario->fresh()->activo);
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+        $this->assertTrue($usuario->fresh()->activo);
+        $this->assertSame(2, (int) $usuario->fresh()->session_version);
+
+        $respuestaVieja = $this->peticion('GET', '/panel', [], $jarViejo);
+        $respuestaVieja->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->actualizarCookies($respuestaVieja, $jarViejo);
+        $this->peticion('GET', '/login', [], $jarViejo)
+            ->assertOk()
+            ->assertSee('Su sesión dejó de ser válida tras un cambio en la cuenta');
+        $this->assertGuest();
+    }
+
     public function test_al_resetear_la_clave_de_un_usuario_su_sesion_anterior_se_invalida(): void
     {
         $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
