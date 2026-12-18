@@ -72,8 +72,13 @@
                         Sin plantillas en {{ $anio }}. Cárguelas con «Cambiar versión» o «Fila suelta».
                     </p>
                 @else
-                    {{-- Línea de tiempo: una fila por tramo, con sus meses. --}}
-                    <div class="overflow-x-auto">
+                    {{-- Línea de tiempo: una fila por tramo, con sus meses. VIS-16: si la
+                         tabla no cabe, el contenedor con scroll se anuncia como región y
+                         recibe foco para desplazarla con las flechas (WCAG 2.1.1). --}}
+                    <div class="overflow-x-auto"
+                         tabindex="0"
+                         role="region"
+                         aria-label="Tramos de versión de la serie {{ $grupo['serie']?->codigo }} en {{ $anio }}">
                         <table class="tabla tabla-registros">
                             <caption class="sr-only">Tramos de versión de la serie {{ $grupo['serie']?->codigo }} en {{ $anio }}</caption>
                             <thead>
@@ -263,7 +268,11 @@
                         Esa serie no tiene filas en {{ $anio }}.
                     </p>
                 @else
-                    <div class="overflow-x-auto">
+                    {{-- VIS-16: misma región desplazable y enfocable que la tabla de tramos. --}}
+                    <div class="overflow-x-auto"
+                         tabindex="0"
+                         role="region"
+                         aria-label="Filas de plantilla de {{ $anio }}">
                         <table class="tabla">
                             <caption class="sr-only">Filas de plantilla de la serie en {{ $anio }}</caption>
                             <thead>
