@@ -29,7 +29,7 @@ El portal **no reemplaza** a Cargas REM: recibe, valida, ordena la revisión y a
 | [`docs/`](docs/) | 7 diagramas SVG por módulo, [`FLUJO_DATOS_INTEGRAL_SISTEMA.md`](docs/FLUJO_DATOS_INTEGRAL_SISTEMA.md), `manual/` (guías por rol y mapa del sistema), `validacion/` (catálogo `ENV-###`, paridad de cabecera, política de severidad), [`datos/`](docs/datos/fuentes-datos-mdb.md) (inventario de las bases Access) y [`seguridad/`](docs/seguridad/dependencias-eol.md) (documento **histórico** sobre los avisos del canon PHP 7.4, resuelto con C-015; el estado vigente está en [`portal/SECURITY.md`](portal/SECURITY.md)) |
 | [`Flujos/`](Flujos/) | 8 infografías PNG de los flujos principales |
 | [`REVIEW.md`](REVIEW.md) | Qué mira el revisor: 13 fallos graves, rutas que no se revisan, tope de nits y rutas que exigen decisión humana |
-| [`tests/Parity/fixtures/`](tests/Parity/fixtures/) | *Fixtures* de paridad. Hoy [`rbac-matrix.json`](tests/Parity/fixtures/rbac-matrix.json) (20 permisos × 3 roles) y la estructura para los *golden files* |
+| [`tests/Parity/fixtures/`](tests/Parity/fixtures/) | Estructura para los *golden files* de paridad. La matriz RBAC (20 permisos × 3 roles) es un *fixture* del portal: [`portal/tests/Fixtures/rbac-matrix.json`](portal/tests/Fixtures/rbac-matrix.json) |
 | [`01-TOOLS/`](01-TOOLS/) | Herramientas de máquina. Incluye [`rem-export`](01-TOOLS/rem-export/README.md), el exportador de catálogos `.mdb → CSV`; y una plantilla para credenciales (`.env` local, fuera de git) |
 | [`AGENTS.md`](AGENTS.md) · `.rsc/` · `.dsh/` · `.opencode/` | Harness de trabajo del agente (rsc 4.1.9) |
 

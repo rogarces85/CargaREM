@@ -4,7 +4,7 @@ Esta carpeta guarda los **golden files**: archivos Excel REM reales (anonimizado
 
 La regla es la de la Constitución, principio 10: **tolerancia 0 en numéricos**. Si el portal produce una cifra distinta, es un bug o una regla no documentada. No hay margen.
 
-> ⚠️ **Esta carpeta está incompleta a propósito.** Hoy solo contiene el *fixture* de permisos. Los archivos de paridad los aporta una persona (tarea T-F0-02). Nada de lo que haya aquí se inventa: un golden file que no salió del ValidadorRem no es un golden file.
+> ⚠️ **Esta carpeta está incompleta a propósito.** Solo contiene la estructura y el manifiesto; los archivos de paridad los aporta una persona (tarea T-F0-02). Nada de lo que haya aquí se inventa: un golden file que no salió del ValidadorRem no es un golden file. La matriz RBAC es un *fixture* del portal y vive en [`portal/tests/Fixtures/rbac-matrix.json`](../../../portal/tests/Fixtures/rbac-matrix.json).
 
 ---
 
@@ -13,7 +13,6 @@ La regla es la de la Constitución, principio 10: **tolerancia 0 en numéricos**
 ```text
 tests/Parity/fixtures/
 ├── manifest.json          Procedencia de cada fixture (hash, origen, quién lo generó)
-├── rbac-matrix.json       Fixture de permisos (18 permisos × 4 roles) — no es Excel
 ├── input/                 Los archivos Excel anonimizados
 └── expected/              La salida de referencia del ValidadorRem para cada input
 ```
