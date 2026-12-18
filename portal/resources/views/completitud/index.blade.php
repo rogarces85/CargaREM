@@ -63,7 +63,8 @@
             'sin_envio' => [
                 'clase' => 'border-border bg-muted/60 text-muted-foreground',
                 'relleno' => 'bg-status-idle/35',
-                'icono' => 'minus',
+                // VIS-10: círculo vacío, distinto de la raya de «Sin archivo».
+                'icono' => 'circle',
                 'texto' => 'Sin envío',
             ],
             'no_aplica' => [
@@ -269,12 +270,17 @@
                                         Para abrir el envío se usa la columna de avance o el
                                         listado de Envíos.
                                     --}}
+                                    {{-- VIS-10: cada estado lleva texto para lector de pantalla
+                                         (sin depender del color ni del icono) y un tooltip para
+                                         quien ve la matriz. El texto distingue «Sin archivo» de
+                                         «Sin envío»; los iconos también son distintos (raya vs.
+                                         círculo vacío). El icono queda decorativo. --}}
                                     <span class="inline-flex size-7 items-center justify-center rounded-md border {{ $estilo['clase'] }}"
-                                          title="{{ $estilo['texto'] }} · {{ $serie->codigo }}"
-                                          aria-label="{{ $estilo['texto'] }} · {{ $serie->codigo }}">
+                                          title="{{ $estilo['texto'] }} · serie {{ $serie->codigo }}">
                                         @if ($estilo['icono'])
-                                            <x-ui.icon :name="$estilo['icono']" class="size-3.5" />
+                                            <x-ui.icon :name="$estilo['icono']" class="size-3.5" aria-hidden="true" />
                                         @endif
+                                        <span class="sr-only">{{ $estilo['texto'] }} · serie {{ $serie->codigo }}</span>
                                     </span>
                                 </td>
                             @endforeach
