@@ -5,9 +5,12 @@ description: Revisión en contexto fresco de la rama feature/mejoras-m7-v3 contr
 tags: [sdd, review, cargas, mvp-v3]
 timestamp: 2026-11-27T09:00:00Z
 topic: sdd
+status: historico
 ---
 
 # Revisión de cierre — mejoras v3 (M7)
+
+> **Registro histórico (revisión del 2026-11-27).** Las referencias a ramas, conteos y canon de entonces (incluidos 383 y 972 tests) son históricas. Canon vigente: [Constitución v7.0.0](../constitution.md) (C-021); estado actual: [README](../../../../README.md).
 
 | Campo | Valor |
 |---|---|

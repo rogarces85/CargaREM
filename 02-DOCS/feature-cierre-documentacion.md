@@ -1,9 +1,11 @@
 ---
 author: Rodrigo Garces
 branch: main
-status: in-progress
+status: historico
 ---
 # Cierre de la documentación técnica (ValidadorRem + Portal M7)
+
+> **Documento histórico (marcado el 2026-12-18).** FTD de cierre de la documentación técnica (2026-11-24). Las referencias a la Constitución v5.0.0, a versiones anteriores del stack y a 261 tests son el estado de entonces. Canon vigente: [Constitución v7.0.0](wiki/sdd/constitution.md) (C-021); estado actual en el [README](../README.md).
 
 ## Intent
 

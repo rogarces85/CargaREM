@@ -68,7 +68,7 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 | [`stack/opciones-stack.md`](stack/opciones-stack.md) | **Histórico.** Investigación de 5 opciones fechada el 2026-11-06 (Opción A de C-007, superada por C-009, C-015 y C-021) |
 | [`stack/decision-stack.md`](stack/decision-stack.md) | **Superado (`superseded`).** Conserva la evidencia de C-010 (Laravel 8.83 / PHP 7.4.3 / AdminLTE 3.2) y su reapertura. El canon vigente está en la Constitución v7.0.0, §0 |
 | [`stack/restricciones-servidor.md`](stack/restricciones-servidor.md) | **Histórico (evidencia previa a C-015):** PHP 7.4.3 en el vhost principal, sin pdo_sqlite/opcache/bcmath. Se conserva porque explica por qué se pidió PHP 8.2; los límites deben reconfirmarse para el stack nuevo |
-| [`stack/entorno-local.md`](stack/entorno-local.md) | **Entorno local de trabajo (actualizado el 2026-12-18):** PHP 8.6.0, Laravel 13.48.0, MariaDB 13.1.2, Apache 2.4.58, `php.ini` compartido, límites locales, CI con PHP 8.6 y MySQL 8, y producción por confirmar |
+| [`stack/entorno-local.md`](stack/entorno-local.md) | **Entorno local de trabajo (actualizado el 2026-12-18):** PHP 8.6.0, Laravel 13.48.0, MariaDB 13.1.2, Apache 2.4.58, `php.ini` compartido, límites locales, CI con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8, y producción por confirmar |
 | [`docs/stack/prototipo-laravel-12.md`](../../docs/stack/prototipo-laravel-12.md) | **Prototipo histórico ya promovido a C-015:** cero avisos, dependencias modernas y el diff estructural contra Laravel 8. Es la prueba que sostuvo el canon anterior |
 
 ## dominio/ — reglas del negocio REM
@@ -115,8 +115,8 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 | Documento | Qué contiene |
 |---|---|
-| [`../feature-cierre-documentacion.md`](../feature-cierre-documentacion.md) | **Cerrada:** qué se corrigió para que los documentos coincidan con el código (2026-11-24) |
-| [`../feature-matriz-series-vigencia.md`](../feature-matriz-series-vigencia.md) | **Cerrada:** la matriz de series en un solo lugar, con la ventana de vigencia real (2026-11-25) |
+| [`../feature-cierre-documentacion.md`](../feature-cierre-documentacion.md) | **Histórica (cerrada):** qué se corrigió para que los documentos coincidan con el código (2026-11-24); sus cifras y canon son los de entonces |
+| [`../feature-matriz-series-vigencia.md`](../feature-matriz-series-vigencia.md) | **Histórica (cerrada):** la matriz de series en un solo lugar, con la vigencia real (2026-11-25); sus cifras son las de entonces |
 | [`../feature-mejoras-v3.md`](../feature-mejoras-v3.md) | **Cerrada:** las diez mejoras de la v3, con su checklist y su evidencia (2026-11-26) |
 
 ## Cómo crece esta wiki
@@ -132,7 +132,7 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 | Documento | Qué contiene |
 |---|---|
-| [`docs/reestructuracion/matriz-funcionalidades.md`](../../docs/reestructuracion/matriz-funcionalidades.md) | Matriz funcional del alcance v2.0: qué queda, qué se adapta y qué se retira |
+| [`docs/reestructuracion/matriz-funcionalidades.md`](../../docs/reestructuracion/matriz-funcionalidades.md) | **Histórica:** matriz funcional del alcance v2.0 (qué queda, qué se adapta y qué se retira); el alcance vigente es la v3.0 |
 | [`docs/operacion/como-probar.md`](../../docs/operacion/como-probar.md) | Puesta en marcha desde cero y cómo validar archivos REM reales |
 | [`docs/operacion/paridad.md`](../../docs/operacion/paridad.md) | Cómo se mide la paridad contra el ValidadorRem y qué formato tiene el resultado esperado |
 | [`docs/uat/guion-uat.md`](../../docs/uat/guion-uat.md) | Escenarios de aceptación para validar con usuarios reales |
@@ -145,6 +145,6 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 | [`docs/manual/analisis-simplificacion.md`](../../docs/manual/analisis-simplificacion.md) | Dónde el flujo se traba hoy, con archivo:línea y qué se puede simplificar |
 | [`docs/manual/manual-usuario.md`](../../docs/manual/manual-usuario.md) | Manual general del portal (anterior a las guías por rol) |
 | [`docs/manual/manual-operacion.md`](../../docs/manual/manual-operacion.md) | Despliegue, respaldos, registros y problemas comunes |
-| [`docs/decisiones/pendientes-de-firma.md`](../../docs/decisiones/pendientes-de-firma.md) | Decisiones abiertas con recomendación: D5 series y D6 SAX. D1 (identidad) y D4 (plazo) quedaron resueltas el 14-11 |
+| [`docs/decisiones/pendientes-de-firma.md`](../../docs/decisiones/pendientes-de-firma.md) | **Histórico:** registro de F0 de las decisiones D1, D4, D5, D6 y D10, todas ya resueltas (D-038/D-045 y D-006 para D5/D6, 2026-11-26). El login es propio con `LoginController` (Fortify retirado); no es el canon vigente |
 | [`docs/entrega/estado-del-proyecto.md`](../../docs/entrega/estado-del-proyecto.md) | Resumen de entrega: qué está hecho, qué falta, riesgos vivos y números del sistema |
 | [`docs/operacion/matriz-paridad-catalogo.md`](../../docs/operacion/matriz-paridad-catalogo.md) | Contraste de las reglas implementadas contra el catálogo documentado, con las desviaciones justificadas |

@@ -1,5 +1,7 @@
 # Matriz de funcionalidades — MVP v2.0
 
+> **Documento histórico (marcado el 2026-12-18).** Matriz de la reestructuración al MVP v2.0 (2026-11-14), superada por el alcance v3. Las menciones a `config/fortify.php`, a Fortify y a los permisos de entonces son históricas: el login es propio (`LoginController`), Fortify está retirado (C-021) y el canon vigente es la [Constitución v7.0.0](../../02-DOCS/wiki/sdd/constitution.md). Estado actual: [README](../../README.md).
+
 > **Fecha:** 2026-11-14
 > **Rama:** `feature/mvp-v2-reestructuracion`
 > **Especificación vigente:** [`specs/MVP_V2.md`](../../specs/MVP_V2.md)
