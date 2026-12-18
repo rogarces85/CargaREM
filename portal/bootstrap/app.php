@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -33,6 +34,19 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
             AuthenticateSession::class,
         ]);
+
+        /*
+         * EnsureUserIsActive debe mirar la sesión antes de que auth resuelva
+         * la cookie «recordarme» o el middleware de ruta autentique. Así
+         * distingue una sesión heredada (ya traía la clave del guard) de una
+         * petición que entra como invitada y se autentica en esta misma
+         * petición (login POST o recaller). Queda después de StartSession y
+         * antes de Authenticate/AuthenticateSession.
+         */
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: EnsureUserIsActive::class,
+        );
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

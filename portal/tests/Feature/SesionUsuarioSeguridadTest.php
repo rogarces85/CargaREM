@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,6 +33,8 @@ class SesionUsuarioSeguridadTest extends TestCase
 
     private string $nombreRecaller;
 
+    private string $nombreAutenticacion;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -50,6 +53,7 @@ class SesionUsuarioSeguridadTest extends TestCase
         ]);
 
         $this->nombreRecaller = $this->app['auth']->guard('web')->getRecallerName();
+        $this->nombreAutenticacion = $this->app['auth']->guard('web')->getName();
     }
 
     protected function tearDown(): void
@@ -257,6 +261,120 @@ class SesionUsuarioSeguridadTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_una_sesion_legada_sin_estampa_no_revive_si_la_cuenta_se_desactiva_y_reactiva(): void
+    {
+        $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $jarAdmin = $this->iniciarSesion($admin, 'ClaveAdminLarga123');
+        $jarViejo = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        // El login real deja la estampa; se elimina del archivo de sesión para
+        // simular una sesión autenticada heredada de antes de la actualización.
+        $datos = $this->datosSesion($jarViejo);
+        $this->assertSame((int) $usuario->fresh()->session_version, $datos['auth_session_version'] ?? null);
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datos, 'La sesión real debe traer la clave de autenticación del guard');
+
+        $this->quitarEstampaDeSesion($jarViejo);
+
+        $datosLegados = $this->datosSesion($jarViejo);
+        $this->assertArrayNotHasKey('auth_session_version', $datosLegados);
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datosLegados, 'Sigue siendo una sesión autenticada, solo que sin estampa');
+
+        $versionInicial = (int) $usuario->fresh()->session_version;
+        $this->assertSame(0, $versionInicial);
+
+        // El administrador desactiva y reactiva sin que el navegador antiguo
+        // haga ninguna petición intermedia.
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+        $this->assertFalse($usuario->fresh()->activo);
+        $this->assertSame($versionInicial + 1, (int) $usuario->fresh()->session_version);
+
+        $respuestaAdmin = $this->peticion('POST', "/admin/usuarios/{$usuario->id}/activar", [], $jarAdmin);
+        $respuestaAdmin->assertRedirect();
+        $this->actualizarCookies($respuestaAdmin, $jarAdmin);
+        $this->assertTrue($usuario->fresh()->activo);
+        $this->assertSame($versionInicial + 2, (int) $usuario->fresh()->session_version);
+
+        // B1: la sesión heredada sin estampa NO debe adoptar la versión actual
+        // (2) al llegar ahora; debe rechazarse y quedar invitada.
+        $respuestaVieja = $this->peticion('GET', '/perfil', [], $jarViejo);
+        $respuestaVieja->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->actualizarCookies($respuestaVieja, $jarViejo);
+        $this->peticion('GET', '/login', [], $jarViejo)
+            ->assertOk()
+            ->assertSee('Su sesión es anterior a la actualización de seguridad del portal')
+            ->assertDontSee('Su cuenta está desactivada');
+        $this->assertGuest();
+    }
+
+    public function test_una_sesion_legada_autenticada_sin_estampa_es_rechazada_en_su_primera_peticion(): void
+    {
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+        $jar = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        $this->quitarEstampaDeSesion($jar);
+
+        $respuesta = $this->peticion('GET', '/perfil', [], $jar);
+        $respuesta->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // El aviso es el de sesión heredada, no el de cuenta desactivada ni un
+        // simple redirect de «no autenticado».
+        $this->actualizarCookies($respuesta, $jar);
+        $this->peticion('GET', '/login', [], $jar)
+            ->assertOk()
+            ->assertSee('Su sesión es anterior a la actualización de seguridad del portal')
+            ->assertDontSee('Su cuenta está desactivada');
+        $this->assertGuest();
+    }
+
+    public function test_login_normal_y_login_con_recordarme_siguen_funcionando_y_estampan_la_version(): void
+    {
+        $usuario = $this->crearUsuario('encargado@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+        $version = (int) $usuario->fresh()->session_version;
+
+        // Login normal desde cero: entra, navega y la sesión queda estampada.
+        $jarNormal = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123');
+
+        $datos = $this->datosSesion($jarNormal);
+        $this->assertSame($version, $datos['auth_session_version'] ?? null, 'El login normal debe estampar la versión al salir');
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datos);
+
+        $this->peticion('GET', '/perfil', [], $jarNormal)
+            ->assertOk()
+            ->assertSee('encargado@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        // Login con «recordarme» desde cero: se conserva solo la cookie de
+        // recordarme, como un navegador que ya no tiene la cookie de sesión.
+        // La petición entra sin clave del guard y se autentica por la recaller;
+        // el middleware debe permitirla y estampar la versión al salir.
+        $jarRecordar = $this->iniciarSesion($usuario, 'ClaveUsuarioLarga123', true);
+        $this->assertArrayHasKey($this->nombreRecaller, $jarRecordar);
+
+        $soloRecorder = [$this->nombreRecaller => $jarRecordar[$this->nombreRecaller]];
+
+        $respuesta = $this->peticion('GET', '/perfil', [], $soloRecorder);
+        $respuesta->assertOk()->assertSee('encargado@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        $this->actualizarCookies($respuesta, $soloRecorder);
+        $this->assertArrayHasKey((string) config('session.cookie'), $soloRecorder, 'La autenticación por recaller debe emitir una sesión nueva');
+
+        $datosRecaller = $this->datosSesion($soloRecorder);
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datosRecaller);
+        $this->assertSame($version, $datosRecaller['auth_session_version'] ?? null, 'El inicio por «recordarme» debe estampar la versión al salir');
+
+        // La sesión recién creada por la recaller sigue siendo válida.
+        $this->peticion('GET', '/perfil', [], $soloRecorder)->assertOk()->assertSee('encargado@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+    }
+
     public function test_al_resetear_la_clave_de_un_usuario_su_sesion_anterior_se_invalida(): void
     {
         $admin = $this->crearUsuario('admin@ssosorno.cl', 'ClaveAdminLarga123', 'admin');
@@ -393,6 +511,62 @@ class SesionUsuarioSeguridadTest extends TestCase
             ->assertOk()
             ->assertSee('Su cuenta está desactivada');
         $this->assertGuest();
+    }
+
+    /**
+     * Lee el archivo de sesión real del cliente (driver file temporal).
+     *
+     * @param  array<string, string>  $jar
+     * @return array<string, mixed>
+     */
+    private function datosSesion(array $jar): array
+    {
+        $ruta = $this->rutaArchivoSesion($jar);
+
+        $this->assertFileExists($ruta, 'El archivo de sesión del cliente debe existir');
+
+        $datos = unserialize((string) file_get_contents($ruta));
+
+        $this->assertIsArray($datos);
+
+        return $datos;
+    }
+
+    /**
+     * Simula una sesión autenticada heredada: conserva la clave de
+     * autenticación del guard y el resto del contenido, pero elimina la
+     * estampa auth_session_version del archivo de sesión.
+     *
+     * @param  array<string, string>  $jar
+     */
+    private function quitarEstampaDeSesion(array $jar): void
+    {
+        $ruta = $this->rutaArchivoSesion($jar);
+        $datos = $this->datosSesion($jar);
+
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datos, 'La sesión debe venir autenticada por el guard');
+        $this->assertArrayHasKey('auth_session_version', $datos, 'La sesión debía tener estampa antes de simular la herencia');
+
+        unset($datos['auth_session_version']);
+
+        $this->assertNotFalse(file_put_contents($ruta, serialize($datos)), 'No se pudo reescribir el archivo de sesión de prueba');
+    }
+
+    /**
+     * @param  array<string, string>  $jar
+     */
+    private function rutaArchivoSesion(array $jar): string
+    {
+        $nombreCookie = (string) config('session.cookie');
+
+        $this->assertArrayHasKey($nombreCookie, $jar, 'El tarro debe tener la cookie de sesión cifrada');
+
+        $valor = app('encrypter')->decrypt($jar[$nombreCookie], false);
+        $id = CookieValuePrefix::remove($valor);
+
+        $this->assertNotSame('', $id);
+
+        return $this->directorioSesiones.DIRECTORY_SEPARATOR.$id;
     }
 
     private function crearUsuario(string $email, string $password, string $rol, bool $activo = true): User
