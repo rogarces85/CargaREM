@@ -27,6 +27,8 @@ const COLORES_TEXTO = {
 
 let apexcharts = null;
 let instancias = [];
+// Tema efectivo con el que se pintó por última vez (VIS-17).
+let pintadoPara = null;
 
 /** Convierte los nombres de serie del dominio en etiquetas legibles. */
 function etiquetaCategoria(valor) {
@@ -158,17 +160,19 @@ async function iniciar() {
     await cargar();
     pintar();
 
-    // El tema se cambia sin recargar: los colores del gráfico se congelan al
-    // crearlo, así que se vuelve a pintar cuando cambia la clase del <html>.
-    const observador = new MutationObserver((mutaciones) => {
-      mutaciones.forEach((mutacion) => {
-        if (mutacion.attributeName === 'class') {
-          pintar();
-        }
-      });
-    });
+    // VIS-17: el tema se cambia sin recargar y los colores del gráfico se
+    // congelan al crearlo. Se escucha el evento que emite `ui/theme.js` cuando
+    // el tema efectivo cambia, en vez de observar cualquier mutación de `class`
+    // en <html> (el menú móvil o el riel también agregan y quitan clases y
+    // provocaban repintados innecesarios de todos los gráficos).
+    pintadoPara = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
-    observador.observe(document.documentElement, { attributes: true });
+    document.addEventListener('rem:themechange', (evento) => {
+      if (evento.detail?.effective && evento.detail.effective !== pintadoPara) {
+        pintadoPara = evento.detail.effective;
+        pintar();
+      }
+    });
   } catch (e) {
     // Si ApexCharts no carga, la pantalla sigue con el texto alternativo.
     console.warn('No se pudieron dibujar los gráficos.', e);
