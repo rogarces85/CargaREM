@@ -11,7 +11,11 @@
     no se cierra al hacer clic fuera; con diez avisos y un uso de paso, no vale
     la pena agregar JavaScript para eso.
 --}}
-<div class="relative">
+{{-- VIS-05: en móvil el desplegable se ancla al borde derecho de la cabecera
+     (que es `sticky`, no necesita `relative` en este envoltorio). En `sm` y
+     más vuelve a colgar de la campana. El ancho nunca supera al viewport menos
+     1 rem por lado, así que no se sale por la izquierda a 320–390 px. --}}
+<div class="static sm:relative">
     <details class="group">
         <summary
             class="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
@@ -26,7 +30,7 @@
             @endif
         </summary>
 
-        <div class="absolute end-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
+        <div class="absolute end-4 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-popover shadow-lg sm:end-0">
             <div class="flex items-center justify-between border-b border-border px-4 py-2.5">
                 <p class="text-xs font-medium text-muted-foreground">
                     {{ $sinLeer }} aviso(s) sin leer
@@ -46,7 +50,10 @@
                             class="block w-full px-4 py-2.5 text-left transition-colors hover:bg-accent/60 {{ $aviso->read_at === null ? 'bg-primary/[0.05]' : '' }}"
                         >
                             <span class="flex items-start gap-2">
+                                {{-- VIS-11: el estado «sin leer» no depende del punto ni del
+                                     tinte; el botón lo anuncia también en texto. --}}
                                 @if ($aviso->read_at === null)
+                                    <span class="sr-only">Sin leer: </span>
                                     <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
                                 @else
                                     <span class="mt-1.5 size-1.5 shrink-0" aria-hidden="true"></span>
