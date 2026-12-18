@@ -5,10 +5,34 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Models\Servicio;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable as UserContract;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * `actingAs()` delega en `be()`: aquí se siembra en la sesión de prueba la
+     * versión con la que EnsureUserIsActive valida una sesión autenticada.
+     *
+     * Sin esto, una sesión de prueba creada con actingAs no tendría el sello
+     * `auth_session_version` y el middleware la trataría como sesión heredada.
+     * Se hace solo en tests: la lógica de producción no cambia y una sesión
+     * real sin sello sigue siendo rechazada.
+     */
+    public function be(UserContract $user, $guard = null)
+    {
+        parent::be($user, $guard);
+
+        if ($user instanceof User && ($guard === null || $guard === 'web')) {
+            $this->withSession([
+                'auth_session_version' => (int) $user->session_version,
+            ]);
+        }
+
+        return $this;
+    }
+
     /**
      * Servicio de Salud del MVP, creado una sola vez por base de prueba.
      *

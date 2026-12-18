@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\Establecimiento;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -169,20 +171,58 @@ class UsuarioGestionCompletaTest extends TestCase
         $this->assertTrue($admin->fresh()->activo);
     }
 
-    /** No dejar el sistema sin administradores activos: se perdería el acceso. */
-    public function test_no_se_puede_desactivar_al_ultimo_admin_activo(): void
+    /**
+     * No dejar el sistema sin administradores activos: se perdería el acceso.
+     *
+     * Antes este caso se probaba actuando como un administrador ya
+     * desactivado, porque su sesión seguía viva (SEC-02). Ahora el middleware
+     * lo expulsa: la petición ni siquiera llega al controlador y el último
+     * administrador activo sigue siéndolo. La guarda de último admin del
+     * controlador permanece como defensa adicional.
+     */
+    public function test_un_admin_desactivado_no_puede_desactivar_al_ultimo_admin_activo(): void
     {
         $admin = $this->admin();
         $otroAdmin = $this->admin('admin2@ssosorno.cl');
         $otroAdmin->update(['activo' => false]);
 
-        // admin es el único administrador activo, pero no puede desactivarse a
-        // sí mismo; se prueba con el otro admin intentando desactivarlo.
         $this->actingAs($otroAdmin->fresh())
             ->post("/admin/usuarios/{$admin->id}/activar")
-            ->assertSessionHasErrors('activo');
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
 
         $this->assertTrue($admin->fresh()->activo);
+    }
+
+    /**
+     * Ejercita directamente la rama `ultimoAdminActivo` de UsuarioController
+     * (defensa en profundidad de R-ID-05), que el test HTTP anterior ya no
+     * alcanza porque EnsureUserIsActive expulsa antes al actor desactivado.
+     *
+     * Por HTTP un actor activo con rol admin siempre cuenta como otro
+     * administrador activo, así que esta guarda solo se dispara si quien
+     * invoca el controlador no está contado entre los activos. Aquí se aísla
+     * esa condición saltando solo los middleware de sesión en la petición de
+     * prueba; el resto del flujo HTTP (auth, permiso, ruta y controlador) se
+     * ejecuta igual. El actor es un segundo admin desactivado: el único admin
+     * activo es el objetivo, de modo que la operación debe rechazarse.
+     */
+    public function test_el_controlador_rechaza_desactivar_al_ultimo_admin_activo(): void
+    {
+        $admin = $this->admin();
+        $adminInactivo = $this->admin('admin2@ssosorno.cl');
+        $adminInactivo->update(['activo' => false]);
+
+        $this->actingAs($adminInactivo->fresh())
+            ->withoutMiddleware([EnsureUserIsActive::class, AuthenticateSession::class])
+            ->from('/admin/usuarios')
+            ->post("/admin/usuarios/{$admin->id}/activar")
+            ->assertRedirect('/admin/usuarios')
+            ->assertSessionHasErrors([
+                'activo' => 'Es el último administrador activo: no se puede desactivar.',
+            ]);
+
+        $this->assertTrue($admin->fresh()->activo, 'El último administrador activo debe seguir activo');
     }
 
     public function test_se_puede_desactivar_un_admin_si_queda_otro(): void

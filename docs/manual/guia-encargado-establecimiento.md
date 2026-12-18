@@ -4,7 +4,7 @@
 > Cubre el mes completo, de la creación del envío a la aprobación.
 >
 > En la demo hay **dos** usuarios con este rol: `encargado.hospital@ssosorno.cl` y
-> `encargado.postas@ssosorno.cl`. La clave de ambos es `Portal2026!`.
+> `encargado.postas@ssosorno.cl`. La clave de ambos es la definida en `REM_DEMO_PASSWORD` (portal/.env); no está publicada en el repositorio.
 >
 > Antes de empezar: si el portal no te abre, mira
 > [`levantar-el-servidor.md`](levantar-el-servidor.md).

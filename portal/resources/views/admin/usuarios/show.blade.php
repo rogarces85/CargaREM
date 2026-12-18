@@ -84,7 +84,7 @@
                 <h2 class="text-sm font-semibold">{{ $usuario->activo ? 'Desactivar cuenta' : 'Activar cuenta' }}</h2>
                 <p class="mt-1 text-xs text-muted-foreground">
                     @if ($usuario->activo)
-                        Deja de poder entrar. No se borra nada: su historial se conserva.
+                        Deja de poder entrar y su sesión abierta se cierra en la siguiente petición. No se borra nada: su historial se conserva.
                     @else
                         Vuelve a poder entrar con su contraseña de siempre.
                     @endif
@@ -105,7 +105,7 @@
             <x-ui.card class="p-5">
                 <h2 class="text-sm font-semibold">Resetear contraseña</h2>
                 <p class="mt-1 text-xs text-muted-foreground">
-                    Para cuando la olvidó. Sus sesiones abiertas no se cierran.
+                    Para cuando la olvidó. Sus sesiones abiertas en otros dispositivos se cierran en su siguiente petición.
                 </p>
 
                 @if ($usuario->id === auth()->id())

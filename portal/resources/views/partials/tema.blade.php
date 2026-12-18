@@ -13,7 +13,7 @@
     Se usa una función con try/catch porque `localStorage` lanza en modo privado
     de algunos navegadores, y quedarse sin tema es mejor que quedarse sin página.
 --}}
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (function () {
         try {
             var VALIDAS = ['light', 'dark', 'system'];

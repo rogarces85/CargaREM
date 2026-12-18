@@ -2,7 +2,7 @@
 
 > Para quien revisa la estadística que entregan los establecimientos y la aprueba.
 > En el portal el rol se llama **Equipo REM**; la clave interna sigue siendo `revisor`.
-> Usuario de la demo: `revisor@ssosorno.cl`, clave `Portal2026!`.
+> Usuario de la demo: `revisor@ssosorno.cl`. Su clave es la definida en `REM_DEMO_PASSWORD` (portal/.env); no está publicada en el repositorio.
 >
 > Antes de empezar: si el portal no te abre, mira
 > [`levantar-el-servidor.md`](levantar-el-servidor.md).

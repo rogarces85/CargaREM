@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 /**
  * Datos mínimos para que el portal funcione en L1 (T-F1-30).
@@ -18,7 +19,11 @@ use Illuminate\Support\Facades\Hash;
  * el flujo sin depender de la importación. El catálogo real llega por
  * `catalogos:importar`.
  *
- * Idempotente: correrlo dos veces no duplica nada.
+ * Idempotente: correrlo dos veces no duplica nada ni pisa cuentas existentes.
+ *
+ * Solo corre en local/testing y exige REM_DEMO_PASSWORD (config rem.demo.password).
+ * Fuera de esos entornos no crea datos ni usuarios demo. Una cuenta que ya
+ * existe no se toca: ni contraseña, ni activo, ni roles, ni establecimientos.
  */
 class L1MinimumSeeder extends Seeder
 {
@@ -61,11 +66,18 @@ class L1MinimumSeeder extends Seeder
         ['anio' => 2026, 'mes' => 9, 'estado' => Periodo::ABIERTO],
     ];
 
-    /** Contraseña de los usuarios de prueba. Solo para L1 local. */
-    public const CLAVE = 'Portal2026!';
-
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('L1MinimumSeeder solo corre en local/testing: no se crean datos ni usuarios demo en '.app()->environment().'.');
+
+            return;
+        }
+
+        // Se valida antes de escribir nada: sin contraseña configurada no se
+        // crea ningún usuario (ni a medias) ni se avanza en el resto.
+        $password = $this->passwordDemo();
+
         $servicio = Servicio::updateOrCreate(
             ['codigo' => self::SERVICIO['codigo']],
             [
@@ -142,50 +154,84 @@ class L1MinimumSeeder extends Seeder
             }
         });
 
-        $this->usuarios($establecimientos, $servicio);
+        $this->usuarios($establecimientos, $servicio, $password);
+    }
+
+    /**
+     * Contraseña local de los usuarios demo, sin valor por defecto.
+     *
+     * @throws RuntimeException si REM_DEMO_PASSWORD no está definida o está vacía
+     */
+    private function passwordDemo(): string
+    {
+        $password = config('rem.demo.password');
+
+        if (! is_string($password) || trim($password) === '') {
+            throw new RuntimeException(
+                'Falta REM_DEMO_PASSWORD: defina una contraseña en el .env local (o en el entorno) antes de sembrar los usuarios demo.'
+            );
+        }
+
+        return $password;
     }
 
     /**
      * Los usuarios de prueba pertenecen al Servicio sembrado: sin eso el
      * revisor no vería ningún envío.
      *
+     * `firstOrCreate`: una cuenta existente no se toca (ni contraseña, ni
+     * activo, ni roles, ni establecimientos). Los roles y asignaciones solo se
+     * dan a la cuenta que este seeder acaba de crear.
+     *
      * @param  list<Establecimiento>  $establecimientos
      */
-    private function usuarios(array $establecimientos, Servicio $servicio): void
+    private function usuarios(array $establecimientos, Servicio $servicio, string $password): void
     {
-        $admin = User::updateOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@ssosorno.cl'],
-            ['name' => 'Administrador REM', 'password' => Hash::make(self::CLAVE), 'activo' => true, 'servicio_id' => $servicio->id]
+            ['name' => 'Administrador REM', 'password' => Hash::make($password), 'activo' => true, 'servicio_id' => $servicio->id]
         );
-        $admin->syncRoles(['admin']);
 
-        $revisor = User::updateOrCreate(
+        if ($admin->wasRecentlyCreated) {
+            $admin->syncRoles(['admin']);
+        }
+
+        $revisor = User::firstOrCreate(
             ['email' => 'revisor@ssosorno.cl'],
-            ['name' => 'Equipo REM (demo)', 'password' => Hash::make(self::CLAVE), 'activo' => true, 'servicio_id' => $servicio->id]
+            ['name' => 'Equipo REM (demo)', 'password' => Hash::make($password), 'activo' => true, 'servicio_id' => $servicio->id]
         );
-        $revisor->syncRoles(['revisor']);
 
-        // R-ALC-01 (v3): sin asignación el revisor no ve ningún dato. En la
-        // demo se le asignan los siete establecimientos para que la bandeja
-        // tenga algo; en producción el reparto lo hace el administrador.
-        $revisor->establecimientos()->sync(collect($establecimientos)->pluck('id')->all());
+        if ($revisor->wasRecentlyCreated) {
+            $revisor->syncRoles(['revisor']);
 
-        $encargado1 = User::updateOrCreate(
+            // R-ALC-01 (v3): sin asignación el revisor no ve ningún dato. En la
+            // demo se le asignan los siete establecimientos para que la bandeja
+            // tenga algo; en producción el reparto lo hace el administrador.
+            $revisor->establecimientos()->sync(collect($establecimientos)->pluck('id')->all());
+        }
+
+        $encargado1 = User::firstOrCreate(
             ['email' => 'encargado.hospital@ssosorno.cl'],
-            ['name' => 'Encargado Hospital Base', 'password' => Hash::make(self::CLAVE), 'activo' => true, 'servicio_id' => $servicio->id]
-        );
-        $encargado1->syncRoles(['encargado']);
-        $encargado1->establecimientos()->sync(
-            collect($establecimientos)->take(4)->pluck('id')->all()
+            ['name' => 'Encargado Hospital Base', 'password' => Hash::make($password), 'activo' => true, 'servicio_id' => $servicio->id]
         );
 
-        $encargado2 = User::updateOrCreate(
+        if ($encargado1->wasRecentlyCreated) {
+            $encargado1->syncRoles(['encargado']);
+            $encargado1->establecimientos()->sync(
+                collect($establecimientos)->take(4)->pluck('id')->all()
+            );
+        }
+
+        $encargado2 = User::firstOrCreate(
             ['email' => 'encargado.postas@ssosorno.cl'],
-            ['name' => 'Encargado Postas Rurales', 'password' => Hash::make(self::CLAVE), 'activo' => true, 'servicio_id' => $servicio->id]
+            ['name' => 'Encargado Postas Rurales', 'password' => Hash::make($password), 'activo' => true, 'servicio_id' => $servicio->id]
         );
-        $encargado2->syncRoles(['encargado']);
-        $encargado2->establecimientos()->sync(
-            collect($establecimientos)->slice(4)->pluck('id')->all()
-        );
+
+        if ($encargado2->wasRecentlyCreated) {
+            $encargado2->syncRoles(['encargado']);
+            $encargado2->establecimientos()->sync(
+                collect($establecimientos)->slice(4)->pluck('id')->all()
+            );
+        }
     }
 }

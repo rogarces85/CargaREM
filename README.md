@@ -194,9 +194,17 @@ set REM_CATALOGO_DIR=C:\xampp\_snapshot_m7
 php artisan migrate --seed
 ```
 
+Antes de sembrar, defina `REM_DEMO_PASSWORD` en `portal\.env` (o en el
+entorno) con una contraseña local propia. No hay contraseña por defecto en el
+repositorio: si la variable falta o está vacía, `L1MinimumSeeder` y
+`EquipoRemSeeder` fallan con una excepción clara y no crean usuarios. `iniciar.bat`
+también la exige antes de sembrar y no imprime su valor.
+
 `migrate --seed` crea los usuarios y permisos, el Servicio Osorno `23` y, si
 `REM_CATALOGO_DIR` apunta a la exportación, siembra el catálogo de validación
-(series, establecimientos, plantillas, hojas y diccionario).
+(series, establecimientos, plantillas, hojas y diccionario). Los usuarios demo
+de `L1MinimumSeeder` solo se crean en `local` o `testing`; fuera de esos
+entornos la siembra no crea cuentas.
 
 **4. Restaurar el respaldo (alternativa al paso 3, más rápido)**
 
@@ -216,9 +224,11 @@ iniciar.bat
 ```
 
 Abre `http://127.0.0.1:8000/login`. Usuarios de desarrollo, creados por el
-seeder: `admin@ssosorno.cl`, `revisor@ssosorno.cl`,
-`encargado.hospital@ssosorno.cl` y `encargado.postas@ssosorno.cl`, todos con la
-clave `Portal2026!`.
+seeder en local/testing: `admin@ssosorno.cl`, `revisor@ssosorno.cl`,
+`encargado.hospital@ssosorno.cl` y `encargado.postas@ssosorno.cl`. Su contraseña
+es la que usted defina en `REM_DEMO_PASSWORD`; el repositorio no publica
+ninguna y no existe un valor por defecto. Una cuenta ya existente no se
+modifica al volver a sembrar.
 
 **6. Comprobar**
 
