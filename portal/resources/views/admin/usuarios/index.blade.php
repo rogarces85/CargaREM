@@ -117,7 +117,8 @@
                                     </a>
 
                                     @if ($usuario->id !== auth()->id())
-                                        <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}">
+                                        <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}"
+                                              @if ($usuario->activo) data-confirmar="¿Desactivar la cuenta de {{ $usuario->name }}? Dejará de poder entrar y su sesión abierta se cerrará." @endif>
                                             @csrf
                                             <button type="submit" class="btn {{ $usuario->activo ? 'btn-ghost' : 'btn-secondary' }} btn-sm">
                                                 {{ $usuario->activo ? 'Desactivar' : 'Activar' }}

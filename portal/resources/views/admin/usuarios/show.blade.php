@@ -93,7 +93,8 @@
                 @if ($usuario->id === auth()->id())
                     <p class="mt-3 text-xs text-muted-foreground">No puede desactivar su propia cuenta.</p>
                 @else
-                    <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}" class="mt-3">
+                    <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}" class="mt-3"
+                          @if ($usuario->activo) data-confirmar="¿Desactivar la cuenta de {{ $usuario->name }}? Dejará de poder entrar y su sesión abierta se cerrará." @endif>
                         @csrf
                         <button type="submit" class="btn {{ $usuario->activo ? 'btn-danger' : 'btn-primary' }} btn-sm">
                             {{ $usuario->activo ? 'Desactivar' : 'Activar' }}
@@ -113,7 +114,8 @@
                         La suya se cambia en <a href="{{ route('perfil.edit') }}" class="link">Mi cuenta</a>.
                     </p>
                 @else
-                    <form method="POST" action="{{ route('admin.usuarios.clave', $usuario) }}" class="mt-3 space-y-3">
+                    <form method="POST" action="{{ route('admin.usuarios.clave', $usuario) }}" class="mt-3 space-y-3"
+                          data-confirmar="¿Cambiar la contraseña de {{ $usuario->name }}? Sus sesiones abiertas se cerrarán.">
                         @csrf
                         <x-ui.field nombre="password" etiqueta="Contraseña nueva" :error="$errors->first('password')" requerido>
                             <input type="password" name="password" id="password" class="input" minlength="12" required>

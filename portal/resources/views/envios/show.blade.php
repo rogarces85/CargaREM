@@ -322,7 +322,8 @@
                 {{-- Reapertura (RF-044.2, D-043). Solo sobre un envío aprobado y con
                      permiso: la operación deshace una aprobación y por eso pide motivo. --}}
                 @can('reabrir', $envio)
-                    <form method="POST" action="{{ route('revision.reabrir', $envio) }}" class="mt-4 space-y-3 border-t border-border pt-4">
+                    <form method="POST" action="{{ route('revision.reabrir', $envio) }}" class="mt-4 space-y-3 border-t border-border pt-4"
+                          data-confirmar="¿Reabrir el envío? Volverá a «Observado» y el establecimiento deberá subir una corrección.">
                         @csrf
 
                         <p class="text-sm">

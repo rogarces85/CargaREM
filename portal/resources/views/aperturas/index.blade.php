@@ -208,7 +208,8 @@
                                 @endif
 
                                 @if ($esAdmin && $apertura->estado === \App\Models\Apertura::APROBADA)
-                                    <form method="POST" action="{{ route('aperturas.anular', $apertura) }}" class="mt-1 inline-flex items-center gap-1">
+                                    <form method="POST" action="{{ route('aperturas.anular', $apertura) }}" class="mt-1 inline-flex items-center gap-1"
+                                          data-confirmar="¿Anular esta apertura de plazo? El establecimiento ya no podrá cargar fuera de plazo con ella.">
                                         @csrf
                                         {{-- VIS-03: el placeholder no es una etiqueta. El label
                                              sr-only da nombre accesible al campo y el for lo asocia. --}}
