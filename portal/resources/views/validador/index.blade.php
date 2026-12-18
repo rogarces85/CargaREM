@@ -49,7 +49,9 @@
                     (código de 6 dígitos, serie y mes). La serie P se informa en 06 y 12.
                 </p>
 
+                {{-- VIS-18: mismo estado de carga que la subida de Envíos. --}}
                 <form method="POST" action="{{ route('validador.store') }}" enctype="multipart/form-data"
+                      data-formulario-carga data-estado-cargando="Enviando…"
                       class="mt-4 grid gap-4 sm:grid-cols-[2fr_auto] sm:items-end">
                     @csrf
 
@@ -59,9 +61,10 @@
                     </x-ui.field>
 
                     <button type="submit" class="btn btn-primary h-10">
-                        <x-ui.icon name="shield-check" class="size-4" />
-                        Revisar
+                        <x-ui.icon name="shield-check" class="size-4" aria-hidden="true" />
+                        <span data-texto-boton>Revisar</span>
                     </button>
+                    <p role="status" aria-live="polite" data-estado-formulario class="sr-only"></p>
                 </form>
             </x-ui.card>
         @endif

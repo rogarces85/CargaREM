@@ -92,7 +92,10 @@
                     Máximo {{ config('rem.archivos.max_kb') }} KB por archivo.
                 </p>
 
+                {{-- VIS-18: `ui/submit.js` marca aria-busy, deshabilita el botón y anuncia
+                     «Enviando…» solo cuando el navegador ya validó y dispara submit. --}}
                 <form method="POST" action="{{ route('envios.subir', $envio) }}" enctype="multipart/form-data"
+                      data-formulario-carga data-estado-cargando="Enviando…"
                       class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_auto] lg:items-end">
                     @csrf
 
@@ -115,9 +118,10 @@
                     </x-ui.field>
 
                     <button type="submit" class="btn btn-primary h-10">
-                        <x-ui.icon name="upload" class="size-4" />
-                        Subir y validar
+                        <x-ui.icon name="upload" class="size-4" aria-hidden="true" />
+                        <span data-texto-boton>Subir y validar</span>
                     </button>
+                    <p role="status" aria-live="polite" data-estado-formulario class="sr-only"></p>
                 </form>
             </x-ui.card>
         @endif
