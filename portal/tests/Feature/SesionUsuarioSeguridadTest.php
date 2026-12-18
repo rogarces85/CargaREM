@@ -514,6 +514,179 @@ class SesionUsuarioSeguridadTest extends TestCase
     }
 
     /**
+     * B1-R: una cookie «recordarme» legada que sobrevivió al ciclo
+     * activo false→true del código viejo (sin rotar token ni versión) no puede
+     * seguir siendo válida después de la migración de rotación.
+     */
+    public function test_b1r_una_cookie_recordarme_legada_deja_de_autenticar_tras_la_migracion_de_rotacion(): void
+    {
+        $usuario = $this->crearUsuario('legado.recordarme@ssosorno.cl', 'ClaveUsuarioLarga123', 'encargado');
+
+        $tokenLegado = str_repeat('L', 60);
+        DB::table('users')->where('id', $usuario->id)->update(['remember_token' => $tokenLegado]);
+
+        // Login real con «recordarme»: emite la cookie con el token legado.
+        $jarRecordar = $this->iniciarSesion($usuario->fresh(), 'ClaveUsuarioLarga123', true);
+        $this->assertArrayHasKey($this->nombreRecaller, $jarRecordar);
+
+        $soloRecorderViejo = [$this->nombreRecaller => $jarRecordar[$this->nombreRecaller]];
+
+        // Ciclo bajo el código viejo: activo false→true con query builder, sin
+        // eventos Eloquent, sin rotar remember_token y sin tocar session_version.
+        DB::table('users')->where('id', $usuario->id)->update(['activo' => false]);
+        DB::table('users')->where('id', $usuario->id)->update(['activo' => true]);
+
+        $filaLegada = DB::table('users')->where('id', $usuario->id)->first();
+        $this->assertNotNull($filaLegada);
+        $this->assertSame($tokenLegado, $filaLegada->remember_token, 'El código viejo no rotaba el token');
+        $this->assertSame(0, (int) $filaLegada->session_version);
+        $this->assertSame(1, (int) $filaLegada->activo);
+
+        // Antes de la rotación, la cookie vieja SÍ autentica como login fresco
+        // por recaller (es el agujero B1-R que la migración debe cerrar).
+        $antes = $this->peticion('GET', '/perfil', [], $soloRecorderViejo);
+        $antes->assertOk()->assertSee('legado.recordarme@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        $actualizadoAntes = DB::table('users')->where('id', $usuario->id)->value('updated_at');
+        $versionAntes = (int) DB::table('users')->where('id', $usuario->id)->value('session_version');
+
+        // Se ejecuta el up() real de la migración de rotación.
+        $migracion = $this->cargarMigracionRotacionRemember();
+        $migracion->up();
+
+        $filaRotada = DB::table('users')->where('id', $usuario->id)->first();
+        $this->assertNotNull($filaRotada);
+        $this->assertNotSame($tokenLegado, $filaRotada->remember_token, 'El token legado debe quedar invalidado');
+        $this->assertIsString($filaRotada->remember_token);
+        $this->assertSame(60, strlen($filaRotada->remember_token));
+        $this->assertSame($versionAntes, (int) $filaRotada->session_version, 'La rotación no toca session_version');
+        $this->assertSame($actualizadoAntes, $filaRotada->updated_at, 'La rotación no toca updated_at');
+        $this->assertSame(1, (int) $filaRotada->activo);
+
+        // La misma cookie «recordarme» antigua ya no autentica: el token viejo
+        // no casa con users.remember_token y la petición redirige al login.
+        $despues = $this->peticion('GET', '/perfil', [], $soloRecorderViejo);
+        $despues->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // Un login nuevo con «recordarme» tras la rotación funciona y estampa
+        // la versión de sesión actual.
+        $jarNuevo = $this->iniciarSesion($usuario->fresh(), 'ClaveUsuarioLarga123', true);
+        $this->assertArrayHasKey($this->nombreRecaller, $jarNuevo);
+
+        $datosNuevos = $this->datosSesion($jarNuevo);
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datosNuevos);
+        $this->assertSame(
+            (int) $filaRotada->session_version,
+            $datosNuevos['auth_session_version'] ?? null,
+            'El login nuevo con «recordarme» debe estampar la versión al salir'
+        );
+
+        $this->peticion('GET', '/perfil', [], $jarNuevo)
+            ->assertOk()
+            ->assertSee('legado.recordarme@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        // También desde cero con solo la cookie «recordarme» nueva.
+        $soloRecorderNuevo = [$this->nombreRecaller => $jarNuevo[$this->nombreRecaller]];
+        $respuestaNueva = $this->peticion('GET', '/perfil', [], $soloRecorderNuevo);
+        $respuestaNueva->assertOk()->assertSee('legado.recordarme@ssosorno.cl');
+        $this->assertAuthenticatedAs($usuario->fresh());
+
+        $this->actualizarCookies($respuestaNueva, $soloRecorderNuevo);
+        $datosRecallerNuevo = $this->datosSesion($soloRecorderNuevo);
+        $this->assertArrayHasKey($this->nombreAutenticacion, $datosRecallerNuevo);
+        $this->assertSame(
+            (int) $filaRotada->session_version,
+            $datosRecallerNuevo['auth_session_version'] ?? null,
+            'El inicio por la cookie «recordarme» nueva debe estampar la versión al salir'
+        );
+    }
+
+    public function test_la_migracion_rota_todos_los_remember_token_no_nulos_sin_tocar_otras_columnas(): void
+    {
+        $usuarios = [];
+
+        foreach (['rotar.uno@ssosorno.cl', 'rotar.dos@ssosorno.cl', 'nulo@ssosorno.cl', 'vacio@ssosorno.cl'] as $email) {
+            $usuarios[$email] = User::factory()->create(['email' => $email]);
+        }
+
+        $di = $usuarios['rotar.uno@ssosorno.cl']->id;
+        $dd = $usuarios['rotar.dos@ssosorno.cl']->id;
+        $dn = $usuarios['nulo@ssosorno.cl']->id;
+        $dv = $usuarios['vacio@ssosorno.cl']->id;
+
+        $actualizadoViejo = '2026-01-02 03:04:05';
+
+        DB::table('users')->where('id', $di)->update(['remember_token' => 'token-legado-uno', 'session_version' => 3, 'updated_at' => $actualizadoViejo]);
+        DB::table('users')->where('id', $dd)->update(['remember_token' => str_repeat('Z', 60), 'session_version' => 7, 'updated_at' => $actualizadoViejo]);
+        DB::table('users')->where('id', $dn)->update(['remember_token' => null, 'session_version' => 2, 'updated_at' => $actualizadoViejo]);
+        DB::table('users')->where('id', $dv)->update(['remember_token' => '', 'session_version' => 5, 'updated_at' => $actualizadoViejo]);
+
+        $antes = DB::table('users')->whereIn('id', [$di, $dd, $dn, $dv])->get()->keyBy('id');
+
+        $migracion = $this->cargarMigracionRotacionRemember();
+        $migracion->up();
+
+        $despues = DB::table('users')->whereIn('id', [$di, $dd, $dn, $dv])->get()->keyBy('id');
+
+        $nuevosNoNulos = [];
+
+        foreach ([$di, $dd, $dn, $dv] as $id) {
+            $this->assertSame(
+                (int) $antes[$id]->session_version,
+                (int) $despues[$id]->session_version,
+                'session_version no debe cambiar'
+            );
+            $this->assertSame(
+                $antes[$id]->updated_at,
+                $despues[$id]->updated_at,
+                'updated_at no debe cambiar'
+            );
+        }
+
+        // No nulos (incluido el string vacío): todos pasan a token aleatorio de 60.
+        foreach ([$di, $dd, $dv] as $id) {
+            $tokenNuevo = $despues[$id]->remember_token;
+
+            $this->assertIsString($tokenNuevo);
+            $this->assertSame(60, strlen($tokenNuevo));
+            $this->assertNotSame($antes[$id]->remember_token, $tokenNuevo);
+            $this->assertArrayNotHasKey($tokenNuevo, $nuevosNoNulos, 'Cada usuario debe recibir un token distinto');
+
+            $nuevosNoNulos[$tokenNuevo] = true;
+        }
+
+        $this->assertCount(3, $nuevosNoNulos);
+
+        // Un token nulo puede seguir nulo.
+        $this->assertNull($despues[$dn]->remember_token);
+
+        // down() es no-op seguro: no restaura tokens viejos ni reactiva cookies.
+        $migracion->down();
+
+        $trasDown = DB::table('users')->whereIn('id', [$di, $dd, $dn, $dv])->get()->keyBy('id');
+
+        foreach ([$di, $dd, $dv] as $id) {
+            $this->assertSame($despues[$id]->remember_token, $trasDown[$id]->remember_token);
+        }
+
+        $this->assertNull($trasDown[$dn]->remember_token);
+    }
+
+    private function cargarMigracionRotacionRemember(): object
+    {
+        $migracion = require database_path('migrations/2026_12_18_000001_rota_remember_token_legados.php');
+
+        $this->assertIsObject($migracion);
+        $this->assertTrue(method_exists($migracion, 'up'));
+        $this->assertTrue(method_exists($migracion, 'down'));
+
+        return $migracion;
+    }
+
+    /**
      * Lee el archivo de sesión real del cliente (driver file temporal).
      *
      * @param  array<string, string>  $jar
