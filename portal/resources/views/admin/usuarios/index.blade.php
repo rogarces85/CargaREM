@@ -84,7 +84,7 @@
                         <tr>
                             <td>
                                 <a href="{{ route('admin.usuarios.show', $usuario) }}"
-                                   class="font-medium underline-offset-2 hover:underline">{{ $usuario->name }}</a>
+                                   class="link font-medium">{{ $usuario->name }}</a>
                                 <span class="block text-xs text-muted-foreground">{{ $usuario->email }}</span>
                             </td>
 

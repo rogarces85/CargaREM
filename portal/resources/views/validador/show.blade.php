@@ -202,8 +202,11 @@
                     <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Estado">
                         @foreach (\App\Validador\FiltroResultados::ESTADOS as $estado)
                             @php $activo = in_array($estado, $filtro->estados, true); @endphp
+                            {{-- VIS-09: son enlaces que navegan a la URL filtrada, no
+                                 botones interruptores. `aria-pressed` no es válido en
+                                 role=link; el filtro activo se anuncia con aria-current. --}}
                             <a href="{{ route('validador.show', array_merge([$ejecucion], $filtro->conEstado($estado)->aConsulta())) }}"
-                               aria-pressed="{{ $activo ? 'true' : 'false' }}"
+                               @if ($activo) aria-current="true" @endif
                                class="btn btn-sm {{ $activo ? 'btn-primary' : 'btn-ghost' }}">
                                 {{ ['HALLAZGO' => 'No cumple', 'CUMPLE' => 'Cumple', 'OMITIDA' => 'No aplica', 'ERROR_TECNICO' => 'Fuera de rango'][$estado] }}
                             </a>
@@ -214,7 +217,7 @@
                         @foreach (\App\Validador\FiltroResultados::SEVERIDADES as $severidad)
                             @php $activo = in_array($severidad, $filtro->severidades, true); @endphp
                             <a href="{{ route('validador.show', array_merge([$ejecucion], $filtro->conSeveridad($severidad)->aConsulta())) }}"
-                               aria-pressed="{{ $activo ? 'true' : 'false' }}"
+                               @if ($activo) aria-current="true" @endif
                                class="btn btn-sm {{ $activo ? 'btn-primary' : 'btn-ghost' }}">
                                 {{ ['ERROR' => 'Error', 'REVISAR' => 'Por revisar', 'INDICADOR' => 'Indicador'][$severidad] }}
                             </a>
@@ -260,8 +263,9 @@
 
                                                 <td class="whitespace-nowrap">
                                                     {{-- La regla es el enlace: es lo que identifica la fila. --}}
+                                                    {{-- VIS-24: el enlace de la regla se subraya siempre, no solo al pasar el puntero. --}}
                                                     <a href="{{ route('validador.show', array_merge([$ejecucion], $filtro->conDetalle($r['regla'] ?? null)->aConsulta())) }}#detalle"
-                                                       class="font-mono text-xs underline-offset-2 hover:underline"
+                                                       class="link font-mono text-xs"
                                                        @if ($abierto) aria-current="true" @endif>
                                                         {{ $r['regla'] ?? '—' }}
                                                     </a>
