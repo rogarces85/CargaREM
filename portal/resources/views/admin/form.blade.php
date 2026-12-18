@@ -32,12 +32,13 @@
                                 <label for="{{ $nombre }}" class="flex cursor-pointer items-center gap-2 text-sm">
                                     <input type="checkbox" name="{{ $nombre }}" id="{{ $nombre }}" value="1"
                                            class="check"
+                                           @if ($error) aria-invalid="true" aria-describedby="{{ $nombre }}-error" @endif
                                            @checked(old($nombre, $registro?->{$nombre} ?? true))>
                                     {{ $campo['label'] }}
                                 </label>
 
                                 @if ($error)
-                                    <p class="campo-error">
+                                    <p id="{{ $nombre }}-error" class="campo-error">
                                         <x-ui.icon name="circle-exclamation-point" class="mt-px size-3.5 shrink-0" />
                                         <span>{{ $error }}</span>
                                     </p>

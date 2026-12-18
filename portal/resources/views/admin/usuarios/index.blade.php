@@ -84,7 +84,7 @@
                         <tr>
                             <td>
                                 <a href="{{ route('admin.usuarios.show', $usuario) }}"
-                                   class="font-medium underline-offset-2 hover:underline">{{ $usuario->name }}</a>
+                                   class="link font-medium">{{ $usuario->name }}</a>
                                 <span class="block text-xs text-muted-foreground">{{ $usuario->email }}</span>
                             </td>
 
@@ -117,7 +117,8 @@
                                     </a>
 
                                     @if ($usuario->id !== auth()->id())
-                                        <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}">
+                                        <form method="POST" action="{{ route('admin.usuarios.alternar', $usuario) }}"
+                                              @if ($usuario->activo) data-confirmar="¿Desactivar la cuenta de {{ $usuario->name }}? Dejará de poder entrar y su sesión abierta se cerrará." @endif>
                                             @csrf
                                             <button type="submit" class="btn {{ $usuario->activo ? 'btn-ghost' : 'btn-secondary' }} btn-sm">
                                                 {{ $usuario->activo ? 'Desactivar' : 'Activar' }}

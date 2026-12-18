@@ -13,7 +13,7 @@
 --}}
 @php
     $tamanos = [
-        'sm' => 'size-7 text-[10px]',
+        'sm' => 'size-7 text-micro',
         'md' => 'size-8 text-xs',
         'lg' => 'size-11 text-sm',
     ];

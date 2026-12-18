@@ -37,7 +37,7 @@
                     <span class="inline-flex items-center gap-1.5">
                         <x-ui.icon name="calendar-days" class="size-4" />
                         Feriados
-                        <span class="rounded-full bg-muted px-1.5 text-[11px] tabular text-muted-foreground">{{ $feriados->count() }}</span>
+                        <span class="rounded-full bg-muted px-1.5 text-micro tabular text-muted-foreground">{{ $feriados->count() }}</span>
                     </span>
                 </a>
             </nav>

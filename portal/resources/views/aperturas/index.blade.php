@@ -208,9 +208,13 @@
                                 @endif
 
                                 @if ($esAdmin && $apertura->estado === \App\Models\Apertura::APROBADA)
-                                    <form method="POST" action="{{ route('aperturas.anular', $apertura) }}" class="mt-1 inline-flex items-center gap-1">
+                                    <form method="POST" action="{{ route('aperturas.anular', $apertura) }}" class="mt-1 inline-flex items-center gap-1"
+                                          data-confirmar="¿Anular esta apertura de plazo? El establecimiento ya no podrá cargar fuera de plazo con ella.">
                                         @csrf
-                                        <input type="text" name="motivo" required minlength="10" maxlength="500"
+                                        {{-- VIS-03: el placeholder no es una etiqueta. El label
+                                             sr-only da nombre accesible al campo y el for lo asocia. --}}
+                                        <label for="motivo-anular-{{ $apertura->id }}" class="sr-only">Motivo de la anulación</label>
+                                        <input type="text" name="motivo" id="motivo-anular-{{ $apertura->id }}" required minlength="10" maxlength="500"
                                                placeholder="Motivo de la anulación" class="input h-8 w-40 text-xs">
                                         <button type="submit" class="btn btn-ghost btn-sm">Anular</button>
                                     </form>

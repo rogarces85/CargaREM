@@ -47,7 +47,9 @@
     $detalle = $seleccionado;
 @endphp
 
-<aside class="card p-5" aria-label="Detalle del resultado seleccionado">
+{{-- VIS-06: no existe una clase `.card` en el CSS. Se replican las utilidades
+     de x-ui.card sin cambiar el elemento semántico `aside` (es una región). --}}
+<aside class="rounded-xl border border-border bg-card p-5" aria-label="Detalle del resultado seleccionado">
     {{-- Encabezado: regla, estado y cierre. --}}
     <div class="flex items-start justify-between gap-3 border-b border-border pb-3">
         <div class="min-w-0">

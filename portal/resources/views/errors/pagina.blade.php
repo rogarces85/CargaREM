@@ -26,7 +26,9 @@
         <x-ui.icon :name="$icono" class="size-6 text-muted-foreground" />
     </span>
 
-    <p class="mt-6 text-6xl font-bold tabular tracking-tight text-muted-foreground/40">{{ $codigo }}</p>
+    {{-- VIS-19: el código va a opacidad plena. Al 40 % no llegaba a 3:1 ni como
+         texto grande; con `--muted-foreground` supera 5:1 sobre el fondo. --}}
+    <p class="mt-6 text-6xl font-bold tabular tracking-tight text-muted-foreground">{{ $codigo }}</p>
 
     <h1 class="mt-2 text-xl font-semibold">{{ $titulo }}</h1>
     <p class="mt-2 max-w-md text-sm text-muted-foreground">{{ $mensaje }}</p>

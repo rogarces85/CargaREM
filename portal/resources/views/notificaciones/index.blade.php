@@ -81,8 +81,13 @@
                                         <x-ui.badge tono="info" :punto="false">Serie suelta</x-ui.badge>
                                     @endif
 
+                                    {{-- VIS-11: estado visible y anunciado, no solo un punto o
+                                         un tinte de fondo. El punto queda decorativo. --}}
                                     @unless ($leido)
-                                        <span class="size-1.5 rounded-full bg-primary" aria-label="Sin leer"></span>
+                                        <span class="inline-flex items-center gap-1 text-micro font-medium text-primary">
+                                            <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                                            Sin leer
+                                        </span>
                                     @endunless
                                 </span>
 
@@ -90,7 +95,7 @@
                                     {{ $aviso->data['mensaje'] ?? '' }}
                                 </span>
 
-                                <span class="mt-1 block text-[11px] text-muted-foreground">
+                                <span class="mt-1 block text-micro text-muted-foreground">
                                     {{ $aviso->data['periodo'] ?? '' }}
                                     @if (! empty($aviso->data['establecimiento']))
                                         · {{ $aviso->data['establecimiento'] }}

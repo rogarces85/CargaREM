@@ -24,13 +24,16 @@
 <aside id="menu-lateral" data-sidebar class="fixed inset-y-0 start-0 z-50 flex flex-col border-e border-sidebar-border bg-sidebar">
 
     <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border px-4">
-        <a href="{{ route('panel') }}" data-brand-link class="flex items-center gap-2.5">
+        {{-- VIS-01: al colapsar el riel se oculta la marca escrita; el enlace
+             conserva nombre accesible y tooltip propios. --}}
+        <a href="{{ route('panel') }}" data-brand-link class="flex items-center gap-2.5"
+           aria-label="Portal REM — Estadística" title="Portal REM — Estadística">
             <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary">
                 <x-ui.icon name="activity" class="size-4 text-sidebar-primary-foreground" />
             </span>
             <span data-brand-text class="flex flex-col leading-none">
                 <span class="text-sm font-bold tracking-tight text-sidebar-foreground">Portal REM</span>
-                <span class="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/70">Estadística</span>
+                <span class="text-micro font-medium uppercase tracking-widest text-sidebar-foreground/70">Estadística</span>
             </span>
         </a>
 
@@ -51,6 +54,7 @@
         aria-expanded="true"
         aria-controls="menu-lateral"
         aria-label="Colapsar la barra lateral"
+        title="Colapsar la barra lateral"
         class="absolute -end-3 top-[4.5rem] z-50 hidden size-6 items-center justify-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground/70 shadow-sm transition-colors hover:text-sidebar-foreground lg:flex"
     >
         <x-ui.icon name="chevrons-left" class="size-3.5" />
@@ -59,7 +63,7 @@
     <nav data-nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Menú principal">
 
         <div>
-            <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">General</p>
+            <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">General</p>
             <ul class="space-y-0.5">
                 <li>
                     <x-ui.nav-link :href="route('panel')" icono="layout-dashboard" :activo="request()->routeIs('panel')">Panel</x-ui.nav-link>
@@ -69,7 +73,7 @@
 
         @canany(['envios.ver.propio', 'envios.ver.ss'])
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Operación</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Operación</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('envios.index')" icono="file-up" :activo="request()->routeIs('envios.*')">Envíos</x-ui.nav-link>
@@ -91,7 +95,7 @@
         {{-- Aperturas de plazo (RF-043): el encargado pide, el administrador resuelve. --}}
         @canany(['aperturas.solicitar', 'aperturas.resolver'])
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Plazos</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Plazos</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('aperturas.index')" icono="calendar-plus" :activo="request()->routeIs('aperturas.*')">
@@ -105,7 +109,7 @@
         {{-- Validador (RF-040): para todos los usuarios, aislado del flujo. --}}
         @can('validador.usar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Calidad</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Calidad</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('validador.index')" icono="shield-check" :activo="request()->routeIs('validador.*')">Validador</x-ui.nav-link>
@@ -116,7 +120,7 @@
 
         @can('catalogos.gestionar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Administración</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Administración</p>
                 <ul class="space-y-0.5">
                     {{-- Servicios y establecimientos son un solo módulo: se entra por
                          el servicio y sus establecimientos viven dentro (M1). --}}
@@ -143,7 +147,7 @@
         @endcan
         @can('usuarios.gestionar')
             <div>
-                <p data-nav-group-label class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/70">Usuarios</p>
+                <p data-nav-group-label class="px-3 pb-1.5 text-micro font-semibold uppercase tracking-widest text-sidebar-foreground/70">Usuarios</p>
                 <ul class="space-y-0.5">
                     <li>
                         <x-ui.nav-link :href="route('admin.usuarios.index')" icono="users" :activo="request()->routeIs('admin.usuarios.*')">Usuarios</x-ui.nav-link>
@@ -191,14 +195,18 @@
 
             {{-- Cuenta --}}
             <details class="group relative ms-1">
+                {{-- VIS-14: sin `aria-label="Mi cuenta"`, que reemplazaba el nombre
+                     visible (WCAG 2.5.3). En escritorio el nombre accesible sale del
+                     nombre y rol visibles; en móvil esos textos están ocultos, así que
+                     un sr-only aporta el nombre real y el propósito del botón. --}}
                 <summary
                     class="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
-                    aria-label="Mi cuenta"
                 >
+                    <span class="sr-only sm:hidden">Mi cuenta: {{ auth()->user()->name }}, {{ \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first()) }}</span>
                     <x-ui.avatar :texto="auth()->user()->name" tamano="md" />
                     <span data-user-meta class="hidden min-w-0 sm:block">
                         <span class="block max-w-[10rem] truncate text-sm font-medium leading-tight">{{ auth()->user()->name }}</span>
-                        <span class="block text-[11px] leading-tight text-muted-foreground">{{ \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first()) }}</span>
+                        <span class="block text-micro leading-tight text-muted-foreground">{{ \App\Support\RolUi::etiqueta(auth()->user()->getRoleNames()->first()) }}</span>
                     </span>
                     <x-ui.icon name="chevron-down" class="size-3.5 shrink-0 text-muted-foreground" />
                 </summary>

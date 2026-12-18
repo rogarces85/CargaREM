@@ -85,7 +85,7 @@
                             <td>
                                 {{-- NOT NULL en la columna: `servicio` no puede ser null. --}}
                                 <a href="{{ route('admin.servicios.establecimientos.index', $fila->servicio) }}"
-                                   class="transition-colors hover:text-foreground">{{ $fila->servicio->nombre }}</a>
+                                   class="link">{{ $fila->servicio->nombre }}</a>
                             </td>
                             <td>{{ $fila->tipo ?? '—' }}</td>
                             <td>

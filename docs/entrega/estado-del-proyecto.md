@@ -91,8 +91,8 @@ Después: [`docs/operacion/como-probar.md`](../operacion/como-probar.md).
 
 ## Números
 
-- **En local, con fixtures de paridad:** 662 tests, 2358 aserciones y 0 fallos (medido el 2026-12-18 tras H4; PHPUnit 12.5.50, PHP 8.6.0 y MariaDB 13.1.2).
-- **En CI, sin fixtures de paridad:** proyección de 662 tests, 2351 aserciones y 4 omitidos (`ParidadValidadorTest`; 2358 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H4, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8.
+- **En local, con fixtures de paridad:** 670 tests, 2426 aserciones y 0 fallos (medido el 2026-12-18 tras H5; PHPUnit 12.5.50, PHP 8.6.0 y MariaDB 13.1.2).
+- **En CI, sin fixtures de paridad:** proyección de 670 tests, 2419 aserciones y 4 omitidos (`ParidadValidadorTest`; 2426 − 7 aserciones de paridad), pendiente de confirmar en el primer run tras publicar H5, con PHP 8.6 (setup-php resolvió 8.6.1 al 2026-12-18) y MySQL 8.
 - **3 roles y 20 permisos.**
 - **185.526 prestaciones** en el catálogo del Minsal sembrado.
 - Bandeja con 100 envíos: **0,72 s**. Matriz 30×7: **0,31 s**.

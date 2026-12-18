@@ -15,7 +15,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Galería del sistema visual · {{ config('app.name') }}</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 16h4l2-5 3 10 2-5h5' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7875'/%3E%3Cpath d='M8 16h4l2-5 3 10 2-5h5' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -155,7 +155,7 @@
                             <span class="size-1.5 rounded-full {{ $estado['punto'] }}"></span>
                             {{ $estado['etiqueta'] }}
                         </span>
-                        <p class="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">{{ $estado['origen'] }}</p>
+                        <p class="mt-3 font-mono text-micro leading-relaxed text-muted-foreground">{{ $estado['origen'] }}</p>
                     </div>
                 @endforeach
             </div>

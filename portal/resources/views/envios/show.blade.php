@@ -92,7 +92,10 @@
                     Máximo {{ config('rem.archivos.max_kb') }} KB por archivo.
                 </p>
 
+                {{-- VIS-18: `ui/submit.js` marca aria-busy, deshabilita el botón y anuncia
+                     «Enviando…» solo cuando el navegador ya validó y dispara submit. --}}
                 <form method="POST" action="{{ route('envios.subir', $envio) }}" enctype="multipart/form-data"
+                      data-formulario-carga data-estado-cargando="Enviando…"
                       class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_auto] lg:items-end">
                     @csrf
 
@@ -115,9 +118,10 @@
                     </x-ui.field>
 
                     <button type="submit" class="btn btn-primary h-10">
-                        <x-ui.icon name="upload" class="size-4" />
-                        Subir y validar
+                        <x-ui.icon name="upload" class="size-4" aria-hidden="true" />
+                        <span data-texto-boton>Subir y validar</span>
                     </button>
+                    <p role="status" aria-live="polite" data-estado-formulario class="sr-only"></p>
                 </form>
             </x-ui.card>
         @endif
@@ -212,7 +216,7 @@
                         @foreach ($envio->validaciones->sortBy('etapa') as $hallazgo)
                             <tr>
                                 <td class="text-muted-foreground">{{ $hallazgo->etapa }}</td>
-                                <td><code class="rounded bg-muted px-1 py-0.5 text-[11px]">{{ $hallazgo->codigo }}</code></td>
+                                <td><code class="rounded bg-muted px-1 py-0.5 text-micro">{{ $hallazgo->codigo }}</code></td>
                                 <td><x-ui.estado :valor="$hallazgo->severidad" /></td>
                                 <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->hoja ?? '—' }}</td>
                                 <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->celda ?? '—' }}</td>
@@ -224,7 +228,7 @@
                             @foreach ($archivo->validaciones->sortBy('etapa') as $hallazgo)
                                 <tr>
                                     <td class="text-muted-foreground">{{ $hallazgo->etapa }}</td>
-                                    <td><code class="rounded bg-muted px-1 py-0.5 text-[11px]">{{ $hallazgo->codigo }}</code></td>
+                                    <td><code class="rounded bg-muted px-1 py-0.5 text-micro">{{ $hallazgo->codigo }}</code></td>
                                     <td><x-ui.estado :valor="$hallazgo->severidad" /></td>
                                     <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->hoja ?? '—' }}</td>
                                     <td class="hidden text-muted-foreground sm:table-cell">{{ $hallazgo->celda ?? '—' }}</td>
@@ -318,7 +322,8 @@
                 {{-- Reapertura (RF-044.2, D-043). Solo sobre un envío aprobado y con
                      permiso: la operación deshace una aprobación y por eso pide motivo. --}}
                 @can('reabrir', $envio)
-                    <form method="POST" action="{{ route('revision.reabrir', $envio) }}" class="mt-4 space-y-3 border-t border-border pt-4">
+                    <form method="POST" action="{{ route('revision.reabrir', $envio) }}" class="mt-4 space-y-3 border-t border-border pt-4"
+                          data-confirmar="¿Reabrir el envío? Volverá a «Observado» y el establecimiento deberá subir una corrección.">
                         @csrf
 
                         <p class="text-sm">

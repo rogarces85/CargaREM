@@ -27,7 +27,16 @@
                 </thead>
                 <tbody>
                     @foreach ($series as $serie)
-                        @php $actual = $actuales->get($serie->id); @endphp
+                        @php
+                            $actual = $actuales->get($serie->id);
+
+                            // VIS-07: esta tabla no usa x-ui.field, así que cada control
+                            // recibe aquí su error en línea y sus atributos ARIA. Los ids
+                            // son únicos por serie y los mensajes resuelven el mismo id.
+                            $errorObligatoria = $errors->first("series.{$serie->id}.obligatoria");
+                            $errorDesde = $errors->first("series.{$serie->id}.vigente_desde");
+                            $errorHasta = $errors->first("series.{$serie->id}.vigente_hasta");
+                        @endphp
                         <tr>
                             <td>
                                 <span class="block font-medium">{{ $serie->codigo }}</span>
@@ -42,8 +51,15 @@
                                     value="1"
                                     class="check"
                                     aria-label="Exigir la serie {{ $serie->codigo }}"
+                                    @if ($errorObligatoria) aria-invalid="true" aria-describedby="matriz-error-{{ $serie->id }}-obligatoria" @endif
                                     @checked(old("series.{$serie->id}.obligatoria", $actual?->obligatoria))
                                 >
+                                @if ($errorObligatoria)
+                                    <p id="matriz-error-{{ $serie->id }}-obligatoria" class="campo-error justify-center">
+                                        <x-ui.icon name="circle-exclamation-point" class="mt-px size-3.5 shrink-0" />
+                                        <span>{{ $errorObligatoria }}</span>
+                                    </p>
+                                @endif
                             </td>
 
                             <td>
@@ -53,7 +69,14 @@
                                     value="{{ old("series.{$serie->id}.vigente_desde", $actual?->vigente_desde) }}"
                                     class="input py-1 text-xs"
                                     aria-label="Vigente desde, serie {{ $serie->codigo }}"
+                                    @if ($errorDesde) aria-invalid="true" aria-describedby="matriz-error-{{ $serie->id }}-vigente-desde" @endif
                                 >
+                                @if ($errorDesde)
+                                    <p id="matriz-error-{{ $serie->id }}-vigente-desde" class="campo-error">
+                                        <x-ui.icon name="circle-exclamation-point" class="mt-px size-3.5 shrink-0" />
+                                        <span>{{ $errorDesde }}</span>
+                                    </p>
+                                @endif
                             </td>
 
                             <td>
@@ -63,7 +86,14 @@
                                     value="{{ old("series.{$serie->id}.vigente_hasta", $actual?->vigente_hasta) }}"
                                     class="input py-1 text-xs"
                                     aria-label="Vigente hasta, serie {{ $serie->codigo }}"
+                                    @if ($errorHasta) aria-invalid="true" aria-describedby="matriz-error-{{ $serie->id }}-vigente-hasta" @endif
                                 >
+                                @if ($errorHasta)
+                                    <p id="matriz-error-{{ $serie->id }}-vigente-hasta" class="campo-error">
+                                        <x-ui.icon name="circle-exclamation-point" class="mt-px size-3.5 shrink-0" />
+                                        <span>{{ $errorHasta }}</span>
+                                    </p>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

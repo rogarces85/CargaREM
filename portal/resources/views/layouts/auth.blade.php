@@ -35,7 +35,10 @@
             <span class="flex size-12 items-center justify-center rounded-xl bg-primary">
                 <x-ui.icon name="activity" class="size-6 text-primary-foreground" />
             </span>
-            <h1 class="mt-4 text-xl font-bold tracking-tight">Portal REM</h1>
+            {{-- VIS-22: la marca ya no es el <h1> de la pantalla. El encabezado
+                 de nivel 1 es la acción de la vista («Ingresar al portal»), que es
+                 lo que describe la página a quien navega por encabezados. --}}
+            <p class="mt-4 text-base font-bold tracking-tight">Portal REM</p>
             <p class="mt-1 text-sm text-muted-foreground">Servicio de Salud Osorno</p>
         </div>
 

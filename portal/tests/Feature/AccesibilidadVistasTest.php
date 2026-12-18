@@ -11,6 +11,7 @@ use App\Models\Serie;
 use App\Models\Servicio;
 use App\Models\User;
 use App\Models\ValidadorEjecucion;
+use App\Notifications\EnvioNotificacion;
 use App\Services\EnvioService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -427,8 +428,8 @@ class AccesibilidadVistasTest extends TestCase
     /**
      * El medidor de contraste entra en la suite como puerta.
      *
-     * `scripts/contraste.mjs` mide 34 pares por tema y compara los dos bloques
-     * del tema oscuro. Sale con 1 si algo falla. Ejecutarlo desde aquí convierte
+     * `scripts/contraste.mjs` mide todos los pares declarados por tema y compara
+     * los dos bloques del tema oscuro. Sale con 1 si algo falla. Ejecutarlo desde aquí convierte
      * una herramienta que se corría a mano en un test: bajar un token para
      * «que se vea mejor» ya no pasa desapercibido.
      *
@@ -469,6 +470,12 @@ class AccesibilidadVistasTest extends TestCase
 
         $this->assertStringContainsString('Sin fallos de contraste', $texto, 'El medidor no llegó a su veredicto');
         $this->assertMatchesRegularExpression('/Se midieron \d+ pares por tema/', $texto, 'El medidor no midió nada');
+
+        // VIS-02 / VIS-04: los pares nuevos no pueden desaparecer del medidor.
+        $this->assertStringContainsString('btn-warning: status-warn-foreground / status-warn', $texto);
+        $this->assertStringContainsString('btn-warning hover:', $texto);
+        $this->assertStringContainsString('campana: destructive-foreground / status-danger', $texto);
+        $this->assertStringContainsString('ring / card (foco de campos y controles en tarjeta)', $texto);
     }
 
     /**
@@ -536,6 +543,224 @@ class AccesibilidadVistasTest extends TestCase
         );
 
         $this->assertStringContainsString('aria-hidden="true"', $requerido);
+    }
+
+    /**
+     * VIS-07 / VIS-08: el control del slot recibe el estado y la descripción.
+     *
+     * Se renderiza el componente real, no se busca el texto en el Blade. El
+     * primer control del slot lleva aria-invalid si hay error y
+     * aria-describedby al mensaje que corresponda; la ayuda no marca inválido.
+     */
+    public function test_el_componente_field_marca_el_control_con_error_y_ayuda(): void
+    {
+        $plantilla = '<x-ui.field nombre="prueba" id="mio" etiqueta="Etiqueta" %s><input type="text" id="mio" name="prueba" class="input"></x-ui.field>';
+
+        $conError = Blade::render(sprintf($plantilla, 'error="Mal"'));
+        $this->assertMatchesRegularExpression(
+            '/<input\b[^>]*\baria-invalid="true"[^>]*\baria-describedby="mio-error"/s',
+            $conError,
+            'El control con error no anuncia su estado ni su mensaje',
+        );
+
+        $conAyuda = Blade::render(sprintf($plantilla, 'ayuda="Ayuda"'));
+        $this->assertMatchesRegularExpression(
+            '/<input\b[^>]*\baria-describedby="mio-ayuda"/s',
+            $conAyuda,
+            'La ayuda no está asociada al control',
+        );
+        $this->assertStringNotContainsString('aria-invalid', $conAyuda, 'Una ayuda no vuelve inválido al campo');
+
+        // Si la vista ya traía los atributos, no se duplican.
+        $explicito = Blade::render('<x-ui.field nombre="prueba" id="mio" etiqueta="Etiqueta" error="Mal"><input type="text" id="mio" aria-invalid="true" aria-describedby="mio-error" class="input"></x-ui.field>');
+        $this->assertSame(1, substr_count($explicito, 'aria-invalid='), 'aria-invalid quedó duplicado');
+        $this->assertSame(1, substr_count($explicito, 'aria-describedby='), 'aria-describedby quedó duplicado');
+    }
+
+    /**
+     * VIS-07: la matriz de series no usa x-ui.field; su fila inválida debe
+     * mostrar el error en línea y apuntar a él desde el control.
+     */
+    public function test_la_matriz_muestra_el_error_de_una_fecha_en_linea_y_lo_asocia(): void
+    {
+        $respuesta = $this->actingAs($this->admin)
+            ->from(route('admin.matriz.edit', $this->establecimiento))
+            ->followingRedirects()
+            ->put(route('admin.matriz.update', $this->establecimiento), [
+                'series' => [
+                    $this->serieA->id => [
+                        'obligatoria' => '1',
+                        'vigente_desde' => 'no-es-una-fecha',
+                        'vigente_hasta' => '',
+                    ],
+                ],
+            ]);
+
+        $respuesta->assertOk();
+
+        $html = $respuesta->getContent();
+        $idError = 'matriz-error-'.$this->serieA->id.'-vigente-desde';
+
+        $this->assertStringContainsString('id="'.$idError.'"', $html, 'El error de la fecha no se muestra en línea');
+        $this->assertMatchesRegularExpression(
+            '/<input\b[^>]*name="series\['.$this->serieA->id.'\]\[vigente_desde\]"[^>]*aria-invalid="true"[^>]*aria-describedby="'.$idError.'"[^>]*>/s',
+            $html,
+            'La fecha inválida no está asociada a su mensaje',
+        );
+    }
+
+    /**
+     * VIS-01 / VIS-13 / VIS-14 / VIS-15: contratos de marcado y de cliente.
+     * PHPUnit no ejecuta JavaScript; esto fija lo que se puede comprobar sin
+     * navegador y avisa si alguien borra las piezas.
+     */
+    public function test_el_riel_y_el_panel_movil_conservan_sus_garantias_accesibles(): void
+    {
+        $html = $this->actingAs($this->encargado)->get(route('panel'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('aria-label="Portal REM — Estadística"', $html, 'La marca colapsada queda sin nombre');
+        $this->assertStringNotContainsString('aria-label="Panel"', $html, 'El enlace del riel no debe duplicar su etiqueta visible en aria-label');
+
+        // El texto del enlace sigue en el HTML (nombre accesible por contenido).
+        $this->assertMatchesRegularExpression('/<a\b[^>]*href="'.preg_quote(route('panel'), '/').'"[^>]*>.*?<span>Panel<\/span>/s', $html);
+
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('html.sidebar-collapsed [data-nav] a > span', $css, 'El riel no conserva la regla sr-only para el texto de los enlaces');
+        $this->assertStringNotContainsString('html.sidebar-collapsed [data-nav] a span,', $css, 'El riel volvió a ocultar el texto con display:none');
+
+        $this->assertStringNotContainsString('aria-label="Mi cuenta"', $html, 'La cuenta volvió a reemplazar el nombre visible');
+        $this->assertStringContainsString('Mi cuenta: ', $html, 'La cuenta móvil no tiene nombre accesible');
+        $this->assertStringContainsString($this->encargado->name, $html);
+
+        $js = (string) file_get_contents(resource_path('js/ui/sidebar.js'));
+        $this->assertStringContainsString('function syncCollapseButtons()', $js, 'El riel no sincroniza el botón de colapso');
+        $this->assertStringContainsString('function setFondoInerte(', $js, 'El panel abierto no aísla el fondo');
+        $this->assertStringContainsString("'[data-shell], [data-sidebar-overlay], .skip-link'", $js);
+        $this->assertStringContainsString("evento.target.closest?.('[data-sidebar-toggle]')", $js, 'Falta el resguardo del clic que abre el panel');
+    }
+
+    /**
+     * VIS-05 / VIS-11: la campana cabe en móvil y el estado «sin leer» tiene
+     * texto además del punto y del tinte.
+     */
+    public function test_la_campana_cabe_en_movil_y_anuncia_los_avisos_sin_leer(): void
+    {
+        $this->encargado->notify(new EnvioNotificacion($this->envio, 'enviado_a_revision', $this->encargado));
+
+        $panel = $this->actingAs($this->encargado)->get(route('panel'))->assertOk()->getContent();
+        $this->assertStringContainsString('w-[min(20rem,calc(100vw-2rem))]', $panel, 'El desplegable de la campana no se acota al viewport');
+        $this->assertStringContainsString('max-w-[calc(100vw-2rem)]', $panel);
+        $this->assertStringContainsString('aria-label="Notificaciones (1 sin leer)"', $panel);
+        $this->assertStringContainsString('<span class="sr-only">Sin leer: </span>', $panel, 'La campana no anuncia el aviso sin leer');
+
+        $notificaciones = $this->actingAs($this->encargado)->get(route('notificaciones.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('aria-label="Sin leer"', $notificaciones, 'El estado sin leer depende de un aria-label en un span genérico');
+        $this->assertMatchesRegularExpression('/Sin leer\s*<\/span>/', $notificaciones, 'El historial no muestra texto visible de «Sin leer»');
+    }
+
+    /**
+     * VIS-22 / VIS-23: jerarquía de encabezados del acceso y pestaña activa
+     * de asignaciones.
+     */
+    public function test_el_acceso_y_las_pestanas_de_asignaciones_anuncian_su_estado(): void
+    {
+        // `setUp` dejó una sesión autenticada; el acceso se prueba como invitado.
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+
+        $login = $this->get('/login')->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/<h1\b/i', $login), 'El acceso debe tener un solo h1');
+        $this->assertMatchesRegularExpression('/<h1[^>]*>\s*Ingresar al portal\s*<\/h1>/', $login);
+        $this->assertDoesNotMatchRegularExpression('/<h1[^>]*>\s*Portal REM\s*<\/h1>/', $login, 'La marca volvió a ser el h1');
+
+        $revisor = $this->actingAs($this->admin)
+            ->get(route('admin.asignaciones.index', ['rol' => 'revisor']))
+            ->assertOk()
+            ->getContent();
+        $this->assertMatchesRegularExpression('/<a href="[^"]*rol=revisor"[^>]*aria-current="page"/', $revisor, 'La pestaña activa no se anuncia');
+
+        $encargado = $this->actingAs($this->admin)
+            ->get(route('admin.asignaciones.index', ['rol' => 'encargado']))
+            ->assertOk()
+            ->getContent();
+        $this->assertMatchesRegularExpression('/<a href="[^"]*rol=encargado"[^>]*aria-current="page"/', $encargado);
+        $this->assertDoesNotMatchRegularExpression('/<a href="[^"]*rol=revisor"[^>]*aria-current="page"/', $encargado, 'La pestaña inactiva no debe llevar aria-current');
+    }
+
+    /**
+     * VIS-10: cada celda de la matriz de completitud lleva su estado como
+     * texto, no solo como color o icono.
+     */
+    public function test_la_matriz_de_completitud_expone_el_estado_como_texto(): void
+    {
+        $html = $this->actingAs($this->encargado)->get(route('completitud.index'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<span class="sr-only">(Aprobado|En proceso|Con errores|Sin archivo|Sin envío|No aplica) · serie A<\/span>/',
+            $html,
+            'La celda de la matriz no tiene texto alternativo para lector de pantalla',
+        );
+        $this->assertStringNotContainsString('title="En proceso · A"', $html, 'El estado volvió a quedar solo en un title');
+    }
+
+    /**
+     * VIS-18 / VIS-17 / VIS-21: contratos de los módulos de cliente.
+     * No sustituyen una prueba en navegador: fijan las piezas que el servidor
+     * entrega y que un test de PHP no puede ejecutar.
+     */
+    public function test_los_modulos_de_carga_y_avisos_conservan_sus_estados_accesibles(): void
+    {
+        foreach (['envios/show.blade.php', 'validador/index.blade.php'] as $vista) {
+            $crudo = (string) file_get_contents(resource_path('views/'.$vista));
+
+            $this->assertStringContainsString('data-formulario-carga data-estado-cargando="Enviando…"', $crudo, $vista.' no declara el estado de carga');
+            $this->assertStringContainsString('role="status" aria-live="polite" data-estado-formulario', $crudo, $vista.' no anuncia el estado');
+            $this->assertStringContainsString('data-texto-boton', $crudo, $vista.' no permite cambiar el texto del botón');
+        }
+
+        $submit = (string) file_get_contents(resource_path('js/ui/submit.js'));
+        $this->assertStringContainsString("setAttribute('aria-busy', 'true')", $submit);
+        $this->assertStringContainsString('boton.disabled = true', $submit);
+        $this->assertStringContainsString('Enviando…', $submit);
+
+        $charts = (string) file_get_contents(resource_path('js/ui/charts.js'));
+        $this->assertStringContainsString("addEventListener('rem:themechange'", $charts);
+        $this->assertStringNotContainsString('MutationObserver', $charts, 'Los gráficos volvieron a observar cualquier cambio de clase');
+
+        $avisos = (string) file_get_contents(resource_path('js/ui/toast.js'));
+        $this->assertSame(4, substr_count($avisos, 'dismissible: true'), 'Los tres tipos de aviso y el valor por defecto deben ser descartables');
+        $this->assertStringContainsString("nodo.addEventListener('mouseenter', () => {", $avisos);
+        $this->assertStringContainsString("nodo.addEventListener('focusin', () => {", $avisos);
+        $this->assertStringContainsString("botonCerrar.setAttribute('aria-label', 'Cerrar aviso')", $avisos);
+
+        $app = (string) file_get_contents(resource_path('js/app.js'));
+        $this->assertStringContainsString("import { initFormulariosCarga } from './ui/submit';", $app);
+        $this->assertStringContainsString("import { initConfirmaciones } from './ui/confirm';", $app);
+    }
+
+    /**
+     * Las acciones destructivas acotadas piden confirmación desde el cliente.
+     * No es una prueba de navegador: verifica que el atributo y el módulo
+     * existan y que el POST siga siendo el mismo.
+     */
+    public function test_las_acciones_destructivas_piden_confirmacion_sin_cambiar_su_formulario(): void
+    {
+        $confirm = (string) file_get_contents(resource_path('js/ui/confirm.js'));
+        $this->assertStringContainsString('window.confirm(mensaje)', $confirm);
+        $this->assertStringContainsString('evento.preventDefault()', $confirm);
+
+        $casos = [
+            'envios/show.blade.php' => 'data-confirmar="¿Reabrir el envío?',
+            'aperturas/index.blade.php' => 'data-confirmar="¿Anular esta apertura de plazo?',
+            'admin/usuarios/show.blade.php' => 'data-confirmar="¿Cambiar la contraseña de',
+            'admin/usuarios/index.blade.php' => 'data-confirmar="¿Desactivar la cuenta de',
+        ];
+
+        foreach ($casos as $vista => $atributo) {
+            $crudo = (string) file_get_contents(resource_path('views/'.$vista));
+            $this->assertStringContainsString($atributo, $crudo, $vista.' no pide confirmación');
+        }
     }
 
     /*

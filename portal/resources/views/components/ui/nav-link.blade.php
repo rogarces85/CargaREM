@@ -10,6 +10,11 @@
     El estado activo se marca con `aria-current="page"` además del color: quien
     navega con lector de pantalla necesita saber dónde está, y el color solo no
     lo dice (constitución, principio 30).
+
+    VIS-01: en el riel colapsado el texto no se elimina con display:none; se
+    recorta visualmente (misma técnica que `sr-only`, regla en app.css). El
+    nombre accesible del enlace sigue saliendo de su propio texto, el icono es
+    decorativo y no hace falta duplicar la etiqueta en aria-label o title.
 --}}
 <a
     href="{{ $href }}"

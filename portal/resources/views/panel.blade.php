@@ -136,7 +136,9 @@
                             Ver los datos en tabla
                         </summary>
 
-                        <div class="mt-2 overflow-x-auto">
+                        {{-- VIS-16: la tabla alternativa también puede desbordar en móvil;
+                             se anuncia como región enfocable para recorrerla con teclado. --}}
+                        <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-label="Datos en tabla del gráfico: {{ $grafico['titulo'] }}">
                             <table class="tabla">
                                 <caption class="sr-only">{{ $grafico['titulo'] }}</caption>
                                 <thead>

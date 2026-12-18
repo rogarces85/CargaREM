@@ -18,12 +18,16 @@
 
         {{-- Cambio de pestaña entre los dos roles que se reparten por establecimiento. --}}
         <div class="flex flex-wrap items-center gap-2">
+            {{-- VIS-23: la pestaña activa (la que corresponde a la URL actual) se
+                 anuncia con aria-current, no solo por el color del botón. --}}
             <a href="{{ route('admin.asignaciones.index', ['rol' => 'revisor']) }}"
+               @if ($esRevisor) aria-current="page" @endif
                class="btn {{ $esRevisor ? 'btn-primary' : 'btn-secondary' }} btn-sm">
                 <x-ui.icon name="clipboard-check" class="size-3.5" />
                 Equipo REM
             </a>
             <a href="{{ route('admin.asignaciones.index', ['rol' => 'encargado']) }}"
+               @if (! $esRevisor) aria-current="page" @endif
                class="btn {{ ! $esRevisor ? 'btn-primary' : 'btn-secondary' }} btn-sm">
                 <x-ui.icon name="file-up" class="size-3.5" />
                 Encargados
