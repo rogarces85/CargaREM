@@ -1,16 +1,16 @@
 ---
 type: constitution
 title: Cargas — Constitution
-description: Los principios no negociables que toda fase rsc-sdd obedece. Stack canon: Laravel 12.72 + PHP 8.2 + MySQL 8 + Tailwind CSS v4 sobre componentes propios (C-019). Alcance vigente: MVP v3.
+description: Los principios no negociables que toda fase rsc-sdd obedece. Stack de trabajo (C-021): Laravel 13.48.0 + PHP 8.6.0 (mínimo ^8.3) + MariaDB 13.1.2 local / MySQL 8 CI + Tailwind CSS 4.3.5 + Vite 6.4.6, login propio (Fortify retirado); producción por confirmar. Alcance vigente: MVP v3.
 tags: [sdd, constitution, cargas, rem, mvp-v3]
-timestamp: 2026-11-26T12:00:00Z
+timestamp: 2026-12-18T12:00:00Z
 topic: sdd
-version: v6.0.0
+version: v7.0.0
 ---
 
 # Cargas — Constitution
 
-> Version: v6.0.0 · Ratified: 2026-11-06 · Last amended: 2026-11-26
+> Version: v7.0.0 · Ratified: 2026-11-06 · Last amended: 2026-12-18
 > Principios no negociables que toda fase rsc-sdd obedece. El detalle técnico vive en
 > `02-DOCS/wiki/stack/` y `02-DOCS/wiki/dominio/`; este archivo ratifica el principio y enlaza el detalle.
 >
@@ -18,29 +18,36 @@ version: v6.0.0
 > (`specs/MVP_V3.md`) y la documentación técnica de Cargas REM. No rige el ejecutable WinForms
 > existente, que se documenta pero no se modifica aquí.
 
-## 0. Decisión de stack — CERRADA (C-015: Laravel 12.72 + PHP 8.2 + MySQL 8; capa UI enmendada por C-019: Tailwind CSS v4)
+## 0. Decisión de stack — CERRADA (C-015; actualizada por C-021, 2026-12-18; capa UI enmendada por C-019)
 
-La decisión está tomada y **probada en código**. El portal corre sobre **Laravel 12.72.0 con PHP 8.2**.
+La decisión está tomada y **probada en código**. El portal se desarrolla y prueba sobre **Laravel 13.48.0 con PHP 8.6.0** de trabajo; Composer exige `php: ^8.3` (C-021). La capa UI sigue siendo **Tailwind CSS 4.3.5 + componentes Blade propios** (C-019).
 
-| # | Hecho confirmado | Consecuencia |
-|---|---|---|
-| S1 | Laravel 12.72.0 instalado y funcionando | `composer audit`: **0 avisos** |
-| S2 | Laravel 10 y 11 **siguen afectados** | Descartados como destino |
-| S3 | Laravel 12 exige **PHP 8.2** | El servidor lo tiene en el vhost de Observaciones, no en el del portal |
-| S4 | `upload_max_filesize=2M`, `display_errors=1` | Configuración de producción a corregir |
-
-**Stack canon:**
+### Stack de trabajo (verificado el 2026-12-18)
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Lenguaje | PHP | 8.2 |
-| Framework | Laravel | 12.72 |
-| Base de datos | MySQL | 8.0.42 → 8.4 LTS |
-| UI | **Tailwind CSS v4 + componentes Blade propios** | 4.x (C-019) |
+| Lenguaje | PHP | **8.6.0** de trabajo; mínimo de Composer `^8.3` |
+| Framework | Laravel | **13.48.0** |
+| Base de datos | MariaDB (local) / MySQL (CI) | MariaDB **13.1.2** en local; MySQL **8** en CI (GitHub Actions); `cargas_rem`, `utf8mb4` |
+| Autenticación | Login propio (`LoginController`) | **Fortify retirado**: sin passkeys ni WebAuthn |
+| UI | **Tailwind CSS v4 + componentes Blade propios** | **4.3.5** (C-019) |
+| Compilación de assets | Vite | **6.4.6**, en local; sin Node en producción |
 | Iconos | **Lucide** (SVG inyectado) | — (C-019) |
 | Gráficos | ApexCharts, diferido y acotado | — (C-019) |
 | Tipografía | Inter Variable, self-hosted | — (C-019) |
 | JS | Vanilla ES modules, compilado con Vite | Sin Node en producción |
+| Pruebas y análisis | PHPUnit / Larastan | PHPUnit **12.5.50**; Larastan **3.16.0** (PHPStan 2.4.0), nivel 5 con baseline |
+
+**Evidencia:** `portal/composer.lock`, `portal/package-lock.json`, `portal/phpstan.neon`; suite **661 tests y 2354 aserciones**; CI en verde con PHP 8.6 y MySQL 8. Fortify no ofrece soporte para Laravel 13; el login y el logout propios los atiende `LoginController`.
+
+### Producción — pendiente de confirmar
+
+**Producción no está confirmada con este stack.** TI no ha validado PHP 8.6, Laravel 13, la base de datos ni el resto del stack para el servidor, y el código nuevo (H0–H2) **no está desplegado**. La confirmación de PHP 8.2 del 12-nov-2026 pertenece al canon anterior (C-015) y no cubre el stack de trabajo actual. No se afirma versión alguna de PHP, base de datos o framework en producción hasta que TI lo confirme. Ver [Despliegue pendiente](../../../README.md#despliegue-pendiente) y [`portal/SECURITY.md`](../../../portal/SECURITY.md).
+
+### Historia de la decisión (no vigente)
+
+- **C-015 (2026-11-11, v4.0.0):** eligió Laravel 12.72 sobre PHP 8.2. TI confirmó PHP 8.2 el 2026-11-12 para ese canon. La evidencia está en [`docs/stack/prototipo-laravel-12.md`](../../../docs/stack/prototipo-laravel-12.md) y [`docs/infra/solicitud-php-82-ti.md`](../../../docs/infra/solicitud-php-82-ti.md), ambos marcados como históricos.
+- **C-021 (2026-12-18, v7.0.0):** actualiza el canon al stack de trabajo verificado: Laravel 13.48.0, PHP 8.6.0 (mínimo `^8.3`), PHPUnit 12.5.50, Larastan 3.16.0, Tailwind CSS 4.3.5 y Vite 6.4.6; retira Fortify y adopta login propio con `LoginController`. Registro completo en `02-DOCS/wiki/sdd/decisions.md`.
 
 ### Enmienda de la capa UI (C-019, 2026-11-16)
 
@@ -56,29 +63,33 @@ El canon de UI original era **AdminLTE 3.2 (Bootstrap 4)**. Se reemplaza por **T
 
 ### La consecuencia que se acepta a sabiendas
 
-**El despliegue requiere PHP 8.2 en el servidor.** TI confirmó su habilitación el 12-nov-2026, así que el requisito queda satisfecho y el portal puede publicarse. La espera terminó; el requisito sigue escrito para que nadie lo olvide al cambiar de servidor.
+**El despliegue del stack nuevo requiere que TI confirme y habilite PHP `^8.3` (versión de trabajo 8.6.0) en el servidor.** La confirmación de PHP 8.2 del 12-nov-2026 satisfizo el requisito de C-015, no el de C-021: con Laravel 13.48.0 el despliegue queda pendiente hasta que TI confirme el runtime y el resto del stack. El requisito queda escrito para que nadie lo olvide al cambiar de servidor o de versión.
 
 Es una decisión deliberada. La alternativa —Laravel 8 con 5 avisos sin parche— se evaluó y se rechazó en C-014.
 
-**Solicitud enviada pendiente de respuesta:** `docs/infra/solicitud-php-82-ti.md`.
+**Antecedente histórico:** [`docs/infra/solicitud-php-82-ti.md`](../../../docs/infra/solicitud-php-82-ti.md) es la solicitud enviada el 2026-11-11 y la respuesta de TI del 2026-11-12. Se conserva marcada como histórica.
 
-> El camino hasta acá está documentado en `docs/stack/prototipo-laravel-12.md`: por qué se descartaron Laravel 10 y 11, qué costó la migración y qué trampas aparecieron.
+> El camino hasta C-015 está documentado en [`docs/stack/prototipo-laravel-12.md`](../../../docs/stack/prototipo-laravel-12.md) (histórico): por qué se descartaron Laravel 10 y 11, qué costó la migración y qué trampas aparecieron. La actualización posterior a Laravel 13.48.0 / PHP 8.6.0 es C-021.
 
 ## 1. Stack y restricciones del entorno
 
 1. **Ningún PR introduce un framework, runtime o dependencia de lenguaje mientras D-STACK esté
    abierta.** Se permite documentación, diagramas y prototipos descartables que no entren a
    `main`. Evidencia de la restricción: `02-DOCS/wiki/stack/restricciones-servidor.md`.
-2. **Todo candidato de stack debe correr dentro de las restricciones confirmadas** del servidor
-   (Ubuntu 20.04, Apache 2.4 `mod_php`, **PHP 7.4.3**, MySQL 8.0.42 `utf8mb4`, acceso solo FTP,
-   sin SSH confirmado, `upload_max_filesize=2M`, `post_max_size=8M`). Si un candidato no cabe,
+2. **Todo candidato de stack debe correr dentro de las restricciones confirmadas** del servidor.
+   La evidencia histórica del 2026-11-06 (Ubuntu 20.04, Apache 2.4 `mod_php`, PHP 7.4.3,
+   MySQL 8.0.42 `utf8mb4`, acceso solo FTP, sin SSH confirmado, `upload_max_filesize=2M`,
+   `post_max_size=8M`) se conserva en `02-DOCS/wiki/stack/restricciones-servidor.md`; las
+   restricciones vigentes para el stack nuevo deben reconfirmarse con TI. Si un candidato no cabe,
    primero se cambia la restricción con TI y se registra la decisión; no se asume que "el servidor
    se actualizará".
 
-   > **Nota (C-015):** este principio se cumplió en el procedimiento, no en el resultado. La
-   > restricción se está cambiando con TI —solicitud enviada para habilitar PHP 8.2— y la
-   > decisión quedó registrada. Mientras TI no responda, el portal **no se despliega**: se
-   > desarrolla sobre el stack limpio y la publicación espera. No se asume nada sobre el servidor.
+   > **Nota (C-015 y C-021):** con C-015 TI confirmó PHP 8.2 el 12-nov-2026 para el canon
+   > Laravel 12.72; el requisito de entonces quedó satisfecho. C-021 (2026-12-18) actualizó el
+   > stack de trabajo a Laravel 13.48.0 con PHP 8.6.0 (mínimo `^8.3`). Esa confirmación **no
+   > cubre** el stack nuevo: **producción está pendiente de confirmar con TI** y el código nuevo
+   > no se ha desplegado. No se asume nada sobre el servidor; la evidencia histórica del
+   > servidor está en `02-DOCS/wiki/stack/restricciones-servidor.md`.
 3. **El camino crítico de validación no depende de cron, cola persistente, worker ni shell remoto.**
    La validación ocurre dentro de la petición. Las tareas opcionales —reportes, recordatorios,
    limpieza— pueden usar cron, y el sistema debe funcionar si cron no está disponible. Si se
@@ -238,6 +249,7 @@ Un cambio se entrega solo si TODO se cumple:
 | 2026-11-14 | **v4.2.0** | **MINOR.** Alineación con `specs/MVP_V2.md` (14-11): principios 21 y 24 sin reapertura ni anulación; la auditoría incorpora el CRUD de usuarios, catálogos y períodos; la Definition of Done fija MySQL 8 como base de pruebas. | C-018: el documento del 14-11 recorta la superficie del MVP y retira las operaciones de excepción. |
 | 2026-11-16 | **v5.0.0** | **MAJOR.** **Enmienda la capa UI del canon (§0):** AdminLTE 3.2 (Bootstrap 4) → **Tailwind CSS v4 + componentes Blade propios**, con Lucide, ApexCharts diferido e Inter self-hosted. El backend no cambia. Agrega **§9 Capa de presentación** con los principios 29–31 (sin clases construidas en Blade, estado legible sin color, dependencias de cliente registradas) y una línea nueva en la Definition of Done. Actualiza el principio 23, que invocaba a AdminLTE por su nombre. Reemplaza v4.2.0. | C-019. `portal/resources/css/app.css` ya compilaba Tailwind v4 en cada build sin que ningún layout lo cargara; el portal arrastraba tres juegos de assets de AdminLTE, FontAwesome como fuente y una dependencia de DataTables con 0 usos. El plan está en `02-DOCS/feature-rediseno-ui-clinova.md`. |
 | 2026-11-26 | **v6.0.0** | **MAJOR.** Alcance a la **v3** (`specs/MVP_V3.md`). Agrega **§10 Módulos laterales y alcance por asignación** con los principios 32 (el Validador no interviene en el flujo) y 33 (el alcance es la asignación explícita, en la consulta y sin caer a «todos»). Amplía el 21: la reapertura existe y lleva motivo; la auditoría incorpora aperturas de plazo y uso del Validador. Agrega dos líneas a la Definition of Done. Reemplaza v5.0.0. | C-020. La Unidad pidió reparto de la revisión por establecimiento, excepciones de plazo, corrección posterior a la aprobación, serie P semestral, calendario automático, panel con indicadores y un módulo de calidad aislado. Todo eso cambia el alcance y el modelo de acceso, no el stack. |
+| 2026-12-18 | **v7.0.0** | **MAJOR.** Actualiza el canon al **stack de trabajo** verificado el 2026-12-18 (C-021): **Laravel 13.48.0 + PHP 8.6.0** (Composer exige `^8.3`), MariaDB **13.1.2** en local y MySQL 8 en CI, Tailwind CSS **4.3.5**, Vite **6.4.6**, PHPUnit **12.5.50**, Larastan **3.16.0** (nivel 5 con baseline); login propio con `LoginController` y **Fortify retirado** (sin passkeys ni WebAuthn). Reescribe §0 y la nota del principio 2: separa el stack de trabajo de **producción, pendiente de confirmar con TI**; la confirmación de PHP 8.2 del 12-nov-2026 queda como historia de C-015. Conserva las enmiendas UI de C-019 y los 33 principios. Reemplaza v6.0.0. | C-021. El plan de mejora actualizó el portal a Laravel 13.48.0 y lo probó en local (PHP 8.6.0, MariaDB 13.1.2) y en CI (PHP 8.6 + MySQL 8): suite **661 tests y 2354 aserciones** en verde. Fortify no ofrece soporte para Laravel 13; se sustituyó por login propio. La confirmación de PHP 8.2 de TI no cubre el stack nuevo. |
 
 
 

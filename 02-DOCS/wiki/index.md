@@ -19,7 +19,7 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 | # | Documento | Manda sobre |
 |---|---|---|
-| 1 | [`sdd/constitution.md`](sdd/constitution.md) — v6.0.0 | Todo. Stack, calidad, convenciones, UI, módulos laterales |
+| 1 | [`sdd/constitution.md`](sdd/constitution.md) — v7.0.0 | Todo. Stack de trabajo, calidad, convenciones, UI, módulos laterales |
 | 2 | [`specs/MVP_V3.md`](../../specs/MVP_V3.md) | Alcance, requisitos, criterios de aceptación del portal |
 | 3 | [`sdd/decisions.md`](sdd/decisions.md) | El registro de por qué se decidió cada cosa |
 | 4 | `portal/` | Lo que el sistema hace de verdad. Si el código contradice estos documentos, el código está mal |
@@ -28,7 +28,7 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 **Documento superado.** [`specs/MVP_V2.md`](../../specs/MVP_V2.md) queda como historia del corte v2 desde el 2026-11-26.
 
-**Documentos superados.** Se conservan por trazabilidad y **no se citan como fuente**: `stack/decision-stack.md` (C-010), `stack/opciones-stack.md` (investigación de C-009), `stack/restricciones-servidor.md` (diagnóstico previo a C-015), `stack_modulo_envio.md` (propuesta previa a C-015) y `docs/stack/prototipo-laravel-12.md` (prototipo ya promovido a C-015). Cada uno abre con su estado.
+**Documentos superados o históricos.** Se conservan por trazabilidad y **no se citan como fuente vigente**: `stack/decision-stack.md` (C-010), `stack/opciones-stack.md` (investigación de C-007), `stack/restricciones-servidor.md` (diagnóstico previo a C-015), `stack_modulo_envio.md` (propuesta previa a C-015), `docs/stack/prototipo-laravel-12.md` (prototipo ya promovido a C-015), `docs/infra/solicitud-php-82-ti.md` (solicitud de PHP 8.2, respondida el 2026-11-12 para C-015) y `docs/seguridad/dependencias-eol.md` (triaje del 2026-11-11). Cada uno abre con su estado; el canon vigente es la Constitución v7.0.0 (C-021) y el estado de seguridad actual está en [`portal/SECURITY.md`](../../portal/SECURITY.md).
 
 ---
 
@@ -55,21 +55,21 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 | Artículo | Qué contiene |
 |---|---|
-| [`sdd/constitution.md`](sdd/constitution.md) | Constitución **v6.0.0**: canon Laravel **12.72** + PHP **8.2** + **Tailwind CSS v4** (C-019), 33 principios y Definition of Done. §10: módulos laterales y alcance por asignación |
-| [`sdd/decisions.md`](sdd/decisions.md) | Registro append-only de decisiones: alcance v3 (C-020), Equipo REM (D-041), alcance por asignación (D-042), reapertura (D-043), aperturas (D-044), serie P (D-045), calendario (D-046), Validador (D-047), panel (D-048), filtros (D-049), avisos (D-050), entrega de la v3 por PR (D-051) y mejoras m6 por PR (D-052) |
+| [`sdd/constitution.md`](sdd/constitution.md) | Constitución **v7.0.0**: stack de trabajo **Laravel 13.48.0** + **PHP 8.6.0** (mínimo `^8.3`) + **Tailwind CSS 4.3.5** + **Vite 6.4.6**, login propio (Fortify retirado), 33 principios y Definition of Done. Producción pendiente de confirmar con TI. §10: módulos laterales y alcance por asignación |
+| [`sdd/decisions.md`](sdd/decisions.md) | Registro append-only de decisiones: alcance v3 (C-020), Equipo REM (D-041), alcance por asignación (D-042), reapertura (D-043), aperturas (D-044), serie P (D-045), calendario (D-046), Validador (D-047), panel (D-048), filtros (D-049), avisos (D-050), entrega de la v3 por PR (D-051), mejoras m6 por PR (D-052) y actualización del stack de trabajo (C-021, 2026-12-18) |
 | [`sdd/reviews/mejoras-m7-v3.md`](sdd/reviews/mejoras-m7-v3.md) | Revisión de cierre de la v3: panel de 3 refutadores, 10 hallazgos (1 bloqueante) y su corrección |
 | [`sdd/archive/mejoras-m7-v3/final-report.md`](sdd/archive/mejoras-m7-v3/final-report.md) | Entrega de la v3: qué se fusionó, verificación y lo que la suite no prueba (PR #7) |
 | [`sdd/archive/mejoras-m6/final-report.md`](sdd/archive/mejoras-m6/final-report.md) | Entrega de las cinco mejoras de gestión: color por rol, calendario unificado, período automático, plantillas por tramos y usuarios (PR #8) |
 
-## stack/ — entorno y decisión **cerrada (C-015)**
+## stack/ — entorno de trabajo y documentos históricos
 
 | Artículo | Qué contiene |
 |---|---|
-| [`stack/opciones-stack.md`](stack/opciones-stack.md) | Investigación de 5 opciones (Opción A requería PHP 8.3, hoy inválida). **Superado por C-015** |
-| [`stack/decision-stack.md`](stack/decision-stack.md) | **Superado.** Conserva la evidencia de C-010 (Laravel 8.83 / PHP 7.4.3 / AdminLTE 3.2) y su reapertura. El canon vigente está en la Constitución §0 |
-| [`stack/restricciones-servidor.md`](stack/restricciones-servidor.md) | **Evidencia previa a C-015:** PHP 7.4.3 en el vhost principal, sin pdo_sqlite/opcache/bcmath. Se conserva porque explica por qué se pidió PHP 8.2 |
-| [`stack/entorno-local.md`](stack/entorno-local.md) | **Entorno local verificado (2026-11-11):** XAMPP 8.2.12, PHP 8.2.12, MariaDB 10.4.32, límites reales, estrategia en dos fases y las diferencias que rompen en producción |
-| [`docs/stack/prototipo-laravel-12.md`](../../docs/stack/prototipo-laravel-12.md) | **Prototipo ya promovido:** cero avisos, dependencias modernas y el diff estructural contra Laravel 8. Es la prueba que sostuvo C-015 |
+| [`stack/opciones-stack.md`](stack/opciones-stack.md) | **Histórico.** Investigación de 5 opciones fechada el 2026-11-06 (Opción A de C-007, superada por C-009, C-015 y C-021) |
+| [`stack/decision-stack.md`](stack/decision-stack.md) | **Superado (`superseded`).** Conserva la evidencia de C-010 (Laravel 8.83 / PHP 7.4.3 / AdminLTE 3.2) y su reapertura. El canon vigente está en la Constitución v7.0.0, §0 |
+| [`stack/restricciones-servidor.md`](stack/restricciones-servidor.md) | **Histórico (evidencia previa a C-015):** PHP 7.4.3 en el vhost principal, sin pdo_sqlite/opcache/bcmath. Se conserva porque explica por qué se pidió PHP 8.2; los límites deben reconfirmarse para el stack nuevo |
+| [`stack/entorno-local.md`](stack/entorno-local.md) | **Entorno local de trabajo (actualizado el 2026-12-18):** PHP 8.6.0, Laravel 13.48.0, MariaDB 13.1.2, Apache 2.4.58, `php.ini` compartido, límites locales, CI con PHP 8.6 y MySQL 8, y producción por confirmar |
+| [`docs/stack/prototipo-laravel-12.md`](../../docs/stack/prototipo-laravel-12.md) | **Prototipo histórico ya promovido a C-015:** cero avisos, dependencias modernas y el diff estructural contra Laravel 8. Es la prueba que sostuvo el canon anterior |
 
 ## dominio/ — reglas del negocio REM
 
@@ -93,13 +93,15 @@ Cuando dos documentos se contradicen, gana el primero de esta lista. Es la regla
 
 | Artículo | Qué contiene |
 |---|---|
-| [`docs/seguridad/dependencias-eol.md`](../../docs/seguridad/dependencias-eol.md) | Cómo se pasó de Laravel 8.83 —5 avisos sin parche, uno crítico— a Laravel 12.72 sin ninguno: la cadena de decisiones y las prácticas que se conservaron |
+| [`portal/SECURITY.md`](../../portal/SECURITY.md) | **Estado vigente (2026-12-18):** Fortify retirado, stack nuevo, SEC-01/SEC-02/SEC-03/SEC-07/M9 cerrados en código, migraciones H2 y pendientes de producción (SEC-05, SEC-04, SEC-06, SEC-03b). Conserva el triaje fechado como histórico |
+| [`docs/seguridad/dependencias-eol.md`](../../docs/seguridad/dependencias-eol.md) | **Histórico:** cómo se pasó de Laravel 8.83 —5 avisos sin parche, uno crítico— a Laravel 12.72 sin ninguno en noviembre de 2026: la cadena de decisiones y las prácticas que se conservaron. Vigente: [`portal/SECURITY.md`](../../portal/SECURITY.md) |
+| [`docs/seguridad/rotar-app-key-produccion.md`](../../docs/seguridad/rotar-app-key-produccion.md) | Procedimiento operativo para rotar la `APP_KEY` de producción (M9): la de producción sigue pendiente |
 
 ## infra/ — lo que depende de TI
 
 | Artículo | Qué contiene |
 |---|---|
-| [`docs/infra/solicitud-php-82-ti.md`](../../docs/infra/solicitud-php-82-ti.md) | **Solicitud para enviar a TI:** PHP 8.2 en el vhost, la misma versión de Observaciones, con la evidencia de los 5 avisos y el prototipo de Laravel 12 ya probado |
+| [`docs/infra/solicitud-php-82-ti.md`](../../docs/infra/solicitud-php-82-ti.md) | **Histórico:** solicitud de PHP 8.2 para el vhost (2026-11-11), respondida por TI el 2026-11-12 para el canon Laravel 12.72 de C-015. El stack de trabajo vigente es Laravel 13.48.0 + PHP 8.6.0 (C-021); ver el [README](../../README.md) |
 
 ## harness/ — cómo trabaja el agente
 
