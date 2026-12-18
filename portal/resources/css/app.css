@@ -329,6 +329,9 @@ html.sidebar-collapsed {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* VIS-12: la cabecera sticky mide 4 rem (h-16). Este margen reserva su
+       alto más un respiro para anclas, desplazamientos y foco por teclado. */
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -357,10 +360,17 @@ html.sidebar-collapsed {
   }
 
   /*
-   * El desplazamiento a un ancla no debe quedar bajo la cabecera fija.
+   * El desplazamiento a un ancla o a un control enfocado no debe quedar bajo
+   * la cabecera fija (VIS-12). `scroll-padding-top` en html cubre el scroll
+   * implícito del navegador; `scroll-margin` en los destinos enfocables cubre
+   * `scrollIntoView` y la navegación por Tab.
    */
   :target {
     scroll-margin-block-start: 5rem;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus {
+    scroll-margin-block: 5rem;
   }
 
   ::selection {
